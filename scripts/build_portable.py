@@ -97,6 +97,7 @@ def main() -> int:
     copy_tree(ROOT / "config" / "web", oc / "web", ignore=ignore_pyc)
     shutil.copy2(ROOT / "config" / "portable" / "README-Portable.md", DIST / "README-Portable.md")
     shutil.copy2(ROOT / "config" / "portable" / "RELEASE_NOTES.md", DIST / "RELEASE_NOTES.md")
+    shutil.copy2(ROOT / "config" / "portable" / "CUSTOMIZATION_MANUAL.md", DIST / "CUSTOMIZATION_MANUAL.md")
     copy_tree(ROOT / "config" / "portable" / "THIRD_PARTY_LICENSES", DIST / "THIRD_PARTY_LICENSES", ignore=ignore_pyc)
     copy_tree(ROOT / "config" / "portable" / "icons", DIST / "icons", ignore=ignore_pyc)
     shutil.copy2(ROOT / "config" / "portable" / "create_shortcuts.py", DIST / "create_shortcuts.py")
