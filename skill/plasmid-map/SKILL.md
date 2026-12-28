@@ -83,7 +83,6 @@ Unknown names are warned on stderr and skipped.
 
 ## Canonical source
 
-The maintained copy lives in the project repo:
-`D:\bin\ugene\geneious-compat\research\scripts\draw_plasmid_map.py`
-(git history documents style evolution). The copy under this skill's `scripts/`
-is synced from it — update both together.
+The maintained copy lives in the UGENE×OpenCloning project repo:
+`skill/plasmid-map/scripts/draw_plasmid_map.py` (and is bundled into the portable package at
+`UGENE\opencloning\skill\plasmid-map\scripts\draw_plasmid_map.py`). Update both together.

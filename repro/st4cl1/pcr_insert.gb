@@ -1,0 +1,39 @@
+LOCUS       St4CL1_insert           1669 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  description.
+ACCESSION   id
+VERSION     id
+KEYWORDS    .
+SOURCE      
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+ORIGIN
+        1 taactttaag aaggagatat accatggaac ataaacagta tcagcaagaa tttatttttc
+       61 gcagcaaact gccggatatt tatattccga accatctgcc gctgcatagc tattgctttg
+      121 aaaacattag tcagtttaaa gatcgcacct gcctgattga tggcgcgacc ggcgaaacct
+      181 atacctatag cgatgtggaa ctgaccgcgc gcaaagtggc ggcgggcctg gataaactgg
+      241 gcattcgcca aggcgatgtg attatgctgt ggctgccgaa ctgcacgcag tttgtgtttg
+      301 cgtttctggg cgcgagctat attggcgcga tgagcaccac cgcgaacccg ttttataccc
+      361 cggcggaagt ggcgaaacaa gcgagcgcga gcaaagcgaa actgattatt acccaagcgg
+      421 cgtatgtgga taaagtgaaa gattttgcga aacagaacga tgtgaaaatt atgtgcattg
+      481 atagcccgcc ggaaggcctg ctgcatttta gcgaactgac ccaagcggat gaaagcgaga
+      541 ttccggcggt gaaaattaac ccggatgatg tggtggcgct gccgtatagc agcggcacca
+      601 ccggcctgcc gaaaggcgtg atgctgaccc ataaaggcct ggtgacgagc gtggcgcagc
+      661 aagtggatgg cgaaaacccg aacctgtatt ttcatagcga agatgtgatt ctgtgcgtgc
+      721 tgccgctgtt tcatatttat agcctgaaca gcattctgct gtgcggcctg cgcgtgggcg
+      781 cggcgattct gattatgcag aaatttgatg cgaacaaact gtttgaactg gtggaaaaat
+      841 ataaagtgac cattgcgccg tttgtgccgc cgattgtgct ggcgattgcg aaaagcccgg
+      901 atgtgaaccg ctatgatctg agcagcgtgc gcatggtgat gagcggcgcg gcgccgatgg
+      961 gcaaagaact ggaagatgcg ctgcgcgcga aactgccgag cgcgaaactg ggccaaggct
+     1021 atggcatgac cgaagcgggc ccggtgctga gcatgtgcct ggcgtttgcg aaagaaccgt
+     1081 ttgatattaa aagcggcgcg tgcggcaccg tggtgcgcaa cgcggaaatg aaaattctgg
+     1141 atccggatac cggcgcgagc ctgccgcgca accaagcggg cgaaatttgc attcgcggca
+     1201 gtcagattat gaaaggctat ctgaacgatc cggaagcgac cgaaaacacc attgataaag
+     1261 atggctggct gcataccggc gatattggct atattgatga tgatgatgaa ctgtttattg
+     1321 tggatcgcct gaaagaactg attaaatata aaggctttca agtggcgccg gcggaactgg
+     1381 aagcgctgct gctggcgcat ccgaacatta gcgatgcggc ggtggtgccg atgaaagatg
+     1441 aagcggccgg cgaaattccg gtggcgtttg tggtgcgcag caacggcagc aaaattaccg
+     1501 aagatgatat taaacagtat attagcaaac aagtggtgta ttataaacgc attggccgcg
+     1561 tgttttttac cgataaagtg ccgaaagcgc cgagcggcaa aattctgcgc aaagatctgc
+     1621 gcgcgcgcct ggcgagcggt cagtgcaacg gtagcggtca ccaccacca
+//

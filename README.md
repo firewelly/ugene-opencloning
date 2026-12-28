@@ -16,6 +16,10 @@ theme**, aimed at vector/plasmid design and at helping Geneious users migrate to
   https://github.com/firewelly/ugene-opencloning/releases/tag/v1.0.0
 - Unzip and run `UGENE-OpenCloning-Launcher.exe` or `启动UGENE-OpenCloning.bat` (Windows).
   See `README-Portable.md` and `RELEASE_NOTES.md` inside the package for details.
+- **Reproduction report (2026-12-28, Chinese):** [HTML](repro/report/report.html) /
+  [PDF](repro/report/UGENE_OpenCloning_St4CL1_Report.pdf) — literature review of 5 open-access
+  vector-construction papers and an actual in-silico pET28a–St4CL1 Gibson build (CLI + local
+  OpenCloning web GUI), with screenshots, validation and plasmid map.
 
 ## Upstream forks & provenance
 
@@ -65,9 +69,11 @@ one portable package. Upstream feature proposal: https://github.com/ugeneunipro/
     which removes the blocking "Choose Output Directory" startup modal and lets all 6 wizards
     open directly (~3.7–4.5 s).
 - AI helpers (optional):
-  - `vector-design` skill (SOP + `scripts/vd.py`) and `plasmid-map` skill (Geneious-style
-    SVG/PNG plasmid maps).
-  - Bundled `opencloning-mcp 0.1.0` server + one-click registration helpers for ZCode and VS Code.
+  - `vector-design` skill (SOP + `scripts/vd.py`, including `vd.py web` to launch the local
+    OpenCloning web GUI and documented CLI + GUI + MCP workflows) and `plasmid-map` skill
+    (Geneious-style SVG/PNG plasmid maps).
+  - Bundled `opencloning-mcp 0.1.0` server + one-click registration helpers for ZCode and VS Code
+    (conversational multi-step strategies, primer design, Gateway, CRISPR, annotations, strategy JSON).
 - Extra utilities: `sanitize_ugene_ini.py`, `vd.py doctor`, workflow generators, smoke/E2E/GUI tests.
 - Offline manual: `manual/` (UGENE User Manual 740 pages + OpenCloning docs 32 pages +
   customization manual, release notes, portable guide and skills) with unified index and title search.
@@ -85,6 +91,9 @@ one portable package. Upstream feature proposal: https://github.com/ugeneunipro/
   open all 6 UGENE wizards directly (no Choose Output Directory, no missing-template error);
   launcher local OpenCloning button starts the web server and returns HTTP 200.
 - Local OpenCloning page rendered in Playwright (Edge) with full UI and no console errors.
+- **Local OpenCloning web GUI actual build:** imported 5236 bp pET-28a backbone PCR product and
+  1669 bp St4CL1 insert, ran Gibson assembly (min homology 20, circular only) via the browser GUI
+  and got the 6862 bp circular plasmid — verified with screenshots in `repro/report/assets/`.
 - Previous GUI full-run checks: Gibson (140 bp circular plasmid), PCR (22 bp product with wizard
   primers), Restriction Digest (EcoRI + BamHI -> 2 fragment files in output folder).
 - Workflows appear under Samples -> OpenCloning; external-tool elements under Elements ->
@@ -101,6 +110,7 @@ launcher/    Launcher.cs + compiled UGENE-OpenCloning-Launcher.exe (WinForms)
 skill/       vector-design and plasmid-map skills (SKILL.md + scripts)
 scripts/     workflow generator, manual builder, portable builder, release ZIP builder
 tests/       smoke_test.py, e2e_test.py, e2e_gui_test.py + example fixtures
+repro/       literature review, pET28a–St4CL1 reproduction data, HTML/PDF report and screenshots
 ```
 
 Typical rebuild steps on Windows (paths in `scripts/build_portable.py` can be adjusted):

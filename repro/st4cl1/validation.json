@@ -1,0 +1,95 @@
+{
+  "paper": {
+    "title": "Molecular Cloning, Biochemical Characterization, and Structural Insights into a Flavonoid-Associated Class II 4-Coumarate:CoA Ligase from Sageretia thea",
+    "journal": "J Microbiol Biotechnol 2026;36:e2604014",
+    "doi": "10.4014/jmb.2604.04014",
+    "pmcid": "PMC13341628",
+    "pmid": "42394364"
+  },
+  "inputs": {
+    "pET28a_circular_bp": 5369,
+    "St4CL1_gene_bp": 1629,
+    "St4CL1_protein_aa": 542
+  },
+  "pcr": {
+    "vector_backbone_bp": 5236,
+    "insert_bp": 1669
+  },
+  "assembly": {
+    "overlap_vector_to_insert_bp": 23,
+    "overlap_insert_to_vector_bp": 20,
+    "expected_bp": 6862,
+    "final_bp": 6862,
+    "final_circular": true,
+    "matches_independent_splice": true,
+    "matches_reverse_complement_splice": false
+  },
+  "validation": {
+    "st4cl1_start_in_final": 5236,
+    "st4cl1_cds_exact": true,
+    "fusion_protein_aa": 551,
+    "st4cl1_aa": 542,
+    "st4cl1_sequence_matches_table_S4": true,
+    "c_terminal_tag": "GSGHHHHHH",
+    "features": [
+      [
+        "promoter",
+        "[100:120](+)",
+        [
+          "T7 promoter"
+        ]
+      ],
+      [
+        "protein_bind",
+        "[121:142](+)",
+        [
+          "lac operator"
+        ]
+      ],
+      [
+        "RBS",
+        "[164:187](+)",
+        [
+          "RBS"
+        ]
+      ],
+      [
+        "CDS",
+        "[187:1813](+)",
+        [
+          "St4CL1"
+        ]
+      ],
+      [
+        "CDS",
+        "[1813:1840](+)",
+        [
+          "C-terminal His6 tag"
+        ]
+      ],
+      [
+        "terminator",
+        "[1881:1911](-)",
+        [
+          "T7 terminator"
+        ]
+      ],
+      [
+        "CDS",
+        "[2538:3354](-)",
+        [
+          "KanR"
+        ]
+      ],
+      [
+        "misc_feature",
+        "[0:6862](+)",
+        [
+          "pET-28a backbone"
+        ]
+      ]
+    ],
+    "orf_stop_codon": "TGA",
+    "orf_stops_before_stop": 0
+  }
+}

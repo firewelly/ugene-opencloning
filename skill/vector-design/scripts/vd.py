@@ -7,6 +7,7 @@ Usage:
     python vd.py bridge <oc-bridge args...>
     python vd.py info <file.gb>
     python vd.py map <file.gb> [-o out.svg] [--no-png]
+    python vd.py web [--port 8000] [--no-browser]
     python vd.py templates
     python vd.py examples
 """
@@ -89,6 +90,9 @@ def main(argv=None) -> int:
     p.add_argument("-o", "--out", default=None)
     p.add_argument("--no-png", action="store_true")
     p.add_argument("--enzymes", default=None)
+    p = sub.add_parser("web", help="Start the local OpenCloning web GUI (FastAPI + bundled frontend)")
+    p.add_argument("--port", type=int, default=None, help="First port to try (default 8000)")
+    p.add_argument("--no-browser", action="store_true", help="Do not open the default browser")
     sub.add_parser("templates")
     sub.add_parser("examples")
 
@@ -125,6 +129,18 @@ def main(argv=None) -> int:
         if args.enzymes:
             cmd += ["--enzymes", args.enzymes]
         return run(cmd)
+
+    if args.cmd == "web":
+        script = oc / "web" / "opencloning_web.py"
+        if not script.is_file():
+            print(f"Local OpenCloning web script not found: {script}", file=sys.stderr)
+            return 2
+        env = os.environ.copy()
+        if args.port:
+            env["OPENCLONING_WEB_PORT"] = str(args.port)
+        if args.no_browser:
+            env["OPENCLONING_NO_BROWSER"] = "1"
+        return subprocess.run([sys.executable, str(script)], env=env).returncode
 
     if args.cmd == "templates":
         d = oc / "workflows"

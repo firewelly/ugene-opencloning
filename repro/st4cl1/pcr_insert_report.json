@@ -1,0 +1,45 @@
+{
+  "sources": [
+    {
+      "id": 0,
+      "type": "PCRSource",
+      "output_name": "St4CL1_insert",
+      "database_id": null,
+      "input": [
+        {
+          "type": "AssemblyFragment",
+          "sequence": 2,
+          "left_location": null,
+          "right_location": "24..50",
+          "reverse_complemented": false
+        },
+        {
+          "type": "AssemblyFragment",
+          "sequence": 1,
+          "left_location": "1..27",
+          "right_location": "1607..1626",
+          "reverse_complemented": false
+        },
+        {
+          "type": "AssemblyFragment",
+          "sequence": 3,
+          "left_location": "1..20",
+          "right_location": null,
+          "reverse_complemented": true
+        }
+      ],
+      "circular": false,
+      "add_primer_features": false
+    }
+  ],
+  "sequences": [
+    {
+      "id": 0,
+      "type": "TextFileSequence",
+      "sequence_file_format": "genbank",
+      "overhang_crick_3prime": 0,
+      "overhang_watson_3prime": 0,
+      "file_content": "LOCUS       St4CL1_insert           1669 bp    DNA     linear   UNK 01-JAN-1980\nDEFINITION  description.\nACCESSION   id\nVERSION     id\nKEYWORDS    .\nSOURCE      \n  ORGANISM  .\n            .\nFEATURES             Location/Qualifiers\nORIGIN\n        1 taactttaag aaggagatat accatggaac ataaacagta tcagcaagaa tttatttttc\n       61 gcagcaaact gccggatatt tatattccga accatctgcc gctgcatagc tattgctttg\n      121 aaaacattag tcagtttaaa gatcgcacct gcctgattga tggcgcgacc ggcgaaacct\n      181 atacctatag cgatgtggaa ctgaccgcgc gcaaagtggc ggcgggcctg gataaactgg\n      241 gcattcgcca aggcgatgtg attatgctgt ggctgccgaa ctgcacgcag tttgtgtttg\n      301 cgtttctggg cgcgagctat attggcgcga tgagcaccac cgcgaacccg ttttataccc\n      361 cggcggaagt ggcgaaacaa gcgagcgcga gcaaagcgaa actgattatt acccaagcgg\n      421 cgtatgtgga taaagtgaaa gattttgcga aacagaacga tgtgaaaatt atgtgcattg\n      481 atagcccgcc ggaaggcctg ctgcatttta gcgaactgac ccaagcggat gaaagcgaga\n      541 ttccggcggt gaaaattaac ccggatgatg tggtggcgct gccgtatagc agcggcacca\n      601 ccggcctgcc gaaaggcgtg atgctgaccc ataaaggcct ggtgacgagc gtggcgcagc\n      661 aagtggatgg cgaaaacccg aacctgtatt ttcatagcga agatgtgatt ctgtgcgtgc\n      721 tgccgctgtt tcatatttat agcctgaaca gcattctgct gtgcggcctg cgcgtgggcg\n      781 cggcgattct gattatgcag aaatttgatg cgaacaaact gtttgaactg gtggaaaaat\n      841 ataaagtgac cattgcgccg tttgtgccgc cgattgtgct ggcgattgcg aaaagcccgg\n      901 atgtgaaccg ctatgatctg agcagcgtgc gcatggtgat gagcggcgcg gcgccgatgg\n      961 gcaaagaact ggaagatgcg ctgcgcgcga aactgccgag cgcgaaactg ggccaaggct\n     1021 atggcatgac cgaagcgggc ccggtgctga gcatgtgcct ggcgtttgcg aaagaaccgt\n     1081 ttgatattaa aagcggcgcg tgcggcaccg tggtgcgcaa cgcggaaatg aaaattctgg\n     1141 atccggatac cggcgcgagc ctgccgcgca accaagcggg cgaaatttgc attcgcggca\n     1201 gtcagattat gaaaggctat ctgaacgatc cggaagcgac cgaaaacacc attgataaag\n     1261 atggctggct gcataccggc gatattggct atattgatga tgatgatgaa ctgtttattg\n     1321 tggatcgcct gaaagaactg attaaatata aaggctttca agtggcgccg gcggaactgg\n     1381 aagcgctgct gctggcgcat ccgaacatta gcgatgcggc ggtggtgccg atgaaagatg\n     1441 aagcggccgg cgaaattccg gtggcgtttg tggtgcgcag caacggcagc aaaattaccg\n     1501 aagatgatat taaacagtat attagcaaac aagtggtgta ttataaacgc attggccgcg\n     1561 tgttttttac cgataaagtg ccgaaagcgc cgagcggcaa aattctgcgc aaagatctgc\n     1621 gcgcgcgcct ggcgagcggt cagtgcaacg gtagcggtca ccaccacca\n//"
+    }
+  ]
+}

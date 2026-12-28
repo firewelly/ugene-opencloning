@@ -74,7 +74,9 @@ UGENE-OpenCloning-Portable\
 启动方式（任选）：
 
 - 启动器主界面点击 **打开本地 OpenCloning 网页**；
-- 双击根目录 `启动OpenCloningWeb.bat`（或 `OpenCloning Web.lnk`）。
+- 双击根目录 `启动OpenCloningWeb.bat`（或 `OpenCloning Web.lnk`）；
+- 命令行/Agent：`UGENE\opencloning\runtime\python\python.exe UGENE\opencloning\skill\vector-design\scripts\vd.py web`
+  （可选 `--port 8000`、`--no-browser`）。
 
 行为说明：
 
@@ -100,6 +102,13 @@ UGENE-OpenCloning-Portable\
   - `vd.py bridge gibson --input ...`（透传 `oc-bridge.exe`）
   - `vd.py info FILE.gb`
   - `vd.py map FILE.gb -o out.svg`（调用 plasmid-map 渲染）
+  - `vd.py web [--port 8000] [--no-browser]`（启动本地 OpenCloning 网页 GUI）
+- **AI Agent 两种用法**：
+  1. **技能 + CLI（离线/脚本化）**：Agent 读取 `vector-design/SKILL.md`，通过 `vd.py bridge ...` 调用
+     `oc-bridge.exe` 完成 Gibson / Golden Gate / PCR / 酶切等，输出 GenBank + JSON + 载体图；无需后台服务。
+  2. **MCP 对话（多步策略）**：启动 `启动OpenCloningMCP.bat` 并在 ZCode / VS Code / Claude 注册后，
+     Agent 可用约 30+ MCP 工具在对话中完成导入序列、引物设计、Gateway、CRISPR、注释与策略 JSON 导出
+     （详见第 4 节）。
 
 ## 4. OpenCloning MCP server（可选，AI 多步策略设计）
 

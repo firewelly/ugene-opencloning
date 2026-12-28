@@ -119,13 +119,19 @@ UGENE Workflow Designer 外部工具（.etc）
 ## 4. 技能、MCP 与 AI 辅助
 
 - `skill/vector-design/`：载体设计技能 SOP + `scripts/vd.py`（自动定位便携包、bridge 透传、
-  info、调用 plasmid-map 渲染、templates/examples）。安装后技能名 `vector-design`。
+  info、调用 plasmid-map 渲染、templates/examples、`web` 启动本地 OpenCloning 网页 GUI）。
+  安装后技能名 `vector-design`；2026-12-28 更新为同时记录本地网页 GUI、UGENE 向导与 MCP 对话方式。
 - `skill/plasmid-map/`：Geneious 风格载体图 SVG/PNG 渲染器（无第三方依赖，stdlib）。
   `vd.py map` 会优先使用便携包内的这份副本。
 - `UGENE/opencloning/mcp/`：内置 `opencloning-mcp 0.1.0` + `mcp 2.3.0`（SQLite 存策略）；
   `启动OpenCloningMCP.bat` 前台运行于 `http://localhost:8002/mcp`；已本地修复 mcp 2.3/2.4
   因 `allowed_hosts` 为空导致 `POST /mcp` 返回 421 Invalid Host header 的问题。
   `配置ZCode-MCP.bat` / `配置VSCode-MCP.bat` 分别合并写入 ZCode（先备份）与 VS Code 用户配置。
+- **AI Agent 两种操作模式**：
+  - 技能 + CLI：`安装vector-design技能.bat` → Agent 读取 SKILL.md → `vd.py bridge ...` / `vd.py map ...`，
+    完全离线、无需服务；覆盖 Gibson / Golden Gate / PCR / 酶切等 CLI 命令。
+  - 对话 MCP：`启动OpenCloningMCP.bat` + 注册到 ZCode/VS Code/Claude → 约 30+ MCP 工具，支持自然语言
+    多步策略、引物设计、Gateway、CRISPR、注释与策略 JSON 导出。
 - 说明：技能与 CLI 不依赖 MCP；MCP 为可选增强（官方实验包，接口可能变化）。
 
 ---

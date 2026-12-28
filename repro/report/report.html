@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UGENE × OpenCloning 便携包载体构建实测报告</title>
+<style>
+  @page { size: A4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "Segoe UI", "Noto Sans CJK SC", sans-serif;
+    font-size: 10pt; line-height: 1.68; color: #1f2937;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .cover { padding: 4mm 0 6mm; border-bottom: 2.5px solid #2563eb; margin-bottom: 5mm; }
+  h1 { font-size: 22pt; color: #0f2d52; margin: 0 0 3mm; line-height: 1.28; letter-spacing: 0.2px; }
+  .subtitle { font-size: 12pt; color: #1d4ed8; margin: 0 0 3mm; font-weight: 600; }
+  .meta { color: #475569; font-size: 9pt; line-height: 1.7; }
+  .meta span { margin-right: 5mm; white-space: nowrap; }
+  h2 { font-size: 14pt; color: #0b4f8a; border-left: 4px solid #2563eb; padding-left: 3mm; margin: 7mm 0 3mm; page-break-after: avoid; }
+  h3 { font-size: 11.3pt; color: #123f6d; margin: 4.5mm 0 1.8mm; page-break-after: avoid; }
+  p { margin: 1.4mm 0; text-align: justify; }
+  a { color: #1d4ed8; text-decoration: none; word-break: break-all; }
+  table { width: 100%; border-collapse: collapse; margin: 2.2mm 0 4mm; font-size: 8.8pt; }
+  th { background: #eaf2ff; color: #123f6d; text-align: left; padding: 2mm 2.2mm; border: 1px solid #cbd5e1; font-weight: 600; }
+  td { padding: 1.7mm 2.2mm; border: 1px solid #dbe2ea; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.5pt; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 3mm 3.5mm; border-radius: 2mm; font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.2pt; line-height: 1.45; white-space: pre-wrap; word-break: break-all; page-break-inside: avoid; margin: 2mm 0 3.5mm; }
+  .callout { background: #f0f7ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; padding: 2.8mm 4mm; border-radius: 1.5mm; margin: 3mm 0; page-break-inside: avoid; }
+  .callout.ok { background: #ecfdf5; border-color: #a7f3d0; border-left-color: #059669; }
+  .callout .title { font-weight: 700; color: #0f2d52; margin-bottom: 1mm; }
+  .ok { color: #047857; font-weight: 700; }
+  .muted { color: #64748b; }
+  .small { font-size: 8.7pt; color: #475569; }
+  .fig { margin: 4mm 0 5mm; page-break-inside: avoid; text-align: center; }
+  .fig img { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 1.5mm; }
+  .fig .cap { font-size: 8.8pt; color: #475569; margin-top: 2mm; text-align: left; line-height: 1.55; }
+  .fig .cap b { color: #1e3a5f; }
+  ul, ol { margin: 1.5mm 0 2.5mm; padding-left: 5mm; }
+  li { margin: 0.9mm 0; }
+  .refs li { margin: 1.5mm 0; font-size: 9pt; line-height: 1.55; }
+  .refs .num { font-weight: 700; color: #0b4f8a; }
+  .pb { page-break-before: always; }
+  .grid2 { display: flex; gap: 4mm; }
+  .grid2 .box { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1.5mm; padding: 2.8mm 3.5mm; page-break-inside: avoid; }
+  .grid2 .box .t { font-weight: 700; color: #123f6d; margin-bottom: 1mm; font-size: 9.5pt; }
+  .grid2 .box .v { font-size: 9pt; color: #334155; }
+  .kv { font-size: 9.2pt; }
+  .kv b { color: #123f6d; }
+  .num-big { font-size: 16pt; font-weight: 700; color: #047857; }
+  .footer-note { margin-top: 6mm; padding-top: 2.5mm; border-top: 1px solid #e2e8f0; font-size: 8.2pt; color: #64748b; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>UGENE × OpenCloning 便携包<br>载体构建实测报告</h1>
+  <div class="subtitle">公开文献方法复现：pET-28a(+) + St4CL1 的 Gibson 组装</div>
+  <div class="meta">
+    <span><b>日期：</b>2026-12-28</span>
+    <span><b>软件版本：</b>UGENE 53.1 + OpenCloning 3.5.0 Portable</span><br>
+    <span><b>目标构建：</b>pET28a-St4CL1-His（C 端 His<sub>6</sub> 标签）</span>
+    <span><b>验证方式：</b>in-silico PCR / Gibson / 序列与阅读框校验</span>
+  </div>
+</div>
+
+<div class="callout ok">
+  <div class="title">结论：新版本可以完成真实文献载体的构建</div>
+  使用便携包内置的 <code>oc-bridge.exe</code>（调用 OpenCloning 3.5.0 的 PCR 与 Gibson 端点），依据
+  Kim 等人 2026 年公开论文的方法与引物，成功构建出 <b>6862 bp 环状质粒 pET28a-St4CL1-His</b>。
+  融合蛋白预期为 551 aa：St4CL1 前 542 aa 与论文 Table S4 <b>100% 一致</b>，C 端带
+  <code>GSGHHHHHH</code>（His<sub>6</sub>）标签；T7 promoter、lac operator、RBS、T7 terminator
+  与 KanR 均完整。
+</div>
+
+<h2>一、摘要</h2>
+<p>
+  为了验证新发布的 UGENE × OpenCloning 便携包在真实科研场景中的可用性，本报告首先调研了 5 篇
+  公开获取（开放全文）的载体/基因构建方法文献，涵盖 Gibson 组装、基于引物的表达质粒改造、
+  超长 cDNA 多片段 Gibson、模块化 Golden Gate/SapI 组装以及 Golden Gate + 酵母同源重组等策略；
+  随后选择数据最完整、可独立复核的 pET-28a(+)–St4CL1 构建方案，使用便携包中的
+  <code>oc-bridge.exe</code> 完成“PCR 线性化载体 → PCR 扩增插入片段 → Gibson 组装 →
+  序列与阅读框验证 → 载体图渲染”的完整流程，并验证本地 OpenCloning 网页版可以正常导入与显示
+  构建结果。
+</p>
+
+<h2>二、参考文献</h2>
+<ol class="refs">
+  <li>
+    <span class="num">[1]</span> Kim YH, Lee SA, Kim JE, Cha M, Jo J, Lee KJ, Kim SJ.
+    <b>Molecular Cloning, Biochemical Characterization, and Structural Insights into a Flavonoid-Associated
+    Class II 4-Coumarate:CoA Ligase from <i>Sageretia thea</i></b>.
+    <i>Journal of Microbiology and Biotechnology</i>. 2026;36:e2604014.
+    DOI: <a href="https://doi.org/10.4014/jmb.2604.04014">10.4014/jmb.2604.04014</a>.
+    PMCID: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13341628/">PMC13341628</a>; PMID: 42394364.
+  </li>
+  <li>
+    <span class="num">[2]</span> Weiss F, Hönikl AK, Hatzl AM, Holzschuster V, Glieder A, Rieder L.
+    <b>Primer-based cloning strategies for expression plasmid modification</b>.
+    <i>MethodsX</i>. 2026.
+    DOI: <a href="https://doi.org/10.1016/j.mex.2026.104227">10.1016/j.mex.2026.104227</a>.
+    PMCID: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13756174/">PMC13756174</a>; PMID: 43022322.
+  </li>
+  <li>
+    <span class="num">[3]</span> Wu C.
+    <b>Generation of full-length wild-type and mutated <i>futsch</i> transgenes in <i>Drosophila</i>—efficient
+    Gibson Assembly of ultra-large cDNAs</b>.
+    <i>Fly (Austin)</i>. 2026.
+    DOI: <a href="https://doi.org/10.1080/19336934.2026.2719251">10.1080/19336934.2026.2719251</a>.
+    PMCID: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13556936/">PMC13556936</a>; PMID: 42697839.
+  </li>
+  <li>
+    <span class="num">[4]</span> Gonzalez Somermeyer L, Perfilov MM, Gao F, Gorbachev DA, Sytov NV,
+    Kovalenko V, et al.
+    <b>pCORE, a set of open modular plasmids compatible with golden gate assembly</b>.
+    <i>Scientific Reports</i>. 2026.
+    DOI: <a href="https://doi.org/10.1038/s41598-026-66483-4">10.1038/s41598-026-66483-4</a>.
+    PMCID: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13719502/">PMC13719502</a>; PMID: 43019205.
+  </li>
+  <li>
+    <span class="num">[5]</span> Seong MJ, Shin J, Lee DH.
+    <b>Protocol for connector-enabled multigene pathway assembly using Golden Gate Assembly and
+    yeast recombination</b>.
+    <i>STAR Protocols</i>. 2026.
+    DOI: <a href="https://doi.org/10.1016/j.xpro.2026.104648">10.1016/j.xpro.2026.104648</a>.
+    PMCID: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13312114/">PMC13312114</a>; PMID: 42319833.
+  </li>
+</ol>
+
+<h2>三、文献方法说明</h2>
+
+<h3>3.1 各文献的载体/基因构建方式速览</h3>
+<table>
+  <thead>
+    <tr><th style="width:8%">文献</th><th style="width:26%">体系 / 载体</th><th>构建方法要点</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>[1]</td>
+      <td>pET-28a(+) 表达载体；St4CL1 基因（<i>Sageretia thea</i>）</td>
+      <td><b>Gibson Assembly</b>：用 2 对引物分别 PCR 线性化 pET-28a(+) 骨架与扩增密码子优化的 St4CL1 基因
+        （去除终止密码子，两端带同源臂），NEB Gibson 组装为 pET28-St4CL-His。Table S2 提供 4 条引物，
+        Table S3/S4 提供完整基因与蛋白序列。本报告选择此方案复现。</td>
+    </tr>
+    <tr>
+      <td>[2]</td>
+      <td>Komagataella phaffii 表达质粒（方法适用于多数质粒）</td>
+      <td><b>PCR 线性化 + Gibson + 单链寡核苷酸引物</b>：设计约 58 °C Tm 的线性化引物扩增质粒骨架；
+        另用 mutagenesis primer 或两条 60 nt bridging primer 直接参与 Gibson，实现定点突变、
+        约 60–70 bp 区域置换和基因截短。</td>
+    </tr>
+    <tr>
+      <td>[3]</td>
+      <td>pWU5-1 克隆载体、pUAST-attB 转化载体；果蝇 futsch cDNA</td>
+      <td><b>多片段 Gibson 组装超长 cDNA</b>：设计约 30–40 bp 重叠的多个 PCR 片段（引物见 Table 1），
+        用 Gibson 组装全长野生型/突变型 futsch cDNA，再亚克隆至 pUAST-attB；文中给出避免 Gibson
+        连接处错配的接头/密码子位置建议。</td>
+    </tr>
+    <tr>
+      <td>[4]</td>
+      <td>pCORE 模块化载体库（pUC/pBR322/p15A/pSC101 复制起点；5 种抗性；2 种颜色标记）</td>
+      <td><b>模块化 Golden Gate（SapI）</b>：合成 DNA 元件两端带 SapI 位点及指定粘性末端
+        （ACC/GTA、GTA/AAT、AAT/ACC），单管 SapI 酶切 + T4 连接 25 循环组装，最终载体失去 SapI 位点；
+        可用于大肠杆菌、农杆菌和酵母。</td>
+    </tr>
+    <tr>
+      <td>[5]</td>
+      <td>酵母多基因途径组装；MoClo 供体/受体载体与 connector</td>
+      <td><b>Golden Gate（BsaI/BsmBI）+ 酵母同源重组</b>：用 Golden Gate 组装带 connector 的转录单元
+        （TU）片段，NotI 线性化 destination vector 后与多个 TU 一起转化酵母，通过同源臂完成多基因途径组装；
+        文中附引物、双链 oligo 和反应体系表。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>3.2 复现对象与方法（Kim et al. 2026）</h3>
+<p>
+  论文将来源于 <i>Sageretia thea</i> 的 4-香豆酸:CoA 连接酶基因 <b>St4CL1</b> 克隆到
+  <b>pET-28a(+)</b> 中，构建 C 端 His 标签融合表达质粒 pET28-St4CL-His，并在 <i>E. coli</i> BL21(DE3)
+  中异源表达。其构建要素如下：
+</p>
+<ul>
+  <li><b>载体：</b>pET-28a(+)，5369 bp；含 T7 promoter、lac operator、RBS、MCS、C 端 His 标签、
+    T7 terminator 和 KanR 抗性基因。</li>
+  <li><b>插入基因：</b>密码子优化的 St4CL1，1629 bp（含 ATG 起始与 TAA 终止），编码 542 aa 蛋白
+    （论文 Table S3、S4）。</li>
+  <li><b>克隆策略：</b>以 pET28a_Vector_F/R 对 pET-28a 进行反向 PCR，得到去除原 MCS 区域并带插入片段
+    同源臂的线性骨架；以 pET28a_St4CL_F/R 扩增 St4CL1（不含终止密码子，两端带载体同源臂）；
+    两片段 Gibson Assembly 组装成环状质粒。</li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th style="width:22%">引物名称</th><th style="width:10%">长度</th><th>序列（5′ → 3′）</th><th style="width:19%">用途</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>pET28a_Vector_F</td><td>29 nt</td><td><code>GGTAGCGGTCACCACCACCACCACCACTG</code></td><td>载体骨架扩增</td></tr>
+    <tr><td>pET28a_Vector_R</td><td>30 nt</td><td><code>GGTATATCTCCTTCTTAAAGTTAAACAAAA</code></td><td>载体骨架扩增</td></tr>
+    <tr><td>pET28a_St4CL_F</td><td>50 nt</td><td><code>TAACTTTAAGAAGGAGATATACCATGGAACATAAACAGTATCAGCAAGAA</code></td><td>St4CL1 基因扩增</td></tr>
+    <tr><td>pET28a_St4CL_R</td><td>40 nt</td><td><code>TGGTGGTGGTGACCGCTACCGTTGCACTGACCGCTCGCCA</code></td><td>St4CL1 基因扩增</td></tr>
+  </tbody>
+</table>
+<p class="small">
+  注：Table S2 在 PDF 中按列换行显示，以上序列已按换行拼接并经模板序列核对；其中
+  <code>pET28a_St4CL_R</code> 为 40 nt（<code>...ACCGT</code> 与 <code>TGCACT...</code>
+  连接处为两个 T）。Table S3 的基因序列在 PDF 文本抽取时首碱基 A 缺失，依据 Table S4 蛋白序列与
+  可读框补回起始 ATG 后，翻译结果与 Table S4 的 542 aa 完全一致。
+</p>
+
+<h2>四、复现步骤与系统操作</h2>
+
+<h3>4.1 输入数据</h3>
+<ul>
+  <li><b>pET-28a(+) 序列：</b>NCBI 核酸记录 <code>PU624632</code>（5369 bp；与 <code>PU845465</code>、
+    <code>PU786275</code> 序列一致），核查含 T7 promoter、RBS、MCS（NdeI/NheI/BamHI/EcoRI/SacI/SalI/HindIII/NotI/XhoI）
+    及 KanR ORF；转为环状 GenBank（<code>pET28a_circular.gb</code>）。</li>
+  <li><b>St4CL1 基因：</b>按论文 Table S3 重建的 1629 bp 合成基因（<code>St4CL1_gene.gb</code>），
+    翻译为 542 aa，与 Table S4 一致。</li>
+  <li><b>论文补充材料：</b>Europe PMC 下载的 Table S1–S5（<code>repro/lit/jmb-36-e2604014-supple.pdf</code>）。</li>
+</ul>
+
+<h3>4.2 使用便携包执行的命令</h3>
+<pre># 在 repro/st4cl1/ 下执行；oc-bridge.exe 位于便携包的 UGENE/opencloning/bridge/
+oc-bridge.exe pcr --template pET28a_circular.gb ^
+  --forward GGTAGCGGTCACCACCACCACCACCACTG ^
+  --reverse GGTATATCTCCTTCTTAAAGTTAAACAAAA ^
+  --min-annealing 14 --name pET28a_backbone --output pcr_vector.gb
+
+oc-bridge.exe pcr --template St4CL1_gene.gb ^
+  --forward TAACTTTAAGAAGGAGATATACCATGGAACATAAACAGTATCAGCAAGAA ^
+  --reverse TGGTGGTGGTGACCGCTACCGTTGCACTGACCGCTCGCCA ^
+  --min-annealing 14 --name St4CL1_insert --output pcr_insert.gb
+
+oc-bridge.exe gibson --input pcr_vector.gb --input pcr_insert.gb ^
+  --min-homology 20 --circular-only true ^
+  --name pET28a_St4CL1_His --output pET28a_St4CL1_His.gb</pre>
+
+<h3>4.3 构建结果汇总</h3>
+<table>
+  <thead><tr><th style="width:28%">步骤</th><th style="width:22%">产物文件</th><th>结果</th><th style="width:16%">状态</th></tr></thead>
+  <tbody>
+    <tr><td>1. PCR 扩增 pET-28a 骨架</td><td><code>pcr_vector.gb</code></td><td>5236 bp，线性</td><td class="ok">成功</td></tr>
+    <tr><td>2. PCR 扩增 St4CL1 插入片段</td><td><code>pcr_insert.gb</code></td><td>1669 bp，线性</td><td class="ok">成功</td></tr>
+    <tr><td>3. 同源重叠</td><td>—</td><td>载体→插入 23 bp；插入→载体 20 bp</td><td class="ok">符合引物设计</td></tr>
+    <tr><td>4. Gibson 组装</td><td><code>pET28a_St4CL1_His.gb</code></td><td><b>6862 bp，环状</b>（5236 + 1669 − 23 − 20 = 6862）</td><td class="ok">成功</td></tr>
+    <tr><td>5. 独立序列拼接对照</td><td><code>validation.json</code></td><td>与 OpenCloning 输出环状序列完全一致</td><td class="ok">通过</td></tr>
+  </tbody>
+</table>
+
+<h3>4.4 序列与蛋白验证</h3>
+<ul>
+  <li><span class="ok">St4CL1 CDS 精确匹配：</span>最终质粒中的 1626 nt 编码区（去终止密码子）与输入基因完全一致。</li>
+  <li><span class="ok">融合蛋白阅读框正确：</span>从起始 ATG 到终止密码子共 1656 nt，编码 <b>551 aa</b>
+    （542 aa St4CL1 + 9 aa 接头/His 标签 <code>GSGHHHHHH</code>），终止密码子为 <code>TGA</code>，
+    编码区内无提前终止；前 542 aa 与论文 Table S4 <b>100% 一致</b>。</li>
+  <li><span class="ok">载体元件完整：</span>T7 promoter、lac operator、RBS、T7 terminator；
+    KanR CDS 完整（271 aa）。</li>
+  <li><span class="ok">图谱与注释：</span>已输出带注释 GenBank，并用便携包 <code>plasmid-map</code>
+    技能渲染载体图（见第六节）。</li>
+</ul>
+
+<h2>五、图形界面与 AI Agent 操作方式</h2>
+
+<h3>5.1 是否有可操作的图形界面？</h3>
+<p>有，而且有三种入口，分别面向不同使用场景：</p>
+<table>
+  <thead>
+    <tr><th style="width:20%">图形界面</th><th style="width:27%">入口</th><th>能做什么</th><th style="width:18%">适合场景</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>本地 OpenCloning 网页版<br>（完整 GUI，推荐）</b></td>
+      <td>启动器按钮“打开本地 OpenCloning 网页”；或 <code>启动OpenCloningWeb.bat</code> / <code>OpenCloning Web.lnk</code>；自动打开浏览器，默认 <code>http://127.0.0.1:8000/</code></td>
+      <td>完整 OpenCloning 交互式界面：导入序列（文件、Genome region、寡核苷酸杂交、Repository）、添加构建步骤（<b>Gibson assembly</b>、Restriction + ligation / Golden Gate、PCR、Ligation、Gateway、CRISPR、Homologous recombination、In-Fusion、In vivo assembly、Cre/Lox 重组、Recombinase、Polymerase extension 等 15 类）、引物、注释、策略树查看、序列/GenBank 下载等。</td>
+      <td>手动逐步操作、查看和导出结果</td>
+    </tr>
+    <tr>
+      <td><b>UGENE Workflow Designer<br>（桌面向导 GUI）</b></td>
+      <td>启动器“打开所选流程（UGENE）”；或 UGENE → Workflow Designer → Samples → OpenCloning</td>
+      <td>6 个预置向导：Gibson 组装（2 / 3 片段）、Golden Gate（2 / 3 片段）、PCR、限制性酶切。在向导里选择输入文件与参数，点击 Run workflow 即可运行，结果输出到 <code>workflow_output\</code>。</td>
+      <td>固定流程在 UGENE 内一键运行</td>
+    </tr>
+    <tr>
+      <td><b>便携包启动器</b></td>
+      <td><code>UGENE-OpenCloning-Launcher.exe</code> / <code>流程启动器.lnk</code></td>
+      <td>统一入口：8 种界面语言、6 个工作流向导、本地 OpenCloning 网页、MCP 启动、技能安装、ZCode/VS Code MCP 配置、示例与离线手册。</td>
+      <td>日常启动与配置</td>
+    </tr>
+  </tbody>
+</table>
+<p class="small">
+  说明：本地 OpenCloning 网页版中 pLannotate 自动注释与实验性 Assembler 默认关闭（离线包无对应服务）；
+  Addgene / NCBI 等外部导入需要联网。UGENE Workflow Designer 只提供预置的 6 个固定向导，
+  如果需要任意 OpenCloning 构建操作（例如 Gateway、CRISPR、引物设计等），请使用本地 OpenCloning 网页版。
+</p>
+
+<h3>5.2 已在本地 OpenCloning 网页界面中实际完成 Gibson 构建</h3>
+<p>
+  除了命令行复现外，本次还通过浏览器图形界面（使用 Playwright 驱动浏览器实际点击）操作了本地 OpenCloning
+  网页版，完成与命令行相同的 pET-28a–St4CL1 Gibson 组装，证明图形界面可以真实操作并得到正确结果：
+</p>
+<ol>
+  <li>启动本地 OpenCloning 网页版（测试时使用端口 8143；日常启动默认 8000）。</li>
+  <li>在 “Import a sequence” 卡片选择 <b>Submit file</b>，导入 <code>pcr_vector.gb</code>（5236 bp）；
+    点击 “Add a new sequence” 后再以 <b>Submit file</b> 导入 <code>pcr_insert.gb</code>（1669 bp）。</li>
+  <li>点击插入片段的 “Use this sequence in a new step”，在 Source type 中选择 <b>Gibson assembly</b>。</li>
+  <li>在 Assembly inputs 中同时选择 <code>1 - pET28a_backbone</code> 和 <code>2 - St4CL1_insert</code>，
+    Minimal homology length 填 <b>20</b>，勾选 <b>Circular assemblies only</b>，点击 <b>SUBMIT</b>。</li>
+  <li>页面生成新节点 “Gibson assembly of fragments”，输出 <b>6862 bps</b> 环状质粒
+    （与命令行版本 6862 bp 完全一致）。</li>
+</ol>
+
+<div class="fig">
+  <img src="assets/05_gui_gibson_form.png" alt="OpenCloning 网页界面中填写 Gibson assembly 参数" style="width:98%;">
+  <div class="cap"><b>图 1　在本地 OpenCloning 网页界面中操作 Gibson 组装。</b>
+    导入 5236 bp 的提前扩增 pET-28a 骨架和 1669 bp 的 St4CL1 插入片段后，在图形界面选择
+    “Gibson assembly”，勾选两个输入片段、Minimal homology length = 20、Circular assemblies only，
+    点击 SUBMIT。</div>
+</div>
+
+<div class="fig">
+  <img src="assets/06_gui_gibson_result.png" alt="OpenCloning 网页界面中 Gibson 组装结果" style="width:98%;">
+  <div class="cap"><b>图 2　图形界面 Gibson 组装结果。</b>
+    点击 SUBMIT 后生成 “Gibson assembly of fragments” 节点，产物为 <b>6862 bps</b> 环状质粒，
+    界面中显示输入片段、构建步骤和产物图谱，可继续添加步骤或点击下载按钮导出 GenBank。</div>
+</div>
+
+<h3>5.3 其它系统操作截图</h3>
+
+<div class="fig">
+  <img src="assets/01_launcher.png" alt="便携包启动器截图" style="width:86%;">
+  <div class="cap"><b>图 3　UGENE × OpenCloning 便携包启动器。</b>
+    启动器界面（中文界面，右上角支持 8 种语言切换）；主界面提供 6 个载体设计流程、空白 UGENE 工作台，
+    以及“打开本地 OpenCloning 网页”入口；下方为 MCP、技能安装、配置与离线手册按钮。</div>
+</div>
+
+<div class="fig">
+  <img src="assets/02_opencloning_web.png" alt="本地 OpenCloning 网页版导入构建结果截图">
+  <div class="cap"><b>图 4　本地 OpenCloning 网页版载入最终构建结果。</b>
+    通过 “Submit file” 上传带注释的 <code>pET28a_St4CL1_His_annotated.gb</code> 后，页面显示
+    “Read from file” 节点以及 6862 bp 环状质粒图谱，可见 St4CL1 CDS、T7 promoter、lac operator、RBS、
+    C-terminal His<sub>6</sub> tag、T7 terminator 和 KanR 等注释。</div>
+</div>
+
+<div class="fig">
+  <img src="assets/03_bridge_operations.png" alt="便携包 oc-bridge 命令行操作截图" style="width:96%;">
+  <div class="cap"><b>图 5　便携包 <code>oc-bridge.exe</code> 命令行实际运行输出。</b>
+    在 Windows Terminal 中依次执行载体骨架 PCR、插入片段 PCR 和 Gibson 组装；输出显示
+    <code>pcr_vector.gb</code> 5236 bp、<code>pcr_insert.gb</code> 1669 bp，以及
+    <code>pET28a_St4CL1_His.gb</code> 6862 bp、<code>circular: true</code> 的组装结果。</div>
+</div>
+
+<h3>5.4 AI Agent 命令行操作（技能 + CLI 模式）</h3>
+<p>
+  便携包提供 <code>vector-design</code> 与 <code>plasmid-map</code> 两个本地技能，适用于 ZCode、
+  Claude Code 等支持本地 Skill 的 Agent。双击 <code>安装vector-design技能.bat</code> 会安装到
+  <code>%USERPROFILE%\.agents\skills\vector-design\</code> 和 <code>...\plasmid-map\</code>（本机已安装）。
+  Agent 在收到自然语言请求后：
+</p>
+<ol>
+  <li>读取 <code>vector-design/SKILL.md</code> 中的操作规范与命令表；</li>
+  <li>通过 <code>scripts/vd.py</code> 定位便携包并调用 <code>oc-bridge.exe</code>（也可直接调用 bridge），
+    例如 <code>vd.py info</code> 检查输入、<code>vd.py bridge gibson ...</code> 运行 OpenCloning、
+    <code>vd.py map</code> 调用 plasmid-map 出图；</li>
+  <li>把 GenBank 产物、JSON 报告和载体图路径整理成回复返回给用户。</li>
+</ol>
+<p class="small">
+  该模式不需要后台服务，完全离线；命令是确定性的，适合批处理/可重复脚本。当前 <code>vd.py</code>/bridge
+  暴露的命令有 <code>doctor / info / digest / gibson / restriction-ligation / ligation / pcr / map /
+  templates / examples</code>；引物设计、Gateway、CRISPR、注释和策略 JSON 等尚未在 CLI 暴露，可通过
+  本地 OpenCloning 网页界面或 MCP 模式使用。
+</p>
+<pre># 用户对话示例：
+“把 pcr_vector.gb 和 pcr_insert.gb 用 Gibson 组装成环状质粒，最小同源 20 bp，输出 GenBank 并画载体图”
+
+# Agent 内部执行的命令行（示意）：
+python %USERPROFILE%\.agents\skills\vector-design\scripts\vd.py info pcr_vector.gb
+python %USERPROFILE%\.agents\skills\vector-design\scripts\vd.py bridge gibson ^
+  --input pcr_vector.gb --input pcr_insert.gb --min-homology 20 --circular-only true ^
+  --name pET28a_St4CL1_His --output pET28a_St4CL1_His.gb --report gibson_report.json
+python %USERPROFILE%\.agents\skills\vector-design\scripts\vd.py map pET28a_St4CL1_His.gb -o map.svg</pre>
+
+<h3>5.5 AI Agent 对话操作（MCP 模式）</h3>
+<p>
+  如果需要 Agent 在对话中进行多步克隆策略设计（导入序列 → 设计引物 → Gateway/CRISPR/组装 →
+  注释 → 导出 OpenCloning 策略 JSON），使用便携包内置的 <b>OpenCloning MCP server</b>
+  （<code>opencloning-mcp 0.1.0</code>，约 30+ MCP 工具）：
+</p>
+<ol>
+  <li><b>启动服务：</b>双击 <code>启动OpenCloningMCP.bat</code>（保持窗口打开），MCP 端点为
+    <code>http://localhost:8002/mcp</code>，策略存储在本地 SQLite（30 分钟不活动自动清理）。</li>
+  <li><b>注册到客户端：</b>ZCode 运行 <code>配置ZCode-MCP.bat</code>；VS Code 运行
+    <code>配置VSCode-MCP.bat</code>（或命令面板 <code>MCP: Open User Configuration</code> /
+    <code>code --add-mcp</code>；项目级可写 <code>.vscode/mcp.json</code>）；Claude Code 可用
+    <code>claude mcp add --transport http -s user opencloning http://localhost:8002/mcp</code>。
+    配置后重启客户端，在 MCP 列表确认 <code>opencloning</code> 已连接。</li>
+  <li><b>对话操作：</b>直接用自然语言描述目标，Agent 会按需调用 MCP 工具进行多步操作并把结果/策略返回。</li>
+</ol>
+<pre># 对话示例 1（简单构建）：
+“帮我把 pcr_vector.gb 和 pcr_insert.gb 用 Gibson 组装成环状质粒，导出 GenBank 和策略 JSON，
+并标注 St4CL1 CDS 和 His 标签。”
+
+# 对话示例 2（多步策略）：
+“从 NCBI 导入基因 St4CL1，设计在 pET-28a 中 Gibson 克隆的引物和片段计划，
+完成组装并导出 OpenCloning 策略，最后给出引物表和载体图。”</pre>
+<p class="small">
+  注意：MCP 为可选增强，必须先在后台启动 <code>启动OpenCloningMCP.bat</code>；它是上游的实验性
+  proof-of-concept 包，接口可能变化。技能 + CLI 不依赖 MCP；MCP 未启动不影响 UGENE、本地网页和 CLI。
+</p>
+
+<h3>5.6 操作方式选择建议</h3>
+<table>
+  <thead><tr><th style="width:42%">需求</th><th>推荐操作方式</th></tr></thead>
+  <tbody>
+    <tr><td>手动在图形界面中逐步设计、查看图谱、导出序列</td><td><b>本地 OpenCloning 网页版</b>（启动器绿色按钮 / <code>启动OpenCloningWeb.bat</code>）</td></tr>
+    <tr><td>在 UGENE 中用固定流程快速运行（Gibson / Golden Gate / PCR / 酶切）</td><td><b>UGENE Workflow Designer 向导</b>（启动器流程按钮或 Samples → OpenCloning）</td></tr>
+    <tr><td>AI Agent 离线、可重复、脚本化批量操作</td><td><b>vector-design 技能 + <code>oc-bridge.exe</code> / <code>vd.py</code></b>（安装技能后自然语言对话）</td></tr>
+    <tr><td>AI Agent 自然语言多步策略、引物设计、Gateway / CRISPR / 策略 JSON 导出</td><td><b>OpenCloning MCP server + 对话客户端</b>（启动 MCP 并注册到 ZCode / VS Code / Claude）</td></tr>
+  </tbody>
+</table>
+
+<h2 class="pb">六、结果载体图</h2>
+
+<div class="fig">
+  <img src="assets/04_vector_map.png" alt="pET28a-St4CL1-His 载体图谱" style="width:88%;">
+  <div class="cap"><b>图 6　pET28a-St4CL1-His 环状载体图（6862 bp，由便携包 plasmid-map 技能渲染）。</b>
+    图中标注 St4CL1 CDS（黄色箭头）、C 端 His<sub>6</sub> 标签、T7 promoter、lac operator、RBS、
+    T7 terminator、KanR 以及常见限制性酶切位点；载体中心显示名称与 6862 bp circular。</div>
+</div>
+
+<h3>6.1 关键注释坐标（旋转后注释序列，1-based）</h3>
+<table>
+  <thead><tr><th style="width:23%">特征</th><th style="width:17%">类型 / 链</th><th style="width:20%">坐标（1-based）</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>T7 promoter</td><td>promoter / +</td><td>101–120</td><td>驱动 T7 RNA 聚合酶转录</td></tr>
+    <tr><td>lac operator</td><td>protein_bind / +</td><td>122–142</td><td>乳糖操纵子调控序列</td></tr>
+    <tr><td>RBS</td><td>RBS / +</td><td>165–187</td><td>核糖体结合位点</td></tr>
+    <tr><td><b>St4CL1 CDS</b></td><td>CDS / +</td><td><b>188–1813</b>（1626 bp）</td><td>去终止密码子；翻译 542 aa，与 Table S4 一致</td></tr>
+    <tr><td>C-terminal His<sub>6</sub> tag</td><td>CDS / +</td><td>1814–1840</td><td>GSGHHHHHH（9 aa），随后 TGA 终止</td></tr>
+    <tr><td>T7 terminator</td><td>terminator / −</td><td>1882–1911</td><td>T7 转录终止子</td></tr>
+    <tr><td>KanR</td><td>CDS / −</td><td>2539–3354（816 bp）</td><td>卡那霉素抗性，271 aa</td></tr>
+  </tbody>
+</table>
+
+<h2>七、结论与限制</h2>
+<div class="callout ok">
+  <div class="title">总体结论</div>
+  新版本（UGENE 53.1 + OpenCloning 3.5.0 便携包）能够依据公开文献的方法、引物和序列完成载体构建：
+  <b>6862 bp 环状 pET28a-St4CL1-His 表达质粒</b>构建成功，序列、阅读框、融合标签和载体元件均通过验证；
+  启动器、本地 OpenCloning 网页界面（已通过 GUI 实际完成 Gibson 构建）、<code>oc-bridge.exe</code> 命令行以及 AI Agent 技能 / MCP 均可正常使用。
+</div>
+<p>
+  <b>限制说明：</b>本次为 in-silico 构建与验证，未进行实际 PCR、 Gibson 反应、转化和测序；
+  实际湿实验仍受引物合成质量、PCR 保真度、片段纯化与连接效率等因素影响。pET-28a 序列来自 NCBI
+  公开序列记录（与常用 pET-28a(+) 5369 bp 序列一致），不同来源的 pET-28a 衍生质粒可能在个别
+  位点存在差异，湿实验前建议与实验室实际载体测序结果核对。此外，论文补充表格的 PDF 文本抽取存在
+  首碱基缺失/换行情况，本报告已通过蛋白序列与模板比对进行了核验。
+</p>
+
+<h2>八、复现文件与数据来源</h2>
+<table>
+  <thead><tr><th style="width:40%">文件</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><code>repro/README.md</code></td><td>文献调研与复现说明（Markdown 版本）</td></tr>
+    <tr><td><code>repro/lit/PMC*.xml</code>、<code>jmb-36-e2604014-supple.pdf</code>、<code>PU624632.gb</code></td><td>5 篇论文全文 XML、论文补充材料、pET-28a NCBI 序列记录</td></tr>
+    <tr><td><code>repro/st4cl1/pET28a_circular.gb</code>、<code>St4CL1_gene.gb</code></td><td>构建输入（pET-28a 环状载体、St4CL1 基因）</td></tr>
+    <tr><td><code>repro/st4cl1/pcr_vector.gb</code>、<code>pcr_insert.gb</code></td><td>OpenCloning PCR 产物</td></tr>
+    <tr><td><code>repro/st4cl1/pET28a_St4CL1_His.gb</code>、<code>pET28a_St4CL1_His_annotated.gb</code></td><td>Gibson 组装结果（原始 / 带注释）</td></tr>
+    <tr><td><code>repro/st4cl1/validation.json</code>、<code>*_report.json</code></td><td>自动验证与 OpenCloning 步骤报告</td></tr>
+    <tr><td><code>repro/st4cl1/pET28a_St4CL1_His_map.svg / .png</code></td><td>载体图谱（SVG 矢量 / PNG 预览）</td></tr>
+    <tr><td><code>repro/report/report.html</code>、<code>UGENE_OpenCloning_St4CL1_Report.pdf</code></td><td>本 HTML / PDF 报告</td></tr>
+    <tr><td><code>repro/report/assets/*.png</code></td><td>报告截图：GUI Gibson 操作、启动器、本地 OpenCloning 网页、终端命令行、载体图</td></tr>
+  </tbody>
+</table>
+
+<div class="footer-note">
+  报告由 UGENE × OpenCloning 便携包复现流程自动整理生成 · 2026-12-28。
+  相关项目：<a href="https://github.com/firewelly/ugene-opencloning">firewelly/ugene-opencloning</a>
+  （基于上游 fork：<a href="https://github.com/firewelly/ugene">ugene</a> /
+  <a href="https://github.com/firewelly/OpenCloning">OpenCloning</a>）。
+</div>
+
+</body>
+</html>

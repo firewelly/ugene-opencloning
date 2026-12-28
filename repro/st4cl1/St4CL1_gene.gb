@@ -1,0 +1,53 @@
+LOCUS       St4CL1                  1629 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  Synthetic codon-optimized St4CL1 coding sequence (Kim et al. 2026,
+            Table S3).
+ACCESSION   St4CL1
+VERSION     St4CL1
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+     CDS             1..1629
+                     /label="St4CL1"
+                     /gene="St4CL1"
+                     /translation="MEHKQYQQEFIFRSKLPDIYIPNHLPLHSYCFENISQFKDRTCLI
+                     DGATGETYTYSDVELTARKVAAGLDKLGIRQGDVIMLWLPNCTQFVFAFLGASYIGAMS
+                     TTANPFYTPAEVAKQASASKAKLIITQAAYVDKVKDFAKQNDVKIMCIDSPPEGLLHFS
+                     ELTQADESEIPAVKINPDDVVALPYSSGTTGLPKGVMLTHKGLVTSVAQQVDGENPNLY
+                     FHSEDVILCVLPLFHIYSLNSILLCGLRVGAAILIMQKFDANKLFELVEKYKVTIAPFV
+                     PPIVLAIAKSPDVNRYDLSSVRMVMSGAAPMGKELEDALRAKLPSAKLGQGYGMTEAGP
+                     VLSMCLAFAKEPFDIKSGACGTVVRNAEMKILDPDTGASLPRNQAGEICIRGSQIMKGY
+                     LNDPEATENTIDKDGWLHTGDIGYIDDDDELFIVDRLKELIKYKGFQVAPAELEALLLA
+                     HPNISDAAVVPMKDEAAGEIPVAFVVRSNGSKITEDDIKQYISKQVVYYKRIGRVFFTD
+                     KVPKAPSGKILRKDLRARLASGQCN"
+ORIGIN
+        1 atggaacata aacagtatca gcaagaattt atttttcgca gcaaactgcc ggatatttat
+       61 attccgaacc atctgccgct gcatagctat tgctttgaaa acattagtca gtttaaagat
+      121 cgcacctgcc tgattgatgg cgcgaccggc gaaacctata cctatagcga tgtggaactg
+      181 accgcgcgca aagtggcggc gggcctggat aaactgggca ttcgccaagg cgatgtgatt
+      241 atgctgtggc tgccgaactg cacgcagttt gtgtttgcgt ttctgggcgc gagctatatt
+      301 ggcgcgatga gcaccaccgc gaacccgttt tataccccgg cggaagtggc gaaacaagcg
+      361 agcgcgagca aagcgaaact gattattacc caagcggcgt atgtggataa agtgaaagat
+      421 tttgcgaaac agaacgatgt gaaaattatg tgcattgata gcccgccgga aggcctgctg
+      481 cattttagcg aactgaccca agcggatgaa agcgagattc cggcggtgaa aattaacccg
+      541 gatgatgtgg tggcgctgcc gtatagcagc ggcaccaccg gcctgccgaa aggcgtgatg
+      601 ctgacccata aaggcctggt gacgagcgtg gcgcagcaag tggatggcga aaacccgaac
+      661 ctgtattttc atagcgaaga tgtgattctg tgcgtgctgc cgctgtttca tatttatagc
+      721 ctgaacagca ttctgctgtg cggcctgcgc gtgggcgcgg cgattctgat tatgcagaaa
+      781 tttgatgcga acaaactgtt tgaactggtg gaaaaatata aagtgaccat tgcgccgttt
+      841 gtgccgccga ttgtgctggc gattgcgaaa agcccggatg tgaaccgcta tgatctgagc
+      901 agcgtgcgca tggtgatgag cggcgcggcg ccgatgggca aagaactgga agatgcgctg
+      961 cgcgcgaaac tgccgagcgc gaaactgggc caaggctatg gcatgaccga agcgggcccg
+     1021 gtgctgagca tgtgcctggc gtttgcgaaa gaaccgtttg atattaaaag cggcgcgtgc
+     1081 ggcaccgtgg tgcgcaacgc ggaaatgaaa attctggatc cggataccgg cgcgagcctg
+     1141 ccgcgcaacc aagcgggcga aatttgcatt cgcggcagtc agattatgaa aggctatctg
+     1201 aacgatccgg aagcgaccga aaacaccatt gataaagatg gctggctgca taccggcgat
+     1261 attggctata ttgatgatga tgatgaactg tttattgtgg atcgcctgaa agaactgatt
+     1321 aaatataaag gctttcaagt ggcgccggcg gaactggaag cgctgctgct ggcgcatccg
+     1381 aacattagcg atgcggcggt ggtgccgatg aaagatgaag cggccggcga aattccggtg
+     1441 gcgtttgtgg tgcgcagcaa cggcagcaaa attaccgaag atgatattaa acagtatatt
+     1501 agcaaacaag tggtgtatta taaacgcatt ggccgcgtgt tttttaccga taaagtgccg
+     1561 aaagcgccga gcggcaaaat tctgcgcaaa gatctgcgcg cgcgcctggc gagcggtcag
+     1621 tgcaactaa
+//
