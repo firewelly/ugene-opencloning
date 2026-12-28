@@ -269,6 +269,99 @@ def test_bridge(tmp: Path, fx: dict) -> None:
     check("bridge error: no primer binding", rc != 0 and err and err.get("ok") is False, str(err))
 
 
+def test_extended_bridge(tmp: Path, fx: dict) -> None:
+    section("extended bridge workflows (In-Fusion / HR / Gateway / CRISPR / Cre-Lox / primers)")
+    # In-Fusion and In-vivo assembly reuse the two Gibson test fragments
+    out_inf = tmp / "ext_infusion.gb"
+    rc, out, err, _ = run_bridge(
+        "in-fusion", "--input", fx["frag1"], "--input", fx["frag2"], "--min-homology", "15",
+        "--circular-only", "true", "--name", "Ext_InFusion", "--output", out_inf,
+    )
+    prods = (out or {}).get("products", [])
+    check("bridge in-fusion", rc == 0 and out and out.get("ok") and len(prods) == 1 and prods[0]["length"] == 140 and prods[0]["circular"], str(out or err))
+
+    rc, out, err, _ = run_bridge(
+        "in-vivo", "--input", fx["frag1"], "--input", fx["frag2"], "--min-homology", "40",
+        "--circular-only", "true", "--name", "Ext_InVivo", "--output", tmp / "ext_invivo.gb",
+    )
+    prods = (out or {}).get("products", [])
+    check("bridge in-vivo", rc == 0 and out and out.get("ok") and len(prods) == 1 and prods[0]["length"] == 140 and prods[0]["circular"], str(out or err))
+
+    # Homologous recombination (OpenCloning test example)
+    hr_t = tmp / "hr_template.gb"; write_gb(Dseqrecord("TTTTacgatAAtgctccCCCC"), "hr_template", hr_t)
+    hr_i = tmp / "hr_insert.gb"; write_gb(Dseqrecord("acgatCCCtgctcc"), "hr_insert", hr_i)
+    rc, out, err, _ = run_bridge(
+        "homologous-recombination", "--input", hr_t, "--input", hr_i, "--min-homology", "5",
+        "--name", "Ext_HR", "--output", tmp / "ext_hr.gb",
+    )
+    prods = (out or {}).get("products", [])
+    check("bridge homologous-recombination", rc == 0 and out and out.get("ok") and len(prods) == 1 and prods[0]["length"] == 22, str(out or err))
+
+    # Gateway BP (OpenCloning test attB1 × attP1 example)
+    attB1 = "ACAACTTTGTACAAAAAAGCAGAAG"
+    attP1 = (
+        "AAAATAATGATTTTATTTGACTGATAGTGACCTGTTCGTTGCAACAAATTGATGAGCAATGCTTTTTTATAATGCCAACTTTGTACAAAAAAGCTGAACGAGAAG"
+        "CGTAAAATGATATAAATATCAATATATTAAATTAGATTTTGCATAAAAAACAGACTACATAATACTGTAAAACACAACATATCCAGTCACTATGAATCAACTACTTAGATGGTATTAGTGACCTGTA"
+    )
+    gw1 = tmp / "gw_attB1.gb"; write_gb(Dseqrecord("aaa" + attB1 + "ccc"), "gw_attB1", gw1)
+    gw2 = tmp / "gw_attP1.gb"; write_gb(Dseqrecord("aaa" + attP1 + "ccc"), "gw_attP1", gw2)
+    rc, out, err, _ = run_bridge(
+        "gateway", "--input", gw1, "--input", gw2, "--reaction-type", "BP",
+        "--out-dir", tmp / "gw_out",
+    )
+    prods = (out or {}).get("products", [])
+    check("bridge gateway BP", rc == 0 and out and out.get("ok") and len(prods) == 2 and (out or {}).get("method") == "gateway_BP", str(out or err))
+
+    # CRISPR HDR (OpenCloning test example)
+    cr_t = tmp / "crispr_template.gb"
+    write_gb(Dseqrecord("aaccggttcaatgcaaacagtaatgatggatgacattcaaagcac"), "crispr_template", cr_t)
+    cr_i = tmp / "crispr_insert.gb"
+    write_gb(Dseqrecord("aaccggttAAAAAAAAAttcaaagcac"), "crispr_insert", cr_i)
+    rc, out, err, _ = run_bridge(
+        "crispr", "--input", cr_t, "--input", cr_i, "--guide", "ttcaatgcaaacagtaatga",
+        "--min-homology", "8", "--name", "Ext_CRISPR", "--output", tmp / "ext_crispr.gb",
+    )
+    prods = (out or {}).get("products", [])
+    check("bridge crispr HDR", rc == 0 and out and out.get("ok") and len(prods) == 1 and prods[0]["length"] == 27, str(out or err))
+
+    # Cre/Lox recombination (single loxP-flanked sequence -> circular + locus)
+    loxp = "ATAACTTCGTATAATGTATGCTATACGAAGTTAT"
+    cl = tmp / "crelox.gb"; write_gb(Dseqrecord("aa" + loxp + "acgt" + loxp + "cc"), "crelox", cl)
+    rc, out, err, _ = run_bridge("cre-lox", "--input", cl, "--name", "Ext_CreLox", "--out-dir", tmp / "crelox_out")
+    prods = (out or {}).get("products", [])
+    check("bridge cre-lox", rc == 0 and out and out.get("ok") and len(prods) == 2 and any(p["circular"] for p in prods), str(out or err))
+
+    # Primer design: simple pair and Gibson
+    pr_t = tmp / "primer_tpl.gb"; write_gb(Dseqrecord("aaaGGCTTCACCAAGTCCTTGGAACAGccc"), "primer_tpl", pr_t)
+    rc, out, err, _ = run_bridge(
+        "primers", "--mode", "simple-pair", "--template", pr_t, "--region", "4..24",
+        "--left-enzyme", "EcoRI", "--right-enzyme", "BamHI", "--filler-bases", "GC",
+        "--min-hybridization", "7", "--target-tm", "30",
+    )
+    primers = (out or {}).get("primers", [])
+    check(
+        "bridge primers simple-pair",
+        rc == 0 and out and out.get("ok") and len(primers) == 2
+        and primers[0]["sequence"].startswith("GCGAATTC") and primers[1]["sequence"].startswith("GCGGATCC"),
+        str(out or err),
+    )
+    gib_parts = [Dseqrecord(s, name=f"part_{i}") for i, s in enumerate([
+        "AAACAGTAATACGTTCCTTTTTTATGATGATGGATGACATTCAAAGCACTGATTCTAT",
+        "GTTTACAACGGCAATGAACGTTCCTTTTTTATGATATGCCCAGCTTCATGAAATGGAA",
+        "AAGGACAACGTTCCTTTTTTATGATATATATGGCACAGTATGATCAAAAGTTAAGTAC",
+    ])]
+    part_paths = []
+    for i, part in enumerate(gib_parts):
+        pp = tmp / f"gib_part_{i}.gb"; write_gb(part, f"part_{i}", pp); part_paths.append(pp)
+    rc, out, err, _ = run_bridge(
+        "primers", "--mode", "gibson", "--template", part_paths[0], "--template", part_paths[1],
+        "--template", part_paths[2], "--homology-length", "20", "--min-hybridization", "15",
+        "--target-tm", "55", "--circular", "true",
+    )
+    primers = (out or {}).get("primers", [])
+    check("bridge primers gibson", rc == 0 and out and out.get("ok") and len(primers) == 6 and all(p and p.get("sequence") for p in primers), str(out or err))
+
+
 # ---------------------------------------------------------------------------
 # 2. external tool .etc cmdlines + workflow config consistency
 # ---------------------------------------------------------------------------
@@ -311,8 +404,9 @@ def test_etc_e2e(tmp: Path, fx: dict) -> None:
     section("external tool .etc end-to-end")
     etc_dir = ROOT / "config" / "ExternalToolConfig"
     configs = {p.stem: parse_etc(p) for p in sorted(etc_dir.glob("*.etc"))}
-    check("six .etc external tool configs", set(configs) == {
+    check("external tool .etc configs", set(configs) == {
         "oc_gibson", "oc_gibson3", "oc_golden_gate", "oc_golden_gate3", "oc_pcr", "oc_digest",
+        "oc_infusion", "oc_hr", "oc_gateway", "oc_crispr",
     }, str(sorted(configs)))
 
     for name, cfg in configs.items():
@@ -366,6 +460,43 @@ def test_etc_e2e(tmp: Path, fx: dict) -> None:
     })
     check(".etc oc_digest cmdline runs", rc == 0 and out and out.get("ok") and len(list(outdir.glob("*.gb"))) == 2, str(out or err))
 
+    rc, out, err, _ = run_etc("oc_infusion", {
+        "in1": str(fx["frag1"]), "in2": str(fx["frag2"]), "min-homology": "15",
+        "circular-only": "true", "product-name": "ETC_InFusion", "out": str(tmp / "etc_infusion.gb"),
+    })
+    check(".etc oc_infusion cmdline runs", rc == 0 and out and out.get("ok") and out["products"][0]["length"] == 140, str(out or err))
+
+    hr_t = tmp / "etc_hr_template.gb"; write_gb(Dseqrecord("TTTTacgatAAtgctccCCCC"), "hr_template", hr_t)
+    hr_i = tmp / "etc_hr_insert.gb"; write_gb(Dseqrecord("acgatCCCtgctcc"), "hr_insert", hr_i)
+    rc, out, err, _ = run_etc("oc_hr", {
+        "in1": str(hr_t), "in2": str(hr_i), "min-homology": "5", "product-name": "ETC_HR",
+        "out": str(tmp / "etc_hr.gb"),
+    })
+    check(".etc oc_hr cmdline runs", rc == 0 and out and out.get("ok") and out["products"][0]["length"] == 22, str(out or err))
+
+    attB1 = "ACAACTTTGTACAAAAAAGCAGAAG"
+    attP1 = (
+        "AAAATAATGATTTTATTTGACTGATAGTGACCTGTTCGTTGCAACAAATTGATGAGCAATGCTTTTTTATAATGCCAACTTTGTACAAAAAAGCTGAACGAGAAG"
+        "CGTAAAATGATATAAATATCAATATATTAAATTAGATTTTGCATAAAAAACAGACTACATAATACTGTAAAACACAACATATCCAGTCACTATGAATCAACTACTTAGATGGTATTAGTGACCTGTA"
+    )
+    gw1 = tmp / "etc_gw_attB1.gb"; write_gb(Dseqrecord("aaa" + attB1 + "ccc"), "gw_attB1", gw1)
+    gw2 = tmp / "etc_gw_attP1.gb"; write_gb(Dseqrecord("aaa" + attP1 + "ccc"), "gw_attP1", gw2)
+    rc, out, err, _ = run_etc("oc_gateway", {
+        "in1": str(gw1), "in2": str(gw2), "reaction-type": "BP", "circular-only": "false",
+        "only-multi-site": "false", "product-name": "ETC_Gateway", "out": str(tmp / "etc_gateway.gb"),
+    })
+    check(".etc oc_gateway cmdline runs", rc == 0 and out and out.get("ok") and len(out.get("products", [])) >= 1, str(out or err))
+
+    cr_t = tmp / "etc_crispr_template.gb"
+    write_gb(Dseqrecord("aaccggttcaatgcaaacagtaatgatggatgacattcaaagcac"), "crispr_template", cr_t)
+    cr_i = tmp / "etc_crispr_insert.gb"
+    write_gb(Dseqrecord("aaccggttAAAAAAAAAttcaaagcac"), "crispr_insert", cr_i)
+    rc, out, err, _ = run_etc("oc_crispr", {
+        "in1": str(cr_t), "in2": str(cr_i), "guide": "ttcaatgcaaacagtaatga", "min-homology": "8",
+        "product-name": "ETC_CRISPR", "out": str(tmp / "etc_crispr.gb"),
+    })
+    check(".etc oc_crispr cmdline runs", rc == 0 and out and out.get("ok") and out["products"][0]["length"] == 27, str(out or err))
+
 
 # ---------------------------------------------------------------------------
 # 3. workflow templates
@@ -376,7 +507,7 @@ def test_workflows() -> None:
     wf_dir = ROOT / "config" / "workflows"
     expected = {s["filename"] for s in gen.SPECS}
     actual = {p.name for p in wf_dir.glob("*.uwl")}
-    check("six workflow templates exist", actual == expected, f"actual={sorted(actual)}")
+    check("workflow templates exist", actual == expected, f"actual={sorted(actual)}")
 
     for spec in gen.SPECS:
         path = wf_dir / spec["filename"]
@@ -483,7 +614,7 @@ def test_portable() -> None:
     # launcher flow paths
     launcher_cs = (ROOT / "launcher" / "Launcher.cs").read_text(encoding="utf-8")
     flow_paths = re.findall(r'@"([^"]+\.uwl)"', launcher_cs)
-    check("launcher declares 6 flow templates", len(flow_paths) == 6, str(flow_paths))
+    check("launcher declares 10 flow templates", len(flow_paths) == 10, str(flow_paths))
     bad_paths = []
     for rel in flow_paths:
         p = DIST / rel.replace("\\", "/")
@@ -542,7 +673,7 @@ def test_runtime() -> None:
     )
     proc = subprocess.run([str(py), str(vd), "templates"], cwd=str(DIST.parent), capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=120)
-    check("dist vd.py templates lists 6", proc.returncode == 0 and proc.stdout.count(".uwl") == 6, proc.stdout[-300:])
+    check("dist vd.py templates lists 10", proc.returncode == 0 and proc.stdout.count(".uwl") == 10, proc.stdout[-300:])
 
     # relocation: rename dist temporarily, verify relative paths still work, rename back
     moved = DIST.with_name(DIST.name + "-moved-e2e")
@@ -714,6 +845,7 @@ def main() -> int:
     try:
         fx = build_fixtures(tmp)
         test_bridge(tmp, fx)
+        test_extended_bridge(tmp, fx)
         test_etc_e2e(tmp, fx)
         test_workflows()
         test_portable()

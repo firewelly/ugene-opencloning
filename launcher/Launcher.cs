@@ -60,7 +60,11 @@ namespace UGENE_OpenCloning_Launcher
             @"UGENE\opencloning\workflows\03_golden_gate_2frag.uwl",
             @"UGENE\opencloning\workflows\04_golden_gate_3frag.uwl",
             @"UGENE\opencloning\workflows\05_pcr.uwl",
-            @"UGENE\opencloning\workflows\06_restriction_digest.uwl"
+            @"UGENE\opencloning\workflows\06_restriction_digest.uwl",
+            @"UGENE\opencloning\workflows\07_in_fusion_2frag.uwl",
+            @"UGENE\opencloning\workflows\08_homologous_recombination.uwl",
+            @"UGENE\opencloning\workflows\09_gateway.uwl",
+            @"UGENE\opencloning\workflows\10_crispr_hdr.uwl"
         };
 
         public MainForm()
@@ -70,8 +74,8 @@ namespace UGENE_OpenCloning_Launcher
             currentLang = DetectLanguage();
 
             Text = "UGENE 53.1 × OpenCloning";
-            Size = new Size(700, 590);
-            MinimumSize = new Size(700, 590);
+            Size = new Size(700, 690);
+            MinimumSize = new Size(700, 690);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             AutoScaleMode = AutoScaleMode.None;
@@ -136,13 +140,13 @@ namespace UGENE_OpenCloning_Launcher
             flowGroup = new GroupBox
             {
                 Location = new Point(14, 88),
-                Size = new Size(670, 232),
+                Size = new Size(670, 316),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             flowList = new ListBox
             {
                 Location = new Point(12, 24),
-                Size = new Size(646, 126),
+                Size = new Size(646, 210),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Font = new Font("Microsoft YaHei UI", 9.5F),
                 ItemHeight = 21,
@@ -154,7 +158,7 @@ namespace UGENE_OpenCloning_Launcher
 
             flowDesc = new Label
             {
-                Location = new Point(12, 154),
+                Location = new Point(12, 240),
                 Size = new Size(646, 22),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 ForeColor = Color.FromArgb(55, 65, 81),
@@ -164,7 +168,7 @@ namespace UGENE_OpenCloning_Launcher
 
             openFlowBtn = new Button
             {
-                Location = new Point(12, 184),
+                Location = new Point(12, 268),
                 Size = new Size(195, 30),
                 BackColor = Color.FromArgb(37, 99, 235),
                 ForeColor = Color.White,
@@ -175,7 +179,7 @@ namespace UGENE_OpenCloning_Launcher
 
             blankUgeneBtn = new Button
             {
-                Location = new Point(215, 184),
+                Location = new Point(215, 268),
                 Size = new Size(195, 30)
             };
             blankUgeneBtn.Click += (s, e) => LaunchUgene(null);
@@ -183,7 +187,7 @@ namespace UGENE_OpenCloning_Launcher
 
             webBtn = new Button
             {
-                Location = new Point(418, 184),
+                Location = new Point(418, 268),
                 Size = new Size(232, 30),
                 BackColor = Color.FromArgb(13, 148, 136),
                 ForeColor = Color.White,
@@ -195,7 +199,7 @@ namespace UGENE_OpenCloning_Launcher
 
             toolsGroup = new GroupBox
             {
-                Location = new Point(14, 326),
+                Location = new Point(14, 412),
                 Size = new Size(670, 194),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom
             };
@@ -260,7 +264,11 @@ namespace UGENE_OpenCloning_Launcher
                     "Golden Gate（2 片段） — BsaI 酶切-连接，优先丢失酶切位点的产物",
                     "Golden Gate（3 片段） — 三片段 Type IIS 组装",
                     "电子 PCR — 模板 + 正/反向引物 + 最小退火长度",
-                    "限制性酶切 — 酶列表 + 输出文件夹（每片段一个 GenBank）"
+                    "限制性酶切 — 酶列表 + 输出文件夹（每片段一个 GenBank）",
+                    "In-Fusion 组装（2 片段） — 两片段末端同源（默认 15 bp），组装环状质粒",
+                    "同源重组 — 利用同源臂将供体插入模板",
+                    "Gateway 克隆（BP / LR） — 借助 att 位点与供体/目的载体反应",
+                    "CRISPR HDR — 向导 RNA + 供体模板的同源定向修复"
                 },
                 FlowDescs = new[] {
                     "打开后点击 Run workflow，在向导里选择 Fragment 1 / Fragment 2 与同源长度、产物名。",
@@ -268,7 +276,11 @@ namespace UGENE_OpenCloning_Launcher
                     "打开后点击 Run workflow，在向导里选择 2 个片段、酶（默认 BsaI）等参数。",
                     "打开后点击 Run workflow，在向导里选择 3 个片段与酶参数。",
                     "打开后点击 Run workflow，在向导里选择模板并填写 Forward / Reverse primer。",
-                    "打开后点击 Run workflow，在向导里选择输入质粒、酶列表和输出文件夹。"
+                    "打开后点击 Run workflow，在向导里选择输入质粒、酶列表和输出文件夹。",
+                    "打开后点击 Run workflow，在向导里选择 2 个片段、同源长度与产物名。",
+                    "打开后点击 Run workflow，在向导里选择模板与插入/供体文件、同源长度和产物名。",
+                    "打开后点击 Run workflow，在向导里选择两个底物、BP 或 LR 反应、过滤选项和产物名。",
+                    "打开后点击 Run workflow，在向导里选择模板与供体/插入片段，填写 guide RNA 和同源长度。"
                 },
                 OpenFlowBtn = "打开所选流程（UGENE）",
                 BlankUgeneBtn = "启动空白 UGENE 工作台",
@@ -311,7 +323,11 @@ namespace UGENE_OpenCloning_Launcher
                     "Golden Gate（2 片段） — BsaI 酶切-連接，優先失去酶切位點的產物",
                     "Golden Gate（3 片段） — 三片段 Type IIS 組裝",
                     "電子 PCR — 模板 + 正/反向引子 + 最小退火長度",
-                    "限制性酶切 — 酶列表 + 輸出資料夾（每片段一個 GenBank）"
+                    "限制性酶切 — 酶列表 + 輸出資料夾（每片段一個 GenBank）",
+                    "In-Fusion 組裝（2 片段） — 兩片段末端同源（預設 15 bp），組裝環狀質粒",
+                    "同源重組 — 利用同源臂將供體插入模板",
+                    "Gateway 克隆（BP / LR） — 藉由 att 位點與供體/目的載體反應",
+                    "CRISPR HDR — 嚮導 RNA + 供體模板的同源定向修復"
                 },
                 FlowDescs = new[] {
                     "開啟後點擊 Run workflow，在精靈中選擇 Fragment 1 / Fragment 2 與同源長度、產物名稱。",
@@ -319,7 +335,11 @@ namespace UGENE_OpenCloning_Launcher
                     "開啟後點擊 Run workflow，在精靈中選擇 2 個片段、酶（預設 BsaI）等參數。",
                     "開啟後點擊 Run workflow，在精靈中選擇 3 個片段與酶參數。",
                     "開啟後點擊 Run workflow，在精靈中選擇模板並填寫 Forward / Reverse primer。",
-                    "開啟後點擊 Run workflow，在精靈中選擇輸入質粒、酶列表與輸出資料夾。"
+                    "開啟後點擊 Run workflow，在精靈中選擇輸入質粒、酶列表與輸出資料夾。",
+                    "開啟後點擊 Run workflow，在精靈中選擇 2 個片段、同源長度與產物名稱。",
+                    "開啟後點擊 Run workflow，在精靈中選擇模板與插入/供體檔案、同源長度與產物名稱。",
+                    "開啟後點擊 Run workflow，在精靈中選擇兩個底物、BP 或 LR 反應、過濾選項與產物名稱。",
+                    "開啟後點擊 Run workflow，在精靈中選擇模板與供體/插入片段，填寫 guide RNA 與同源長度。"
                 },
                 OpenFlowBtn = "開啟所選流程（UGENE）",
                 BlankUgeneBtn = "啟動空白 UGENE 工作台",
@@ -362,7 +382,11 @@ namespace UGENE_OpenCloning_Launcher
                     "Golden Gate (2 fragments) — BsaI digest-ligation, prefers products losing enzyme sites",
                     "Golden Gate (3 fragments) — three-fragment Type IIS assembly",
                     "In-silico PCR — template + forward/reverse primers + minimal annealing length",
-                    "Restriction Digest — enzymes + output folder (one GenBank per fragment)"
+                    "Restriction Digest — enzymes + output folder (one GenBank per fragment)",
+                    "In-Fusion assembly (2 fragments) — two fragments with terminal homology (default 15 bp), assembled into a circular plasmid",
+                    "Homologous recombination — insert a donor into a template using homology arms",
+                    "Gateway cloning (BP / LR) — att-site recombination with donor / destination vectors",
+                    "CRISPR HDR — homology-directed repair with guide RNA and donor template"
                 },
                 FlowDescs = new[] {
                     "After opening, click Run workflow and choose Fragment 1 / Fragment 2, homology length and product name in the wizard.",
@@ -370,7 +394,11 @@ namespace UGENE_OpenCloning_Launcher
                     "After opening, click Run workflow and choose two fragments, enzyme (default BsaI) and other parameters.",
                     "After opening, click Run workflow and choose three fragments and enzyme parameters.",
                     "After opening, click Run workflow, choose the template and enter Forward / Reverse primer.",
-                    "After opening, click Run workflow, choose the input plasmid, enzymes and output folder."
+                    "After opening, click Run workflow, choose the input plasmid, enzymes and output folder.",
+                    "After opening, click Run workflow and choose the two fragments, homology length and product name in the wizard.",
+                    "After opening, click Run workflow and choose template and insert/donor files, homology length and product name.",
+                    "After opening, click Run workflow and choose the two substrates, BP or LR reaction, filters and product name.",
+                    "After opening, click Run workflow and choose template and donor/insert files, enter guide RNA and homology length."
                 },
                 OpenFlowBtn = "Open selected workflow",
                 BlankUgeneBtn = "Launch blank UGENE",
@@ -413,7 +441,11 @@ namespace UGENE_OpenCloning_Launcher
                     "Golden Gate (2 фрагмента) — рестрикция-лигирование BsaI, приоритет продуктам без сайтов фермента",
                     "Golden Gate (3 фрагмента) — сборка трёх фрагментов Type IIS",
                     "ПЦР in silico — матрица + прямые/обратные праймеры + минимальная длина отжига",
-                    "Рестрикционный гидролиз — ферменты + папка вывода (один GenBank на фрагмент)"
+                    "Рестрикционный гидролиз — ферменты + папка вывода (один GenBank на фрагмент)",
+                    "Сборка In-Fusion (2 фрагмента) — два фрагмента с концевой гомологией (по умолчанию 15 п.н.), сборка кольцевой плазмиды",
+                    "Гомологичная рекомбинация — встраивание донора в матрицу по плечам гомологии",
+                    "Gateway-клонирование (BP / LR) — рекомбинация по сайтам att с донорным/целевым вектором",
+                    "CRISPR HDR — гомология-направленная репарация с guide RNA и донорной матрицей"
                 },
                 FlowDescs = new[] {
                     "После открытия нажмите Run workflow и выберите Fragment 1 / Fragment 2, длину гомологии и имя продукта в мастере.",
@@ -421,7 +453,11 @@ namespace UGENE_OpenCloning_Launcher
                     "После открытия нажмите Run workflow и выберите два фрагмента, фермент (по умолчанию BsaI) и другие параметры.",
                     "После открытия нажмите Run workflow и выберите три фрагмента и параметры ферментов.",
                     "После открытия нажмите Run workflow, выберите матрицу и введите прямой/обратный праймер.",
-                    "После открытия нажмите Run workflow, выберите входную плазмиду, ферменты и папку вывода."
+                    "После открытия нажмите Run workflow, выберите входную плазмиду, ферменты и папку вывода.",
+                    "После открытия нажмите Run workflow и выберите два фрагмента, длину гомологии и имя продукта в мастере.",
+                    "После открытия нажмите Run workflow и выберите файлы матрицы и вставки/донора, длину гомологии и имя продукта.",
+                    "После открытия нажмите Run workflow и выберите два субстрата, реакцию BP или LR, фильтры и имя продукта.",
+                    "После открытия нажмите Run workflow, выберите матрицу и донор/вставку, введите guide RNA и длину гомологии."
                 },
                 OpenFlowBtn = "Открыть выбранный процесс",
                 BlankUgeneBtn = "Запустить пустой UGENE",
@@ -464,7 +500,11 @@ namespace UGENE_OpenCloning_Launcher
                     "Golden Gate（2 フラグメント） — BsaI 消化・ライゲーション、酵素切断部位を失った産物を優先",
                     "Golden Gate（3 フラグメント） — 3 フラグメントの Type IIS アセンブリ",
                     "電子 PCR（in silico PCR） — 鋳型 + フォワード/リバースプライマー + 最小アニーリング長",
-                    "制限酵素消化 — 酵素リスト + 出力フォルダ（フラグメントごとに GenBank 1 ファイル）"
+                    "制限酵素消化 — 酵素リスト + 出力フォルダ（フラグメントごとに GenBank 1 ファイル）",
+                    "In-Fusion アセンブリ（2 フラグメント） — 末端相同配列（既定 15 bp）で環状プラスミドを構築",
+                    "相同組換え — 相同アームを用いて鋳型にドナーを挿入",
+                    "Gateway クローニング（BP / LR） — att サイトとドナー/デスティネーションベクターによる組換え",
+                    "CRISPR HDR — guide RNA とドナーテンプレートによる相同性指向修復"
                 },
                 FlowDescs = new[] {
                     "開いたら Run workflow をクリックし、ウィザードで Fragment 1 / Fragment 2、相同配列長、産物名を選択します。",
@@ -472,7 +512,11 @@ namespace UGENE_OpenCloning_Launcher
                     "開いたら Run workflow をクリックし、ウィザードで 2 つのフラグメント、酵素（既定 BsaI）などを選択します。",
                     "開いたら Run workflow をクリックし、ウィザードで 3 つのフラグメントと酵素パラメータを選択します。",
                     "開いたら Run workflow をクリックし、ウィザードで鋳型を選択して Forward / Reverse primer を入力します。",
-                    "開いたら Run workflow をクリックし、ウィザードで入力プラスミド、酵素リスト、出力フォルダを選択します。"
+                    "開いたら Run workflow をクリックし、ウィザードで入力プラスミド、酵素リスト、出力フォルダを選択します。",
+                    "開いたら Run workflow をクリックし、ウィザードで 2 つのフラグメント、相同配列長、産物名を選択します。",
+                    "開いたら Run workflow をクリックし、ウィザードで鋳型と挿入/ドナー、相同配列長、産物名を選択します。",
+                    "開いたら Run workflow をクリックし、ウィザードで 2 つの基質、BP または LR 反応、フィルター、産物名を選択します。",
+                    "開いたら Run workflow をクリックし、ウィザードで鋳型とドナー/挿入、guide RNA、相同配列長を入力します。"
                 },
                 OpenFlowBtn = "選択したワークフローを開く",
                 BlankUgeneBtn = "空の UGENE を起動",
@@ -515,7 +559,11 @@ namespace UGENE_OpenCloning_Launcher
                     "Golden Gate (2 fragments) — digestion-ligation BsaI, privilégie les produits sans sites de l'enzyme",
                     "Golden Gate (3 fragments) — assemblage Type IIS de trois fragments",
                     "PCR in silico — matrice + amorces directes/inverses + longueur d'appariement minimale",
-                    "Digestion par enzymes de restriction — enzymes + dossier de sortie (un GenBank par fragment)"
+                    "Digestion par enzymes de restriction — enzymes + dossier de sortie (un GenBank par fragment)",
+                    "Assemblage In-Fusion (2 fragments) — deux fragments avec homologie terminale (15 pb par défaut), plasmide circulaire",
+                    "Recombinaison homologue — insertion d'un donneur dans une matrice via des bras d'homologie",
+                    "Clonage Gateway (BP / LR) — recombinaison par sites att avec vecteur donneur / destination",
+                    "CRISPR HDR — réparation dirigée par homologie avec guide RNA et matrice donneuse"
                 },
                 FlowDescs = new[] {
                     "Après ouverture, cliquez sur Run workflow et choisissez Fragment 1 / Fragment 2, la longueur d'homologie et le nom du produit dans l'assistant.",
@@ -523,7 +571,11 @@ namespace UGENE_OpenCloning_Launcher
                     "Après ouverture, cliquez sur Run workflow et choisissez deux fragments, l'enzyme (BsaI par défaut) et les autres paramètres.",
                     "Après ouverture, cliquez sur Run workflow et choisissez trois fragments et les paramètres d'enzyme.",
                     "Après ouverture, cliquez sur Run workflow, choisissez la matrice et saisissez les amorces Forward / Reverse.",
-                    "Après ouverture, cliquez sur Run workflow, choisissez le plasmide d'entrée, les enzymes et le dossier de sortie."
+                    "Après ouverture, cliquez sur Run workflow, choisissez le plasmide d'entrée, les enzymes et le dossier de sortie.",
+                    "Après ouverture, cliquez sur Run workflow et choisissez les deux fragments, la longueur d'homologie et le nom du produit dans l'assistant.",
+                    "Après ouverture, cliquez sur Run workflow et choisissez les fichiers matrice et insert/donneur, la longueur d'homologie et le nom du produit.",
+                    "Après ouverture, cliquez sur Run workflow et choisissez les deux substrats, la réaction BP ou LR, les filtres et le nom du produit.",
+                    "Après ouverture, cliquez sur Run workflow, choisissez matrice et donneur/insert, saisissez le guide RNA et la longueur d'homologie."
                 },
                 OpenFlowBtn = "Ouvrir le workflow choisi",
                 BlankUgeneBtn = "Lancer UGENE vide",
@@ -566,7 +618,11 @@ namespace UGENE_OpenCloning_Launcher
                     "Golden Gate (2 단편) — BsaI 절단-연결, 효소 절단 부위를 잃은 산물 우선",
                     "Golden Gate (3 단편) — 세 단편 Type IIS 어셈블리",
                     "전자 PCR (in silico PCR) — 주형 + 정방향/역방향 프라이머 + 최소 어닐링 길이",
-                    "제한효소 절단 — 효소 목록 + 출력 폴더 (단편마다 GenBank 1개)"
+                    "제한효소 절단 — 효소 목록 + 출력 폴더 (단편마다 GenBank 1개)",
+                    "In-Fusion 어셈블리 (2 단편) — 끝 15 bp 상동성(기본값)으로 원형 플라스미드 조립",
+                    "상동 재조합 — 상동성 암을 이용해 주형에 공여체 삽입",
+                    "Gateway 클로닝 (BP / LR) — att 부위와 공여체/목적 벡터를 이용한 재조합",
+                    "CRISPR HDR — guide RNA와 공여체 주형을 이용한 상동성 방향 복구"
                 },
                 FlowDescs = new[] {
                     "연 후 Run workflow를 클릭하고 마법사에서 Fragment 1 / Fragment 2, 상동성 길이, 산물 이름을 선택하세요.",
@@ -574,7 +630,11 @@ namespace UGENE_OpenCloning_Launcher
                     "연 후 Run workflow를 클릭하고 마법사에서 두 단편, 효소(기본 BsaI) 등을 선택하세요.",
                     "연 후 Run workflow를 클릭하고 마법사에서 세 단편과 효소 매개변수를 선택하세요.",
                     "연 후 Run workflow를 클릭하고 마법사에서 주형을 선택한 뒤 Forward / Reverse primer를 입력하세요.",
-                    "연 후 Run workflow를 클릭하고 마법사에서 입력 플라스미드, 효소 목록, 출력 폴더를 선택하세요."
+                    "연 후 Run workflow를 클릭하고 마법사에서 입력 플라스미드, 효소 목록, 출력 폴더를 선택하세요.",
+                    "연 후 Run workflow를 클릭하고 마법사에서 두 단편, 상동성 길이, 산물 이름을 선택하세요.",
+                    "연 후 Run workflow를 클릭하고 마법사에서 주형과 삽입/공여체 파일, 상동성 길이, 산물 이름을 선택하세요.",
+                    "연 후 Run workflow를 클릭하고 마법사에서 두 기질, BP 또는 LR 반응, 필터, 산물 이름을 선택하세요.",
+                    "연 후 Run workflow를 클릭하고 마법사에서 주형과 공여체/삽입, guide RNA, 상동성 길이를 입력하세요."
                 },
                 OpenFlowBtn = "선택한 워크플로 열기",
                 BlankUgeneBtn = "빈 UGENE 실행",
@@ -617,7 +677,11 @@ namespace UGENE_OpenCloning_Launcher
                     "Golden Gate (2 Fragmente) — BsaI-Verdau-Ligation, Produkte ohne Enzymschnittstellen bevorzugt",
                     "Golden Gate (3 Fragmente) — Type-IIS-Assemblierung aus drei Fragmenten",
                     "In-silico-PCR — Template + Vorwärts-/Rückwärtsprimer + minimale Annealing-Länge",
-                    "Restriktionsverdau — Enzyme + Ausgabeordner (ein GenBank pro Fragment)"
+                    "Restriktionsverdau — Enzyme + Ausgabeordner (ein GenBank pro Fragment)",
+                    "In-Fusion-Assemblierung (2 Fragmente) — zwei Fragmente mit terminaler Homologie (Standard 15 bp), zirkuläres Plasmid",
+                    "Homologe Rekombination — Donor über Homologiearme in eine Matrize einfügen",
+                    "Gateway-Klonierung (BP / LR) — att-Stellen-Rekombination mit Donor-/Zielvektor",
+                    "CRISPR HDR — homologiegerichtete Reparatur mit guide RNA und Donor-Template"
                 },
                 FlowDescs = new[] {
                     "Nach dem Öffnen auf Run workflow klicken und im Assistenten Fragment 1 / Fragment 2, Homologielänge und Produktnamen wählen.",
@@ -625,7 +689,11 @@ namespace UGENE_OpenCloning_Launcher
                     "Nach dem Öffnen auf Run workflow klicken und im Assistenten zwei Fragmente, Enzym (Standard BsaI) und weitere Parameter wählen.",
                     "Nach dem Öffnen auf Run workflow klicken und im Assistenten drei Fragmente und Enzymparameter wählen.",
                     "Nach dem Öffnen auf Run workflow klicken, Template wählen und Forward / Reverse Primer eingeben.",
-                    "Nach dem Öffnen auf Run workflow klicken, Eingabeplasmid, Enzyme und Ausgabeordner wählen."
+                    "Nach dem Öffnen auf Run workflow klicken, Eingabeplasmid, Enzyme und Ausgabeordner wählen.",
+                    "Nach dem Öffnen auf Run workflow klicken und im Assistenten die zwei Fragmente, Homologielänge und Produktnamen wählen.",
+                    "Nach dem Öffnen auf Run workflow klicken und im Assistenten Matrize und Insert/Donor, Homologielänge und Produktnamen wählen.",
+                    "Nach dem Öffnen auf Run workflow klicken und im Assistenten die zwei Substrate, BP- oder LR-Reaktion, Filter und Produktnamen wählen.",
+                    "Nach dem Öffnen auf Run workflow klicken, Matrize und Donor/Insert wählen, guide RNA und Homologielänge eingeben."
                 },
                 OpenFlowBtn = "Gewählten Workflow öffnen",
                 BlankUgeneBtn = "Leeres UGENE starten",

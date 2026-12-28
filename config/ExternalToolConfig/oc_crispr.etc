@@ -1,0 +1,50 @@
+#@UGENE_WORKFLOW
+
+"oc_crispr" {
+    .inputs {
+        in1 {
+            name:"Template / genome locus";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"Template sequence targeted by CRISPR (linear locus)";
+        }
+        in2 {
+            name:"Donor / insert";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"Donor sequence carrying the edit flanked by homology arms";
+        }
+    }
+    .outputs {
+        out {
+            name:"Edited product";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"CRISPR HDR product (GenBank with annotations)";
+        }
+    }
+    .attributes {
+        guide {
+            name:"Guide RNA spacer (5'->3')";
+            type:String;
+            default-value:"";
+            description:"CRISPR guide spacer sequence (required; ~20 nt)";
+        }
+        min-homology {
+            name:"Minimal homology (bp)";
+            type:Integer;
+            default-value:"40";
+            description:"Minimum homology length between template and donor";
+        }
+        product-name {
+            name:"Product name";
+            type:String;
+            default-value:"OpenCloning_CRISPR_product";
+            description:"Name written to the output GenBank LOCUS";
+        }
+    }
+    name:"OpenCloning CRISPR HDR";
+    use-integrated-tool:false;
+    cmdline:"%UCUST_OPENCLONING_BRIDGE% crispr --input $in1 --input $in2 --guide $guide --min-homology $min-homology --output $out --name $product-name";
+    description:"Perform CRISPR homology-directed repair in silico with OpenCloning.";
+}

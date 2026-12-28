@@ -61,6 +61,10 @@ WIZARDS = [
     "OpenCloning Golden Gate (3 fragments) Wizard",
     "OpenCloning PCR Wizard",
     "OpenCloning Restriction Digest Wizard",
+    "OpenCloning In-Fusion Assembly Wizard",
+    "OpenCloning Homologous Recombination Wizard",
+    "OpenCloning Gateway Wizard",
+    "OpenCloning CRISPR HDR Wizard",
 ]
 
 RESULTS: list[tuple[str, bool, str]] = []
@@ -185,7 +189,7 @@ def test_languages(exe: Path, dist: Path) -> None:
         check("combo order matches requested 8 languages", items == expected_names, str(items))
         check("default OS language (zh-CN) selected", "流程启动器" in win32gui.GetWindowText(lh) and not langfile.exists(),
               f"title={win32gui.GetWindowText(lh)!r} file_exists={langfile.exists()}")
-        check("flow list initially has 6 items + no error dialog", len(ctl["labels"]) > 0 and
+        check("flow list initially has 10 items + no error dialog", len(ctl["labels"]) > 0 and
               not any("不存在" in t for t in ctl["labels"]))
         for idx, (code, _name, title_part, open_btn, web_btn) in enumerate(LANGUAGES):
             select_combo(combo, idx)
@@ -224,9 +228,18 @@ def test_languages(exe: Path, dist: Path) -> None:
 
 
 def test_workflows(exe: Path, dist: Path) -> None:
-    print("\n=== launcher -> UGENE wizard (6 workflows) ===")
+    print("\n=== launcher -> UGENE wizard (10 workflows) ===")
     if (dist / "launcher_language.txt").exists():
         (dist / "launcher_language.txt").unlink()
+    kill_ugene()
+    # Warm up UGENE once: the very first launch after a rebuild can be much slower than later ones.
+    subprocess.Popen([str(dist / "UGENE" / "ugeneui.exe")], cwd=str(dist / "UGENE"))
+    warm_deadline = time.time() + 60
+    while time.time() < warm_deadline:
+        if any(pname == "ugeneui.exe" for _, _, pname, _ in visible_windows()):
+            break
+        time.sleep(0.2)
+    time.sleep(1.5)
     kill_ugene()
     p, lh = launch_launcher(exe, dist)
     try:
@@ -242,7 +255,7 @@ def test_workflows(exe: Path, dist: Path) -> None:
             found = None
             seen: list[str] = []
             blocked_dialog = False
-            while time.time() - t0 < 30:
+            while time.time() - t0 < 45:
                 titles = [t for _, _, pname, t in visible_windows() if pname == "ugeneui.exe"]
                 for t in titles:
                     if t not in seen:

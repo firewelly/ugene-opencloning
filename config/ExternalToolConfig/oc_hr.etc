@@ -1,0 +1,44 @@
+#@UGENE_WORKFLOW
+
+"oc_hr" {
+    .inputs {
+        in1 {
+            name:"Template / flanking sequence";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"Template sequence (linear or circular) to modify by homologous recombination";
+        }
+        in2 {
+            name:"Insert / donor";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"Insert/donor sequence sharing homology arms with the template";
+        }
+    }
+    .outputs {
+        out {
+            name:"Recombined product";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"Homologous recombination product (GenBank with annotations)";
+        }
+    }
+    .attributes {
+        min-homology {
+            name:"Minimal homology (bp)";
+            type:Integer;
+            default-value:"40";
+            description:"Minimum homology length between template and insert";
+        }
+        product-name {
+            name:"Product name";
+            type:String;
+            default-value:"OpenCloning_HR_product";
+            description:"Name written to the output GenBank LOCUS";
+        }
+    }
+    name:"OpenCloning Homologous Recombination";
+    use-integrated-tool:false;
+    cmdline:"%UCUST_OPENCLONING_BRIDGE% homologous-recombination --input $in1 --input $in2 --min-homology $min-homology --output $out --name $product-name";
+    description:"Insert a donor sequence into a template by homologous recombination using OpenCloning.";
+}

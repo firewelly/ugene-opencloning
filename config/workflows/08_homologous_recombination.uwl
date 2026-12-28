@@ -1,0 +1,111 @@
+#@UGENE_WORKFLOW
+#Insert a donor sequence into a linear/circular template by OpenCloning homologous recombination. Pick template and insert/donor files sharing homology arms, set minimal homology length / product name, and get a GenBank product.
+
+workflow "OpenCloning Homologous Recombination" {
+    read-frag1 {
+        type:read-sequence;
+        name:"Read fragment 1";
+        merge-gap:10;
+        mode:0;
+    }
+    read-frag2 {
+        type:read-sequence;
+        name:"Read fragment 2";
+        merge-gap:10;
+        mode:0;
+    }
+    oc-hr {
+        type:oc_hr;
+        name:"OpenCloning Homologous Recombination";
+        min-homology:40;
+        product-name:"OpenCloning_HR_product";
+    }
+    write-product {
+        type:write-sequence;
+        name:"Write product";
+        document-format:genbank;
+        write-mode:2;
+        accumulate:false;
+        url-out:hr_product.gb;
+    }
+
+    read-frag1.sequence->oc-hr.in1.sequence
+    read-frag1.annotations->oc-hr.in1.annotations
+    read-frag2.sequence->oc-hr.in2.sequence
+    read-frag2.annotations->oc-hr.in2.annotations
+    oc-hr.sequence->write-product.in-sequence.sequence
+    oc-hr.annotations->write-product.in-sequence.annotations
+
+    .meta {
+        visual {
+            read-frag1 {
+                pos:"-720 -645";
+                style:ext;
+                bg-color-ext:"0 128 128 64";
+                out-sequence.angle:360;
+            }
+            read-frag2 {
+                pos:"-720 -465";
+                style:ext;
+                bg-color-ext:"0 128 128 64";
+                out-sequence.angle:360;
+            }
+            oc-hr {
+                pos:"-360 -555";
+                style:ext;
+                bg-color-ext:"0 96 128 64";
+                in1.angle:180;
+                in2.angle:180;
+            }
+            write-product {
+                pos:"-60 -555";
+                style:ext;
+                bg-color-ext:"0 128 128 64";
+                in-sequence.angle:180;
+            }
+        }
+        wizard {
+            name:"OpenCloning Homologous Recombination Wizard";
+            auto-run: true;
+            page {
+                id:1;
+                next:2;
+                title:"Template / flanking sequence (GenBank)";
+                parameters-area {
+                    read-frag1.url-in {
+                        type:datasets;
+                    }
+                }
+            }
+            page {
+                id:2;
+                next:3;
+                title:"Insert / donor (GenBank)";
+                parameters-area {
+                    read-frag2.url-in {
+                        type:datasets;
+                    }
+                }
+            }
+            page {
+                id:3;
+                title:"Parameters & output";
+                parameters-area {
+                    group {
+                        title:"OpenCloning settings";
+                        label-size:160;
+                        oc-hr.min-homology {
+                            label:"Minimal homology (bp)";
+                        }
+                        oc-hr.product-name {
+                            label:"Product name";
+                        }
+                        write-product.url-out {
+                            label:"Recombined product (GenBank)";
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

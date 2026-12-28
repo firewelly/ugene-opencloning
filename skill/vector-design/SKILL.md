@@ -20,12 +20,16 @@ The user's portable package combines **UGENE 53.1** (sequence viewer / analysis 
 Designer) with **OpenCloning 3.5.0** (in-silico cloning). It provides:
 
 - **CLI bridge** (`oc-bridge.exe` / `vd.py bridge`): Gibson, Golden Gate /
-  restriction-ligation, PCR, digests (plus info/map/report) — offline, scriptable.
+  restriction-ligation, In-Fusion, In-vivo assembly, homologous recombination, Gateway BP/LR,
+  CRISPR HDR, Cre/Lox recombination, ligation, PCR, digests, cloning primer design, plus
+  info/map/report — offline, scriptable.
 - **Local OpenCloning web GUI** (`vd.py web` / `启动OpenCloningWeb.bat`): full interactive
   OpenCloning interface — import sequences, Gibson, Golden Gate, PCR, restriction-ligation,
   Gateway, CRISPR, homologous recombination, In-Fusion, In-vivo assembly, ligation,
   primer tools, annotations, strategy tree and GenBank download.
-- **UGENE Workflow Designer wizards**: 6 predefined click-through GUI workflows.
+- **UGENE Workflow Designer wizards**: 10 predefined click-through GUI workflows (Gibson 2/3,
+  Golden Gate 2/3, PCR, restriction digest, In-Fusion 2, homologous recombination, Gateway BP/LR,
+  CRISPR HDR).
 - **OpenCloning MCP server** (optional, experimental): 30+ MCP tools for conversational
   multi-step strategies, primer design, Gateway, CRISPR HDR, annotations and strategy JSON.
 
@@ -100,9 +104,16 @@ Record: name, length, circular/linear, features near junctions, relevant enzyme 
 | 2–3 fragments with 30–40 bp terminal homology | Gibson | `gibson --input A --input B [--input C] --min-homology 40 --circular-only true --name NAME --output out.gb --report out_report.json` / templates 01, 02 |
 | Type IIS (BsaI etc.) domesticated parts, standardized assembly | Golden Gate | `restriction-ligation --input ... --enzymes BsaI --circular-only true --sort-by-recognition-sites true --name NAME --output out.gb` / templates 03, 04 |
 | Amplify/verify with a primer pair (tails allowed) | PCR | `pcr --template T.gb --forward SEQ --reverse SEQ --min-annealing 14 --name NAME --output out.gb` / template 05 |
+| 2 fragments with 15–20 bp terminal homology (In-Fusion) | In-Fusion | `in-fusion --input A --input B --min-homology 15 --circular-only true --name NAME --output out.gb` / template 07 |
+| In-vivo assembly (yeast/bacteria, Gibson-like) | In-vivo assembly | `in-vivo --input A --input B --min-homology 40 --circular-only true --name NAME --output out.gb` |
+| Insert donor into linear/circular template by homology arms | Homologous recombination | `homologous-recombination --input TEMPLATE.gb --input INSERT.gb --min-homology 40 --name NAME --output out.gb` / template 08 |
+| Gateway BP or LR reaction (att sites) | Gateway | `gateway --input A.gb --input B.gb --reaction-type BP --out-dir DIR` (or `--reaction-type LR`) / template 09 |
+| CRISPR homology-directed repair | CRISPR HDR | `crispr --input TEMPLATE.gb --input DONOR.gb --guide GUIDE_SEQ --min-homology 40 --name NAME --output out.gb` / template 10 |
+| Cre/Lox recombination | Cre-Lox | `cre-lox --input A.gb [--input B.gb] --out-dir DIR` |
 | Site analysis / fragment sizes | Digest | `digest --input V.gb --enzymes EcoRI,BamHI --out-dir DIR` → `<name>_digest_1.gb...` / template 06 |
-| Interactive manual design / operations not in CLI (primer design, Gateway, CRISPR, annotations, strategy tree) | Local OpenCloning web GUI | `python vd.py web [--port 8000]` or `启动OpenCloningWeb.bat` / launcher “打开本地 OpenCloning 网页”; browser `http://127.0.0.1:8000/` |
-| Conversational multi-step strategy / primer design / Gateway / CRISPR / strategy JSON | OpenCloning MCP (optional) | Start `启动OpenCloningMCP.bat` → `http://localhost:8002/mcp`; register in ZCode/VS Code/Claude; experimental |
+| Cloning primers (restriction tails / Gibson / HR) | Primer design (CLI) | `primers --mode simple-pair --template T.gb --region 4..24 --left-enzyme EcoRI --right-enzyme BamHI ...`; `primers --mode gibson --template PART.gb@1..N ...`; `primers --mode homologous-recombination --template T.gb --region 5..44 --target TARGET.gb --target-region 4..5 ...` |
+| Interactive manual design / arbitrary OpenCloning operations | Local OpenCloning web GUI | `python vd.py web [--port 8000]` or `启动OpenCloningWeb.bat` / launcher “打开本地 OpenCloning 网页”; browser `http://127.0.0.1:8000/` |
+| Conversational multi-step strategy / annotations / strategy JSON | OpenCloning MCP (optional) | Start `启动OpenCloningMCP.bat` → `http://localhost:8002/mcp`; register in ZCode/VS Code/Claude; experimental |
 
 Example (2-fragment Gibson):
 
@@ -115,6 +126,31 @@ python <skill_dir>/scripts/vd.py bridge gibson \
 ```
 
 Output JSON on stdout lists products (`file`, `name`, `length`, `circular`) and `ok`.
+
+### Primer design (CLI)
+
+Print the designed primers as JSON (optionally `--output primers.json`):
+
+```bash
+# Restriction cloning primers (left/right enzyme sites optional)
+python <skill_dir>/scripts/vd.py bridge primers --mode simple-pair \
+  --template T.gb --region 4..24 --left-enzyme EcoRI --right-enzyme BamHI \
+  --min-hybridization 18 --target-tm 58 --filler-bases GC
+
+# Gibson primers for one or more parts (FILE, FILE@START..END, or FILE@START..END!r for reverse)
+python <skill_dir>/scripts/vd.py bridge primers --mode gibson \
+  --template part1.gb@1..60 --template part2.gb@1..60 --homology-length 40 \
+  --min-hybridization 20 --target-tm 60 --circular true
+
+# Homologous recombination primers (insert into target)
+python <skill_dir>/scripts/vd.py bridge primers --mode homologous-recombination \
+  --template insert.gb --region 5..44 --target genome.gb --target-region 1000..2000 \
+  --homology-length 40 --min-hybridization 20 --target-tm 60
+```
+
+Positions use OpenCloning's 1-based inclusive format `START..END`; add `--spacer SEQ`
+to prepend spacer bases where the API supports them. Primer design returns sequences/names,
+not a GenBank product; verify designed primers by running `pcr` / assembly as needed.
 
 ### 4. Validate the result
 
@@ -179,10 +215,14 @@ Inside the portable app: **Workflow Designer → Samples → filter "OpenCloning
 4. `04_golden_gate_3frag.uwl` — Golden Gate, 3 fragments
 5. `05_pcr.uwl` — PCR (template + forward/reverse primer + annealing length)
 6. `06_restriction_digest.uwl` — Digest (enzymes + output folder; Dashboard shows the folder)
+7. `07_in_fusion_2frag.uwl` — In-Fusion assembly, 2 fragments (default 15 bp homology)
+8. `08_homologous_recombination.uwl` — Homologous recombination (template + insert/donor)
+9. `09_gateway.uwl` — Gateway BP/LR (two substrates; reaction type, filters, product name)
+10. `10_crispr_hdr.uwl` — CRISPR homology-directed repair (template + donor + guide RNA)
 
 Use the GUI templates when the user wants to click through a wizard or save a reproducible
 workflow; use `vd.py bridge` for scripted/agent-driven work. Same `oc-bridge.exe` engine.
-The launcher's flow buttons open these `.uwl` wizards directly (workflow output directory is
+The launcher's flow buttons open all 10 `.uwl` wizards directly (workflow output directory is
 set automatically to `<portable>\workflow_output`).
 
 ## Composition with other skills & MCP
@@ -215,11 +255,14 @@ set automatically to `<portable>\workflow_output`).
 
 ## Known limits in CLI v0.1 (updated 2026-12-28)
 
-The `oc-bridge.exe` CLI/`vd.py bridge` currently covers: `doctor`, `info`, `digest`,
-`gibson`, `restriction-ligation`, `ligation`, `pcr`, plus `map`, `templates`, `examples`, and
-`web` (start GUI). Not yet exposed in the CLI: primer design (`primer_design/*`), Gateway,
-homologous recombination / In-Fusion / In-vivo assembly, CRISPR HDR, feature annotation
-helpers, and multi-step strategy JSON export. Those operations are available in the **local
-OpenCloning web GUI** (and partly through the bundled **OpenCloning MCP** server); the CLI
-scope is covered by 6 UGENE wizard templates for Gibson (2/3), Golden Gate (2/3), PCR and
-digest.
+The `oc-bridge.exe` CLI/`vd.py bridge` covers: `doctor`, `info`, `digest`, `gibson`,
+`restriction-ligation`, `in-fusion`, `in-vivo`, `homologous-recombination`, `gateway` (BP/LR),
+`crispr` (HDR), `cre-lox`, `ligation`, `pcr`, `primers` (simple-pair / gibson /
+homologous-recombination), plus `map`, `templates`, `examples`, and `web` (start GUI).
+
+Still not exposed as dedicated CLI commands (available in the local OpenCloning web GUI, and
+partly through the bundled MCP server): Overlap extension PCR ligation, Recombinase (e.g.
+Bxb1/phiC31) reactions, batch cloning/domestication, CRISPR NHEJ, pLannotate annotation,
+direct NCBI/Addgene import and cloning-strategy JSON export/import. For these, use the local
+OpenCloning web GUI or MCP. The UGENE wizard templates cover Gibson (2/3), Golden Gate (2/3),
+PCR, digest, In-Fusion (2), homologous recombination, Gateway BP/LR and CRISPR HDR.

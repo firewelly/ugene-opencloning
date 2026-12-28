@@ -1,0 +1,50 @@
+#@UGENE_WORKFLOW
+
+"oc_infusion" {
+    .inputs {
+        in1 {
+            name:"Fragment 1";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"First assembly fragment (GenBank with annotations)";
+        }
+        in2 {
+            name:"Fragment 2";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"Second assembly fragment (GenBank with annotations)";
+        }
+    }
+    .outputs {
+        out {
+            name:"Assembled plasmid";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"In-Fusion assembly product (GenBank with annotations)";
+        }
+    }
+    .attributes {
+        min-homology {
+            name:"Minimal homology (bp)";
+            type:Integer;
+            default-value:"15";
+            description:"Minimum terminal homology between consecutive fragments";
+        }
+        circular-only {
+            name:"Circular only";
+            type:Boolean;
+            default-value:"true";
+            description:"Only return circular assembly products";
+        }
+        product-name {
+            name:"Product name";
+            type:String;
+            default-value:"OpenCloning_InFusion_product";
+            description:"Name written to the output GenBank LOCUS";
+        }
+    }
+    name:"OpenCloning In-Fusion Assembly";
+    use-integrated-tool:false;
+    cmdline:"%UCUST_OPENCLONING_BRIDGE% in-fusion --input $in1 --input $in2 --min-homology $min-homology --circular-only $circular-only --output $out --name $product-name";
+    description:"Assemble two GenBank fragments with OpenCloning In-Fusion assembly.";
+}

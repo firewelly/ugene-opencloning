@@ -26,8 +26,8 @@ UGENE-OpenCloning-Portable\
 └── UGENE\
     ├── ugeneui.exe                  ← UGENE 便携版（已带 Geneious 配色）
     ├── CustomExternalToolConfig\opencloning_bridge.xml
-    ├── ExternalToolConfig\oc_*.etc  ← 6 个 OpenCloning 外部工具元素
-    ├── data\workflow_samples\OpenCloning\*.uwl  ← 6 个向导式工作流模板
+    ├── ExternalToolConfig\oc_*.etc  ← 10 个 OpenCloning 外部工具元素
+    ├── data\workflow_samples\OpenCloning\*.uwl  ← 10 个向导式工作流模板
     └── opencloning\
         ├── bridge\oc-bridge.exe + opencloning_bridge.py   ← CLI 桥接（no server）
         ├── runtime\python\          ← 独立 Python 3.12 + 内置完整 opencloning 3.5.0 + opencloning-mcp
@@ -57,7 +57,10 @@ UGENE-OpenCloning-Portable\
 ## 1. UGENE 图形界面
 
 双击 `启动UGENE-OpenCloning.bat`（或启动器里的流程按钮）→ **Run or Create Workflow** → **Samples** →
-过滤 `OpenCloning` → 6 个向导式模板（Gibson 2/3 片段、Golden Gate 2/3 片段、PCR、酶切）：
+过滤 `OpenCloning` → **10 个向导式模板**：
+- 原有 6 个：Gibson 2/3 片段、Golden Gate 2/3 片段、PCR、限制性酶切；
+- 新增 4 个：In-Fusion（2 片段，默认 15 bp 同源）、同源重组（模板 + 供体/插入）、Gateway（BP/LR）、
+  CRISPR HDR（模板 + 供体 + guide RNA）。
 
 - 前面几页选输入片段（`UGENE\opencloning\examples\` 有示例）；
 - 最后一页填参数（同源长度 / 酶 / 引物 / 输出路径等）→ **Run**；
@@ -100,12 +103,15 @@ UGENE-OpenCloning-Portable\
 - 技能内部脚本：`UGENE\opencloning\skill\vector-design\scripts\vd.py`
   - `vd.py doctor` / `templates` / `examples`
   - `vd.py bridge gibson --input ...`（透传 `oc-bridge.exe`）
+  - `vd.py bridge in-fusion / in-vivo / homologous-recombination / gateway / crispr / cre-lox --help`（新增构建方法）
+  - `vd.py bridge primers --mode simple-pair|gibson|homologous-recombination ...`（引物设计）
   - `vd.py info FILE.gb`
   - `vd.py map FILE.gb -o out.svg`（调用 plasmid-map 渲染）
   - `vd.py web [--port 8000] [--no-browser]`（启动本地 OpenCloning 网页 GUI）
 - **AI Agent 两种用法**：
   1. **技能 + CLI（离线/脚本化）**：Agent 读取 `vector-design/SKILL.md`，通过 `vd.py bridge ...` 调用
-     `oc-bridge.exe` 完成 Gibson / Golden Gate / PCR / 酶切等，输出 GenBank + JSON + 载体图；无需后台服务。
+     `oc-bridge.exe` 完成 Gibson / Golden Gate / In-Fusion / 同源重组 / Gateway / CRISPR / 引物设计 /
+     PCR / 酶切等，输出 GenBank + JSON + 载体图；无需后台服务。
   2. **MCP 对话（多步策略）**：启动 `启动OpenCloningMCP.bat` 并在 ZCode / VS Code / Claude 注册后，
      Agent 可用约 30+ MCP 工具在对话中完成导入序列、引物设计、Gateway、CRISPR、注释与策略 JSON 导出
      （详见第 4 节）。

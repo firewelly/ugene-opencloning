@@ -447,6 +447,224 @@ def cmd_pcr(args) -> int:
     return 0
 
 
+def _assembly_from_source(args, source_cls, endpoint, params, method, default_prefix):
+    tfs_list = _load_inputs(args.input)
+    kwargs = {"id": 0}
+    if getattr(args, "name", None):
+        kwargs["output_name"] = args.name
+    source = source_cls(**kwargs)
+    body = {"source": source.model_dump(), "sequences": [t.model_dump() for t in tfs_list]}
+    payload = _post(endpoint, body, params)
+    prefix = args.prefix or (args.name or default_prefix)
+    products = _write_products(payload, output=args.output, out_dir=args.out_dir, prefix=prefix)
+    _dump_report(payload, args.report)
+    extra = {"method": method, "inputs": [str(Path(p).resolve()) for p in args.input]}
+    if args.report:
+        extra["report"] = str(Path(args.report).resolve())
+    print(json.dumps(_summarize(payload, products, extra), indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_homologous_recombination(args) -> int:
+    from opencloning_linkml.datamodel import HomologousRecombinationSource
+
+    if len(args.input) != 2:
+        raise BridgeError("homologous-recombination requires exactly two --input files: template then insert")
+    return _assembly_from_source(
+        args,
+        HomologousRecombinationSource,
+        "/homologous_recombination",
+        {"minimal_homology": args.min_homology},
+        "homologous_recombination",
+        "hr_product",
+    )
+
+
+def cmd_in_fusion(args) -> int:
+    from opencloning_linkml.datamodel import InFusionSource
+
+    return _assembly_from_source(
+        args,
+        InFusionSource,
+        "/gibson_assembly",
+        {"minimal_homology": args.min_homology, "circular_only": bool(args.circular_only)},
+        "in_fusion",
+        "in_fusion_product",
+    )
+
+
+def cmd_in_vivo(args) -> int:
+    from opencloning_linkml.datamodel import InVivoAssemblySource
+
+    return _assembly_from_source(
+        args,
+        InVivoAssemblySource,
+        "/gibson_assembly",
+        {"minimal_homology": args.min_homology, "circular_only": bool(args.circular_only)},
+        "in_vivo_assembly",
+        "in_vivo_product",
+    )
+
+
+def cmd_gateway(args) -> int:
+    from opencloning_linkml.datamodel import GatewaySource
+
+    tfs_list = _load_inputs(args.input)
+    kwargs = {"id": 0, "reaction_type": args.reaction_type, "greedy": bool(args.greedy)}
+    if args.name:
+        kwargs["output_name"] = args.name
+    source = GatewaySource(**kwargs)
+    body = {"source": source.model_dump(), "sequences": [t.model_dump() for t in tfs_list]}
+    params = {"circular_only": bool(args.circular_only), "only_multi_site": bool(args.only_multi_site)}
+    payload = _post("/gateway", body, params)
+    prefix = args.prefix or (args.name or f"gateway_{args.reaction_type.lower()}_product")
+    products = _write_products(payload, output=args.output, out_dir=args.out_dir, prefix=prefix)
+    _dump_report(payload, args.report)
+    extra = {
+        "method": f"gateway_{args.reaction_type}",
+        "inputs": [str(Path(p).resolve()) for p in args.input],
+    }
+    if args.report:
+        extra["report"] = str(Path(args.report).resolve())
+    print(json.dumps(_summarize(payload, products, extra), indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_crispr(args) -> int:
+    from opencloning.pydantic_models import PrimerModel
+    from opencloning_linkml.datamodel import CRISPRSource
+
+    if len(args.input) != 2:
+        raise BridgeError("crispr requires exactly two --input files: template then insert")
+    tfs_list = _load_inputs(args.input)
+    kwargs = {"id": 0}
+    if args.name:
+        kwargs["output_name"] = args.name
+    source = CRISPRSource(**kwargs)
+    guides = [
+        PrimerModel(sequence=g, id=100 + i, name=f"guide_{i + 1}").model_dump()
+        for i, g in enumerate(args.guide)
+    ]
+    body = {"source": source.model_dump(), "sequences": [t.model_dump() for t in tfs_list], "guides": guides}
+    payload = _post("/crispr", body, {"minimal_homology": args.min_homology})
+    prefix = args.prefix or (args.name or "crispr_product")
+    products = _write_products(payload, output=args.output, out_dir=args.out_dir, prefix=prefix)
+    _dump_report(payload, args.report)
+    extra = {
+        "method": "crispr_hdr",
+        "guides": list(args.guide),
+        "inputs": [str(Path(p).resolve()) for p in args.input],
+    }
+    if args.report:
+        extra["report"] = str(Path(args.report).resolve())
+    print(json.dumps(_summarize(payload, products, extra), indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_cre_lox(args) -> int:
+    from opencloning_linkml.datamodel import CreLoxRecombinationSource
+
+    tfs_list = _load_inputs(args.input)
+    kwargs = {"id": 0}
+    if args.name:
+        kwargs["output_name"] = args.name
+    source = CreLoxRecombinationSource(**kwargs)
+    body = {"source": source.model_dump(), "sequences": [t.model_dump() for t in tfs_list]}
+    payload = _post("/cre_lox_recombination", body)
+    prefix = args.prefix or (args.name or "cre_lox_product")
+    products = _write_products(payload, output=args.output, out_dir=args.out_dir, prefix=prefix)
+    _dump_report(payload, args.report)
+    extra = {"method": "cre_lox", "inputs": [str(Path(p).resolve()) for p in args.input]}
+    if args.report:
+        extra["report"] = str(Path(args.report).resolve())
+    print(json.dumps(_summarize(payload, products, extra), indent=2, ensure_ascii=False))
+    return 0
+
+
+def _load_query(path: str, seq_id: int, location: str | None = None, forward: bool = True) -> dict:
+    ds, tfs = _load_genbank(path)
+    tfs.id = seq_id
+    if not location:
+        location = f"1..{len(ds)}"
+    elif ".." not in location and "-" in location:
+        a, b = location.split("-", 1)
+        location = f"{a}..{b}"
+    return {"sequence": tfs.model_dump(), "location": location, "forward_orientation": bool(forward)}
+
+
+def _split_part_spec(spec: str) -> tuple[str, str | None, bool]:
+    rev = spec.endswith("!r")
+    if rev:
+        spec = spec[:-2]
+    if "@" in spec:
+        path, loc = spec.rsplit("@", 1)
+    else:
+        path, loc = spec, None
+    return path, loc, not rev
+
+
+def cmd_primers(args) -> int:
+    mode = args.mode
+    nc = {"simple-pair": "simple_pair", "gibson": "gibson_assembly", "homologous-recombination": "homologous_recombination"}[mode]
+    body: dict = {}
+    params: dict = {"minimal_hybridization_length": args.min_hybridization, "target_tm": args.target_tm}
+    homology_length = args.homology_length
+    if mode == "simple-pair":
+        if len(args.template) != 1 or not args.region:
+            raise BridgeError("primers --mode simple-pair requires exactly one --template FILE and --region START..END")
+        query = _load_query(args.template[0], 1, args.region, forward=not args.reverse)
+        body = {"pcr_template": query, "spacers": args.spacer or None}
+        if args.left_enzyme:
+            params["left_enzyme"] = args.left_enzyme
+        if args.right_enzyme:
+            params["right_enzyme"] = args.right_enzyme
+        if args.left_enzyme_inverted:
+            params["left_enzyme_inverted"] = True
+        if args.right_enzyme_inverted:
+            params["right_enzyme_inverted"] = True
+        if args.filler_bases:
+            params["filler_bases"] = args.filler_bases
+    elif mode == "gibson":
+        if not args.template:
+            raise BridgeError("primers --mode gibson requires at least one --template FILE[@START..END][!r]")
+        queries = []
+        for i, spec in enumerate(args.template, start=1):
+            path, loc, forward = _split_part_spec(spec)
+            queries.append(_load_query(path, i, loc, forward=forward))
+        if homology_length is None:
+            homology_length = 40
+        body = {"pcr_templates": queries, "spacers": args.spacer or None}
+        params.update({"homology_length": homology_length, "circular": bool(args.circular)})
+    else:  # homologous-recombination
+        if len(args.template) != 1 or not args.target:
+            raise BridgeError(
+                "primers --mode homologous-recombination requires --template FILE --target FILE "
+                "(plus optional --region / --target-region)"
+            )
+        if homology_length is None:
+            homology_length = 40
+        q1 = _load_query(args.template[0], 1, args.region, forward=not args.reverse)
+        q2 = _load_query(args.target, 2, args.target_region, forward=True)
+        body = {"pcr_template": q1, "homologous_recombination_target": q2, "spacers": args.spacer or None}
+        params.update({"homology_length": homology_length})
+
+    payload = _post(f"/primer_design/{nc}", body, params)
+    primers = []
+    for p in payload.get("primers", []):
+        if isinstance(p, dict):
+            primers.append({"id": p.get("id"), "name": p.get("name"), "sequence": p.get("sequence")})
+        else:
+            primers.append(None)
+    out = {"ok": True, "method": f"primer_design_{nc}", "primers": primers}
+    if args.output:
+        p = Path(args.output)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+        out["output"] = str(p.resolve())
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oc-bridge",
@@ -519,6 +737,91 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--prefix")
     p.add_argument("--report")
     p.set_defaults(func=cmd_pcr)
+
+    p = sub.add_parser("homologous-recombination", help="Homologous recombination (template + insert)")
+    p.add_argument("--input", action="append", required=True, help="Two inputs: template then insert")
+    p.add_argument("--output")
+    p.add_argument("--out-dir")
+    p.add_argument("--prefix")
+    p.add_argument("--name")
+    p.add_argument("--min-homology", type=int, default=40)
+    p.add_argument("--report")
+    p.set_defaults(func=cmd_homologous_recombination)
+
+    p = sub.add_parser("in-fusion", help="In-Fusion assembly")
+    p.add_argument("--input", action="append", required=True)
+    p.add_argument("--output")
+    p.add_argument("--out-dir")
+    p.add_argument("--prefix")
+    p.add_argument("--name")
+    p.add_argument("--min-homology", type=int, default=15)
+    p.add_argument("--circular-only", nargs="?", const=True, default=False, type=_str2bool)
+    p.add_argument("--report")
+    p.set_defaults(func=cmd_in_fusion)
+
+    p = sub.add_parser("in-vivo", help="In vivo assembly")
+    p.add_argument("--input", action="append", required=True)
+    p.add_argument("--output")
+    p.add_argument("--out-dir")
+    p.add_argument("--prefix")
+    p.add_argument("--name")
+    p.add_argument("--min-homology", type=int, default=40)
+    p.add_argument("--circular-only", nargs="?", const=True, default=False, type=_str2bool)
+    p.add_argument("--report")
+    p.set_defaults(func=cmd_in_vivo)
+
+    p = sub.add_parser("gateway", help="Gateway BP/LR reaction")
+    p.add_argument("--input", action="append", required=True)
+    p.add_argument("--reaction-type", choices=["BP", "LR"], default="BP")
+    p.add_argument("--greedy", nargs="?", const=True, default=False, type=_str2bool)
+    p.add_argument("--circular-only", nargs="?", const=True, default=False, type=_str2bool)
+    p.add_argument("--only-multi-site", nargs="?", const=True, default=False, type=_str2bool)
+    p.add_argument("--output")
+    p.add_argument("--out-dir")
+    p.add_argument("--prefix")
+    p.add_argument("--name")
+    p.add_argument("--report")
+    p.set_defaults(func=cmd_gateway)
+
+    p = sub.add_parser("crispr", help="CRISPR homology-directed repair (template + insert + guide)")
+    p.add_argument("--input", action="append", required=True, help="Two inputs: template then insert")
+    p.add_argument("--guide", action="append", required=True, help="Guide RNA sequence (repeat for multiple guides)")
+    p.add_argument("--min-homology", type=int, default=40)
+    p.add_argument("--output")
+    p.add_argument("--out-dir")
+    p.add_argument("--prefix")
+    p.add_argument("--name")
+    p.add_argument("--report")
+    p.set_defaults(func=cmd_crispr)
+
+    p = sub.add_parser("cre-lox", help="Cre/Lox recombination")
+    p.add_argument("--input", action="append", required=True)
+    p.add_argument("--output")
+    p.add_argument("--out-dir")
+    p.add_argument("--prefix")
+    p.add_argument("--name")
+    p.add_argument("--report")
+    p.set_defaults(func=cmd_cre_lox)
+
+    p = sub.add_parser("primers", help="Design cloning primers (simple-pair / gibson / homologous-recombination)")
+    p.add_argument("--mode", choices=["simple-pair", "gibson", "homologous-recombination"], required=True)
+    p.add_argument("--template", action="append", default=[], help="simple-pair: FILE; gibson: FILE[@START..END][!r] repeated; HR: template FILE")
+    p.add_argument("--region", default=None, help="Region in OpenCloning format, e.g. 5..44 (simple-pair / HR template)")
+    p.add_argument("--target", default=None, help="HR target file")
+    p.add_argument("--target-region", default=None)
+    p.add_argument("--reverse", action="store_true", help="simple-pair / HR template reverse orientation")
+    p.add_argument("--left-enzyme", default=None)
+    p.add_argument("--right-enzyme", default=None)
+    p.add_argument("--left-enzyme-inverted", action="store_true")
+    p.add_argument("--right-enzyme-inverted", action="store_true")
+    p.add_argument("--filler-bases", default="TTT")
+    p.add_argument("--spacer", action="append", default=None)
+    p.add_argument("--homology-length", type=int, default=None)
+    p.add_argument("--min-hybridization", type=int, default=18)
+    p.add_argument("--target-tm", type=float, default=60)
+    p.add_argument("--circular", nargs="?", const=True, default=False, type=_str2bool)
+    p.add_argument("--output", help="Write primers JSON to this file")
+    p.set_defaults(func=cmd_primers)
 
     return parser
 

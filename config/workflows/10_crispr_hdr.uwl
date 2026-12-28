@@ -1,0 +1,115 @@
+#@UGENE_WORKFLOW
+#Perform CRISPR homology-directed repair in silico with OpenCloning. Pick a linear template locus and a donor/insert with homology arms, enter the guide RNA spacer sequence and minimal homology length.
+
+workflow "OpenCloning CRISPR HDR" {
+    read-frag1 {
+        type:read-sequence;
+        name:"Read fragment 1";
+        merge-gap:10;
+        mode:0;
+    }
+    read-frag2 {
+        type:read-sequence;
+        name:"Read fragment 2";
+        merge-gap:10;
+        mode:0;
+    }
+    oc-crispr {
+        type:oc_crispr;
+        name:"OpenCloning CRISPR HDR";
+        guide:"";
+        min-homology:40;
+        product-name:"OpenCloning_CRISPR_product";
+    }
+    write-product {
+        type:write-sequence;
+        name:"Write product";
+        document-format:genbank;
+        write-mode:2;
+        accumulate:false;
+        url-out:crispr_product.gb;
+    }
+
+    read-frag1.sequence->oc-crispr.in1.sequence
+    read-frag1.annotations->oc-crispr.in1.annotations
+    read-frag2.sequence->oc-crispr.in2.sequence
+    read-frag2.annotations->oc-crispr.in2.annotations
+    oc-crispr.sequence->write-product.in-sequence.sequence
+    oc-crispr.annotations->write-product.in-sequence.annotations
+
+    .meta {
+        visual {
+            read-frag1 {
+                pos:"-720 -645";
+                style:ext;
+                bg-color-ext:"0 128 128 64";
+                out-sequence.angle:360;
+            }
+            read-frag2 {
+                pos:"-720 -465";
+                style:ext;
+                bg-color-ext:"0 128 128 64";
+                out-sequence.angle:360;
+            }
+            oc-crispr {
+                pos:"-360 -555";
+                style:ext;
+                bg-color-ext:"0 96 128 64";
+                in1.angle:180;
+                in2.angle:180;
+            }
+            write-product {
+                pos:"-60 -555";
+                style:ext;
+                bg-color-ext:"0 128 128 64";
+                in-sequence.angle:180;
+            }
+        }
+        wizard {
+            name:"OpenCloning CRISPR HDR Wizard";
+            auto-run: true;
+            page {
+                id:1;
+                next:2;
+                title:"Template / genome locus (GenBank)";
+                parameters-area {
+                    read-frag1.url-in {
+                        type:datasets;
+                    }
+                }
+            }
+            page {
+                id:2;
+                next:3;
+                title:"Donor / insert with homology arms (GenBank)";
+                parameters-area {
+                    read-frag2.url-in {
+                        type:datasets;
+                    }
+                }
+            }
+            page {
+                id:3;
+                title:"Parameters & output";
+                parameters-area {
+                    group {
+                        title:"OpenCloning settings";
+                        label-size:160;
+                        oc-crispr.guide {
+                            label:"Guide RNA spacer (5'->3')";
+                        }
+                        oc-crispr.min-homology {
+                            label:"Minimal homology (bp)";
+                        }
+                        oc-crispr.product-name {
+                            label:"Product name";
+                        }
+                        write-product.url-out {
+                            label:"Edited product (GenBank)";
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

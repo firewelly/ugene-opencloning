@@ -46,10 +46,14 @@ one portable package. Upstream feature proposal: https://github.com/ugeneunipro/
   - Full `opencloning` package vendored inside `runtime/Lib/site-packages/opencloning`
     (not an editable install pointing at source directories); runtime is relocatable.
   - `oc-bridge.exe` + `opencloning_bridge.py`: in-process calls to the OpenCloning FastAPI
-    endpoints (`fastapi.testclient.TestClient`, no server/port for workflows).
-  - 6 Workflow Designer external-tool elements and 6 wizard-driven workflows:
+    endpoints (`fastapi.testclient.TestClient`, no server/port for workflows). Commands:
+    `doctor`, `info`, `digest`, `gibson`, `restriction-ligation`, `in-fusion`, `in-vivo`,
+    `homologous-recombination`, `gateway` (BP/LR), `crispr` (HDR), `cre-lox`, `ligation`, `pcr`,
+    `primers` (simple-pair / gibson / homologous-recombination).
+  - 10 Workflow Designer external-tool elements and 10 wizard-driven workflows:
     Gibson Assembly (2 / 3 fragments), Golden Gate / restriction-ligation (2 / 3 fragments),
-    PCR, Restriction Digest. Input/output is GenBank with annotations preserved.
+    PCR, Restriction Digest, In-Fusion Assembly (2 fragments), Homologous Recombination,
+    Gateway (BP/LR), CRISPR HDR. Input/output is GenBank with annotations preserved.
   - 4 demo GenBank files under `UGENE/opencloning/examples/`.
 - **Local OpenCloning web app (offline-capable):**
   - Full OpenCloning React frontend (built from the 3.5.0 monorepo) served by the bundled FastAPI
@@ -60,18 +64,18 @@ one portable package. Upstream feature proposal: https://github.com/ugeneunipro/
   - Order: `English`, `简体中文`, `繁體中文`, `Русский`, `日本語`, `Français`, `한국어`, `Deutsch`.
   - Top-right language selector; defaults to the Windows display language; persists the user's
     choice in `launcher_language.txt` next to the exe and restores it on the next launch.
-  - Buttons for the 6 workflows, blank UGENE, local OpenCloning, MCP, skills, ZCode/VS Code MCP
+  - Buttons for the 10 workflows, blank UGENE, local OpenCloning, MCP, skills, ZCode/VS Code MCP
     configuration, examples, manuals and notes.
 - **Workflow launch fixes:**
   - Corrected launcher workflow paths to `UGENE\opencloning\workflows\*.uwl` (previous missing
     `UGENE\` prefix caused "workflow template not found").
   - Launcher and `启动UGENE-OpenCloning.bat` pass `-workflow-output-dir <package>\workflow_output`,
-    which removes the blocking "Choose Output Directory" startup modal and lets all 6 wizards
+    which removes the blocking "Choose Output Directory" startup modal and lets all 10 wizards
     open directly (~3.7–4.5 s).
 - AI helpers (optional):
   - `vector-design` skill (SOP + `scripts/vd.py`, including `vd.py web` to launch the local
-    OpenCloning web GUI and documented CLI + GUI + MCP workflows) and `plasmid-map` skill
-    (Geneious-style SVG/PNG plasmid maps).
+    OpenCloning web GUI, new assembly/CRISPR/Gateway/primer-design commands, and documented
+    CLI + GUI + MCP workflows) and `plasmid-map` skill (Geneious-style SVG/PNG plasmid maps).
   - Bundled `opencloning-mcp 0.1.0` server + one-click registration helpers for ZCode and VS Code
     (conversational multi-step strategies, primer design, Gateway, CRISPR, annotations, strategy JSON).
 - Extra utilities: `sanitize_ugene_ini.py`, `vd.py doctor`, workflow generators, smoke/E2E/GUI tests.
@@ -83,12 +87,13 @@ one portable package. Upstream feature proposal: https://github.com/ugeneunipro/
 
 ## Verified
 
-- `tests/e2e_test.py`: bridge CLI (`doctor/info/digest/gibson(2,3)/restriction-ligation(2,3)/ligation/pcr`),
-  `.etc` cmdlines, workflow/template consistency, portable integrity, bundled runtime imports,
-  local OpenCloning web endpoints (`/`, `/config.json`, `/restriction_enzyme_list`, `/version`),
-  relocation, MCP initialize HTTP 200 — all checks pass.
-- `tests/e2e_gui_test.py`: 8-language combo order/default/switch/persistence; 6 workflow buttons
-  open all 6 UGENE wizards directly (no Choose Output Directory, no missing-template error);
+- `tests/e2e_test.py`: bridge CLI (`doctor/info/digest/gibson(2,3)/restriction-ligation(2,3)/ligation/pcr`,
+  plus `in-fusion`, `in-vivo`, `homologous-recombination`, `gateway BP`, `crispr HDR`, `cre-lox` and
+  `primers simple-pair/gibson`), 10 `.etc` cmdlines, 10 workflow templates consistency, portable
+  integrity, bundled runtime imports, local OpenCloning web endpoints (`/`, `/config.json`,
+  `/restriction_enzyme_list`, `/version`), relocation, MCP initialize HTTP 200 — all checks pass.
+- `tests/e2e_gui_test.py`: 8-language combo order/default/switch/persistence; 10 workflow buttons
+  open all 10 UGENE wizards directly (no Choose Output Directory, no missing-template error);
   launcher local OpenCloning button starts the web server and returns HTTP 200.
 - Local OpenCloning page rendered in Playwright (Edge) with full UI and no console errors.
 - **Local OpenCloning web GUI actual build:** imported 5236 bp pET-28a backbone PCR product and

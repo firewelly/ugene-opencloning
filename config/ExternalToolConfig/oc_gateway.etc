@@ -1,0 +1,56 @@
+#@UGENE_WORKFLOW
+
+"oc_gateway" {
+    .inputs {
+        in1 {
+            name:"Input 1 (attB PCR product / attL entry clone)";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"First Gateway substrate (e.g. attB PCR product for BP, or attL entry clone for LR)";
+        }
+        in2 {
+            name:"Input 2 (attP donor / attR destination)";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"Second Gateway substrate (e.g. attP donor vector for BP, or attR destination vector for LR)";
+        }
+    }
+    .outputs {
+        out {
+            name:"Gateway product";
+            type:Sequence_with_annotations;
+            format:genbank;
+            description:"Gateway recombination product (OpenCloning may return multiple products; first is written to this output, additional products alongside)";
+        }
+    }
+    .attributes {
+        reaction-type {
+            name:"Reaction type (BP or LR)";
+            type:String;
+            default-value:"BP";
+            description:"Gateway reaction type: BP or LR";
+        }
+        circular-only {
+            name:"Circular only";
+            type:Boolean;
+            default-value:"false";
+            description:"Only return circular products";
+        }
+        only-multi-site {
+            name:"Only multi-site products";
+            type:Boolean;
+            default-value:"false";
+            description:"Only return assemblies where more than one site per sequence recombined";
+        }
+        product-name {
+            name:"Product name";
+            type:String;
+            default-value:"OpenCloning_Gateway_product";
+            description:"Name written to the output GenBank LOCUS";
+        }
+    }
+    name:"OpenCloning Gateway (BP/LR)";
+    use-integrated-tool:false;
+    cmdline:"%UCUST_OPENCLONING_BRIDGE% gateway --input $in1 --input $in2 --reaction-type $reaction-type --circular-only $circular-only --only-multi-site $only-multi-site --output $out --name $product-name";
+    description:"Run a Gateway BP or LR reaction with OpenCloning.";
+}
