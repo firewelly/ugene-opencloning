@@ -6,7 +6,8 @@ description: >
   vector or construct, plan a cloning strategy, simulate Gibson / Golden Gate /
   restriction-ligation / PCR / restriction digest, inspect or verify GenBank vectors,
   render plasmid maps, or open the bundled OpenCloning web GUI / MCP integration.
-  Works offline via the bundled oc-bridge.exe, local OpenCloning web app and plasmid-map renderer.
+  Works offline via the bundled oc-bridge.exe, local OpenCloning web app and UGENE Circular View
+  map renderer (Geneious palette; headless plasmid-map fallback).
 license: MIT (skill text); bundled tools keep their own licenses
 metadata:
   skill-author: created for the ugene-opencloning project, 2026-12-25; updated 2026-12-28
@@ -57,8 +58,10 @@ python <skill_dir>/scripts/vd.py templates   # lists ready .uwl templates and th
 `vd.py` locates the portable folder from `UGENE_OPENCLONING_PORTABLE`, then the usual local
 portable path (`D:\bin\ugene\ugene-opencloning\dist\UGENE-OpenCloning-Portable`), then walks up
 from the cwd. Its subcommands: `doctor`, `bridge <args...>` (pass-through to oc-bridge.exe),
-`info FILE`, `map FILE [-o OUT] [--no-png]`, `web [--port N] [--no-browser]`, `templates`,
-`examples`.
+`info FILE`, `map FILE [-o OUT] [--renderer ugene|plasmid-map]`, `web [--port N] [--no-browser]`,
+`templates`, `examples`. **`map` defaults to the UGENE Circular View renderer** (Geneious
+palette, uses the bundled UGENE GUI); if UGENE cannot run (linear input, non-Windows/headless)
+it automatically falls back to the headless `plasmid-map` renderer unless `--no-fallback`.
 
 ## Golden rules
 
@@ -92,7 +95,7 @@ orientation, reading frame, exact junctions). If something essential cannot be i
 
 ```bash
 python <skill_dir>/scripts/vd.py info path/to/vector.gb
-python <skill_dir>/scripts/vd.py map  path/to/vector.gb -o vector_design_out/input_map.svg
+python <skill_dir>/scripts/vd.py map  path/to/vector.gb -o vector_design_out/input_map.png
 ```
 
 Record: name, length, circular/linear, features near junctions, relevant enzyme sites.
@@ -156,12 +159,21 @@ not a GenBank product; verify designed primers by running `pcr` / assembly as ne
 
 ```bash
 python <skill_dir>/scripts/vd.py info vector_design_out/pMyConstruct.gb
-python <skill_dir>/scripts/vd.py map  vector_design_out/pMyConstruct.gb -o vector_design_out/pMyConstruct_map.svg
+python <skill_dir>/scripts/vd.py map  vector_design_out/pMyConstruct.gb -o vector_design_out/pMyConstruct_map.png
 ```
 
 Check: expected topology and length, presence/order of features (note: synthetic fragments
 without features produce empty feature lists; that is expected), Golden Gate product lost the
 enzyme recognition sites, PCR product contains both primer tails.
+
+Map rendering options (UGENE default):
+```bash
+python <skill_dir>/scripts/vd.py map plasmid.gb -o map.png --rotation 315 --label-font 15 --ruler-font 16 --title-font 20 --label-position Outside --scale 2
+# vector outputs also work: -o map.svg / -o map.pdf (no cropping)
+# force the old headless renderer (restriction-site chips): --renderer plasmid-map
+```
+`--rotation DEG` (0–360) rotates the circular view to avoid label collisions; `--scale 2`
+exports at 2× the on-screen widget size and PNGs are auto-cropped to the drawing.
 
 ### 5. Report back to the user
 
@@ -227,8 +239,13 @@ set automatically to `<portable>\workflow_output`).
 
 ## Composition with other skills & MCP
 
-- **plasmid-map**: `vd.py map` calls its `draw_plasmid_map.py`; use it for Geneious-style SVG/PNG
-  maps. Canonical renderer source lives in the project repo `skill/plasmid-map/scripts/`.
+- **plasmid-map**: canonical renderer source lives in the repo `skill/plasmid-map/scripts/`.
+  `vd.py map` defaults to its `render_ugene_map.py` (UGENE Circular View, Geneious palette, PNG/
+  SVG/PDF). `draw_plasmid_map.py` remains the headless fallback with no GUI dependency (and
+  restriction-site chips) selectable with `--renderer plasmid-map` or automatically on failure.
+  OpenCloning's own Circular Map tab uses the same Geneious palette via its bundled frontend
+  `geneious-theme.js` (window.tg_featureTypeOverrides), but OpenCloning does not provide a
+  built-in image/SVG export for maps — use UGENE (`vd.py map`) for final map files.
 - **ugene-cli**: for headless UGENE tasks (convert-seq, etc.) when no UGENE GUI is open. Never
   run concurrently with `ugeneui.exe`.
 - **MCP (optional, bundled, experimental)**: start `启动OpenCloningMCP.bat` (keep window open)

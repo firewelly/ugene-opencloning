@@ -19,7 +19,7 @@ theme**, aimed at vector/plasmid design and at helping Geneious users migrate to
 - **Reproduction report (2026-12-28, Chinese):** [HTML](repro/report/report.html) /
   [PDF](repro/report/UGENE_OpenCloning_St4CL1_Report.pdf) — literature review of 5 open-access
   vector-construction papers and an actual in-silico pET28a–St4CL1 Gibson build (CLI + local
-  OpenCloning web GUI), with screenshots, validation and plasmid map.
+  OpenCloning web GUI), with screenshots, validation and a UGENE Circular View plasmid map in the Geneious palette.
 
 ## Upstream forks & provenance
 
@@ -60,6 +60,10 @@ one portable package. Upstream feature proposal: https://github.com/ugeneunipro/
     backend: `启动OpenCloningWeb.bat`, `OpenCloning Web.lnk` or the launcher's
     "Open local OpenCloning" button. Default `http://127.0.0.1:8000/` (next free port if busy),
     opens the browser automatically; pLannotate/Assembler disabled by default.
+  - OpenCloning's Circular Map / feature colors use the same Geneious palette via bundled
+    `geneious-theme.js` (`window.tg_featureTypeOverrides`). OpenCloning can render circular maps
+    in the UI but upstream 3.5.0 has no direct PNG/SVG map export; use UGENE (`vd.py map`) for
+    final map files.
 - **8-language launcher UI** (`UGENE-OpenCloning-Launcher.exe`):
   - Order: `English`, `简体中文`, `繁體中文`, `Русский`, `日本語`, `Français`, `한국어`, `Deutsch`.
   - Top-right language selector; defaults to the Windows display language; persists the user's
@@ -75,7 +79,10 @@ one portable package. Upstream feature proposal: https://github.com/ugeneunipro/
 - AI helpers (optional):
   - `vector-design` skill (SOP + `scripts/vd.py`, including `vd.py web` to launch the local
     OpenCloning web GUI, new assembly/CRISPR/Gateway/primer-design commands, and documented
-    CLI + GUI + MCP workflows) and `plasmid-map` skill (Geneious-style SVG/PNG plasmid maps).
+    CLI + GUI + MCP workflows) and `plasmid-map` skill. `vd.py map` now defaults to the bundled
+    **UGENE 53.1 Circular View** (`render_ugene_map.py` / `.ps1`) with the Geneious palette and
+    PNG/SVG/PDF export; if UGENE cannot run it falls back to the headless `draw_plasmid_map.py`
+    renderer (`--renderer plasmid-map` forces it).
   - Bundled `opencloning-mcp 0.1.0` server + one-click registration helpers for ZCode and VS Code
     (conversational multi-step strategies, primer design, Gateway, CRISPR, annotations, strategy JSON).
 - Extra utilities: `sanitize_ugene_ini.py`, `vd.py doctor`, workflow generators, smoke/E2E/GUI tests.

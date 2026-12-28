@@ -256,8 +256,8 @@ oc-bridge.exe gibson --input pcr_vector.gb --input pcr_insert.gb ^
     编码区内无提前终止；前 542 aa 与论文 Table S4 <b>100% 一致</b>。</li>
   <li><span class="ok">载体元件完整：</span>T7 promoter、lac operator、RBS、T7 terminator；
     KanR CDS 完整（271 aa）。</li>
-  <li><span class="ok">图谱与注释：</span>已输出带注释 GenBank，并用便携包 <code>plasmid-map</code>
-    技能渲染载体图（见第六节）。</li>
+  <li><span class="ok">图谱与注释：</span>已输出带注释 GenBank，并由 <b>UGENE 53.1 Circular View</b> 以 Geneious 配色
+    渲染环状载体图（见第六节）。</li>
 </ul>
 
 <h2>五、图形界面与 AI Agent 操作方式</h2>
@@ -362,14 +362,14 @@ oc-bridge.exe gibson --input pcr_vector.gb --input pcr_insert.gb ^
   <li>读取 <code>vector-design/SKILL.md</code> 中的操作规范与命令表；</li>
   <li>通过 <code>scripts/vd.py</code> 定位便携包并调用 <code>oc-bridge.exe</code>（也可直接调用 bridge），
     例如 <code>vd.py info</code> 检查输入、<code>vd.py bridge gibson ...</code> 运行 OpenCloning、
-    <code>vd.py map</code> 调用 plasmid-map 出图；</li>
+    <code>vd.py map</code> 默认调用 <b>UGENE Circular View</b> 出图（<code>--renderer plasmid-map</code> 可回退到内置渲染器）；</li>
   <li>把 GenBank 产物、JSON 报告和载体图路径整理成回复返回给用户。</li>
 </ol>
 <p class="small">
   该模式不需要后台服务，完全离线；命令是确定性的，适合批处理/可重复脚本。当前 <code>vd.py</code>/bridge
-  暴露的命令有 <code>doctor / info / digest / gibson / restriction-ligation / ligation / pcr / map /
-  templates / examples</code>；引物设计、Gateway、CRISPR、注释和策略 JSON 等尚未在 CLI 暴露，可通过
-  本地 OpenCloning 网页界面或 MCP 模式使用。
+  暴露的命令有 <code>doctor / info / digest / gibson / restriction-ligation / in-fusion / in-vivo /
+  homologous-recombination / gateway / crispr / cre-lox / ligation / pcr / primers / map / templates / examples / web</code>；
+  高级注释、策略 JSON 导入导出等可通过本地 OpenCloning 网页界面或 MCP 模式使用。
 </p>
 <pre># 用户对话示例：
 “把 pcr_vector.gb 和 pcr_insert.gb 用 Gibson 组装成环状质粒，最小同源 20 bp，输出 GenBank 并画载体图”
@@ -423,11 +423,18 @@ python %USERPROFILE%\.agents\skills\vector-design\scripts\vd.py map pET28a_St4CL
 <h2 class="pb">六、结果载体图</h2>
 
 <div class="fig">
-  <img src="assets/04_vector_map.png" alt="pET28a-St4CL1-His 载体图谱" style="width:88%;">
-  <div class="cap"><b>图 6　pET28a-St4CL1-His 环状载体图（6862 bp，由便携包 plasmid-map 技能渲染）。</b>
-    图中标注 St4CL1 CDS（黄色箭头）、C 端 His<sub>6</sub> 标签、T7 promoter、lac operator、RBS、
-    T7 terminator、KanR 以及常见限制性酶切位点；载体中心显示名称与 6862 bp circular。</div>
+  <img src="assets/04_vector_map_ugene.png" alt="pET28a-St4CL1-His 载体图谱（UGENE Circular View，Geneious 配色）" style="width:66%;">
+  <div class="cap"><b>图 6　pET28a-St4CL1-His 环状载体图（6862 bp，由 UGENE 53.1 Circular View 渲染并导出，Geneious 配色）。</b>
+    图中标注 St4CL1 CDS 与 KanR（黄色箭头）、C 端 His<sub>6</sub> 标签、T7 promoter（绿色）、lac operator（棕色）、
+    RBS（蓝色）、T7 terminator（橙色）；7 个特征均位于环外并带引导线，中心显示序列名与 6862 bp。</div>
 </div>
+<p class="small">
+  <b>出图方法：</b>在 UGENE 中打开带注释的环状 GenBank，Circular View 自动显示；在右侧
+  <i>Circular View Settings</i> 中设置 Label position = Outside、注释字号 15、标题字号 20、标尺字号 16，
+  将视图旋转到标签不重叠的角度（315°），再通过本地工具栏的 <i>Save circular view as image...</i> 导出
+  3408 × 1646 PNG，最后裁剪空白边缘并插入本报告。各特征颜色来自便携包 <code>UGENE.ini</code> 中的
+  Geneious 配色主题（CDS 黄、RBS 蓝、terminator 橙、promoter 绿等）。
+</p>
 
 <h3>6.1 关键注释坐标（旋转后注释序列，1-based）</h3>
 <table>
@@ -468,7 +475,7 @@ python %USERPROFILE%\.agents\skills\vector-design\scripts\vd.py map pET28a_St4CL
     <tr><td><code>repro/st4cl1/pcr_vector.gb</code>、<code>pcr_insert.gb</code></td><td>OpenCloning PCR 产物</td></tr>
     <tr><td><code>repro/st4cl1/pET28a_St4CL1_His.gb</code>、<code>pET28a_St4CL1_His_annotated.gb</code></td><td>Gibson 组装结果（原始 / 带注释）</td></tr>
     <tr><td><code>repro/st4cl1/validation.json</code>、<code>*_report.json</code></td><td>自动验证与 OpenCloning 步骤报告</td></tr>
-    <tr><td><code>repro/st4cl1/pET28a_St4CL1_His_map.svg / .png</code></td><td>载体图谱（SVG 矢量 / PNG 预览）</td></tr>
+    <tr><td><code>repro/st4cl1/pET28a_St4CL1_His_map_geneious.png</code>、<code>repro/report/assets/04_vector_map_ugene.png</code></td><td>UGENE Circular View 导出的载体图谱（Geneious 配色）</td></tr>
     <tr><td><code>repro/report/report.html</code>、<code>UGENE_OpenCloning_St4CL1_Report.pdf</code></td><td>本 HTML / PDF 报告</td></tr>
     <tr><td><code>repro/report/assets/*.png</code></td><td>报告截图：GUI Gibson 操作、启动器、本地 OpenCloning 网页、终端命令行、载体图</td></tr>
   </tbody>

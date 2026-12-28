@@ -35,7 +35,7 @@ UGENE-OpenCloning-Portable\
         ├── workflows\*.uwl          ← 模板副本
         ├── examples\                ← 示例片段 frag1/frag2/pcr_template/demo_vector
         ├── skill\vector-design\     ← vector-design 技能（SKILL.md + scripts\vd.py）
-        ├── skill\plasmid-map\       ← Geneious 风格载体图渲染器技能
+        ├── skill\plasmid-map\       ← 载体图技能（默认 UGENE Circular View + Geneious 配色；headless 回退）
         └── mcp\                     ← MCP 配置示例、注册脚本、说明
 ```
 
@@ -87,6 +87,7 @@ UGENE-OpenCloning-Portable\
 - 默认地址 `http://127.0.0.1:8000/`（8000 被占用时自动尝试后续端口），启动后自动打开默认浏览器；
 - 保持弹出的命令行窗口打开即可使用；关闭窗口或 Ctrl+C 即停止服务；
 - pLannotate 自动注释与实验性 Assembler 默认关闭（离线包无外部服务）；Addgene/NCBI 等外部导入需要联网；
+- OpenCloning 的 Circular Map 视图和特征配色已通过内置 `geneious-theme.js` 改为 Geneious 配色；上游 UI 没有直接导出 PNG/SVG 的按钮，最终矢量/高清图请用 UGENE（`vd.py map`）；
 - 可与 UGENE 同时运行（与 `oc-bridge.exe` 的进程内桥接互不影响）；
 - 可用环境变量：`OPENCLONING_WEB_PORT`（起始端口）、`OPENCLONING_NO_BROWSER=1`（不自动开浏览器）。
 
@@ -106,7 +107,8 @@ UGENE-OpenCloning-Portable\
   - `vd.py bridge in-fusion / in-vivo / homologous-recombination / gateway / crispr / cre-lox --help`（新增构建方法）
   - `vd.py bridge primers --mode simple-pair|gibson|homologous-recombination ...`（引物设计）
   - `vd.py info FILE.gb`
-  - `vd.py map FILE.gb -o out.svg`（调用 plasmid-map 渲染）
+  - `vd.py map FILE.gb -o out.png`（**默认调用 UGENE Circular View 出图，Geneious 配色**；PNG 自动裁剪白边，也支持 `-o out.svg` / `-o out.pdf`；`--rotation`、`--label-font`、`--ruler-font`、`--title-font`、`--scale` 可调）
+  - 无界面/线性序列/UGENE 不可用时自动回退到 `plasmid-map` 的 headless `draw_plasmid_map.py`；也可用 `--renderer plasmid-map` 显式选择
   - `vd.py web [--port 8000] [--no-browser]`（启动本地 OpenCloning 网页 GUI）
 - **AI Agent 两种用法**：
   1. **技能 + CLI（离线/脚本化）**：Agent 读取 `vector-design/SKILL.md`，通过 `vd.py bridge ...` 调用
