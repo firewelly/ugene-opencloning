@@ -1,7 +1,8 @@
 # UGENE × OpenCloning + Geneious Color Scheme — Complete Customization Manual
 
-Version: v1.0.0 (2026-12-25)  
-Baseline: UGENE 53.1 official Windows portable (GPL-2.0) + OpenCloning 3.5.0 (MIT)  
+Version: v1.0.0 (2026-12-28)  
+Baseline: UGENE 53.1 official portable (GPL-2.0) + OpenCloning 3.5.0 (MIT)  
+Platforms: Windows x64 portable + Linux x86_64 portable (same Geneious theme and OpenCloning integration; Linux details in §9)  
 Nature: Unofficial community-enhanced portable package; UGENE C++ source code is not modified; everything is implemented through configuration, external tools,
 standalone bridge programs, scripts, and documentation.
 
@@ -118,8 +119,10 @@ UGENE Workflow Designer external tool (.etc)
 - External imports such as Addgene/NCBI in the local OpenCloning web app require internet access; the offline package does not include the pLannotate service.
 - Not yet exposed as dedicated CLI commands (available in the web GUI and partially via MCP): Overlap extension PCR ligation,
   Recombinase (Bxb1/phiC31, etc.), batch cloning/domestication, CRISPR NHEJ, pLannotate annotation,
-  direct NCBI/Addgene import, strategy JSON import/export; when Gateway and similar operations return multiple products, `$out` writes the first one and the rest are written as adjacent files such as `_2`
-  etc.; after running, check the report JSON to select the desired product.
+  direct NCBI/Addgene import, strategy JSON import/export; when Gateway and similar operations return multiple products,
+  the bridge CLI (`oc-bridge ... --output out.gb`, or `--out-dir DIR`) writes the first product to `out.gb` and extra products
+  alongside as `out_2.gb`, `out_3.gb`, ... (or `prefix_1.gb`, `prefix_2.gb`, ... in a directory); in a UGENE Workflow Designer
+  workflow, the write-sequence actor only collects the first product (`$out`), so run `oc-bridge` directly to obtain every product file.
 
 ---
 
@@ -214,6 +217,13 @@ UGENE Workflow Designer external tool (.etc)
   `/version` returns `backend_version=3.5.0`; Playwright (Edge) loads the page and shows the full OpenCloning interface (no console errors).
 - `tests/e2e_test.py`: in addition to bridge/external tools/templates/portability/MCP, newly verifies that OpenCloning inside the runtime imports from within the
   dist (no editable .pth), that the launcher exe embeds 8 languages and `-workflow-output-dir`, and the local web API.
+- Linux `tests/e2e_linux_test.py`: 178/178 checks passed (bridge CLI, all 10 `.etc` cmdlines, workflow templates, portable
+  integrity/permissions, relocation, `ugenecl` headless convert, local web app, MCP server, release `.tar.gz`).
+- Linux GUI `tests/e2e_gui_linux_test.py` (AT-SPI + Tkinter, run with `/usr/bin/python3`): **68/68 checks passed** —
+  Tkinter launcher 8-language live switching/persistence, all tool buttons (skills/ZCode/VS Code/web/MCP/open-path),
+  real X11 launcher window; all 10 workflow buttons open the matching wizard without the output-dir blocker, fill every
+  wizard page (file chooser, spin boxes, text fields), press Run and produce the expected GenBank products; `start-ugene-opencloning.sh`
+  argument order; local OpenCloning web UI renders in headless Edge (DOM check).
 
 ---
 
@@ -231,3 +241,72 @@ UGENE Workflow Designer external tool (.etc)
   https://github.com/ugeneunipro/ugene/issues/2054
 - Licenses: UGENE GPL-2.0; OpenCloning MIT; Python and its dependencies under their respective open-source licenses; Geneious is a trademark of its owner,
   and the color theme is an approximate theme for migration convenience that is not affiliated with Geneious.
+
+---
+
+## 9. Linux Portable Adaptation (x86_64)
+
+A second portable build reuses the same UGENE + OpenCloning content on Linux. Output directory:
+`dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64/` (release `.tar.gz`).
+
+### 9.1 Sources and Runtime
+- **UGENE**: official `ugene-53.1-linux-x86-64.tar.gz` (GitHub release 53.1; bundled Qt 5.15.6 and `tools/`).
+- **Python runtime**: python-build-standalone CPython 3.12.16 (Linux x86_64) with the same pinned package set
+  as the Windows runtime (`opencloning 3.5.0`, `opencloning-mcp 0.1.0`, pydna 5.5.17b2, biopython 1.89,
+  primer3-py 2.4.0, etc.). The runtime lives at `UGENE/opencloning/runtime/python/bin/python3`
+  (site-packages: `lib/python3.12/site-packages`). No system Python is required.
+- **MCP host-header fix**: the bundled `opencloning_mcp/server.py` enables DNS-rebinding protection with an
+  explicit localhost `allowed_hosts` list (`localhost`, `localhost:*`, `127.0.0.1`, `127.0.0.1:*`) so
+  `POST /mcp` returns 200 instead of 421; applied on both platforms and reproduced by
+  `patch_opencloning_mcp()` in `scripts/build_portable_linux.py`.
+
+### 9.2 Bridge and Config
+- `bridge/oc-bridge`: bash wrapper that resolves its own directory (symlink-safe) and runs
+  `../runtime/python/bin/python3 opencloning_bridge.py "$@"`.
+- `config/linux/CustomExternalToolConfig/opencloning_bridge.xml`: same schema as Windows but
+  `executableName=oc-bridge` and `executableFullPath=../opencloning/bridge/oc-bridge`.
+- The 10 `config/ExternalToolConfig/*.etc` files and 10 workflow `.uwl` templates are shared unchanged
+  between Windows and Linux (`%UCUST_OPENCLONING_BRIDGE%` resolves platform-specifically).
+- `config/linux/UGENE.ini`: built from the same sanitized Geneious-themed ini (`[annotation_settings]`
+  167 key lines, `[user_apps] tabbed_windows=false`, enzyme/sequence view defaults) without
+  Windows-specific sections (`shtirlitz`, `app_resource`, geometry, tool path caches).
+  Portable discovery: the Linux scripts `cd UGENE` (so `UGENE.ini` in the working directory is used)
+  and additionally pass `--ini-file "$HERE/UGENE/UGENE.ini"`.
+
+### 9.3 Launcher and Scripts
+- `launcher/Launcher.py`: Tkinter port of the Windows WinForms `launcher/Launcher.cs`; UI strings come from
+  `launcher/languages.json` (extracted 1:1 from the C# `BuildPacks`, 8 languages × 10 workflow titles/descriptions).
+  Language defaults from `LANG`/`LC_ALL` (zh-Hant/HK/MO → zh-TW, other zh → zh-CN, ru/ja/fr/ko/de; else en) and
+  persists in `launcher_language.txt`. Same flow list/buttons/tool buttons; launches `UGENE/ugeneui` with
+  `QT_FONT_DPI=96`, `UGENE_WORKFLOW_OUTPUT_DIR`, `-workflow-output-dir`; long-running helpers open in a terminal
+  emulator when available. `Launcher.py --self-test` validates paths/languages headlessly.
+- Root shell scripts generated by `scripts/build_portable_linux.py` (all executable, LF endings):
+
+| Windows | Linux |
+|---|---|
+| `UGENE-OpenCloning-Launcher.exe` | `UGENE-OpenCloning-Launcher.sh` (runs Tkinter launcher) |
+| `启动UGENE-OpenCloning.bat` | `start-ugene-opencloning.sh` |
+| `启动OpenCloningWeb.bat` | `start-opencloning-web.sh` |
+| `启动OpenCloningMCP.bat` | `start-opencloning-mcp.sh` |
+| `安装vector-design技能.bat` | `install-vector-design-skills.sh` (`~/.agents/skills/`) |
+| `配置ZCode-MCP.bat` | `configure-zcode-mcp.sh` (`~/.zcode/cli/config.json`) |
+| `配置VSCode-MCP.bat` | `configure-vscode-mcp.sh` (`~/.config/Code/User/mcp.json`) |
+| `创建快捷方式.bat` + `create_shortcuts.py` | `create-shortcuts.sh` + `create_shortcuts_linux.py` (`.desktop` files with absolute `Exec`/`Icon`; re-run after moving) |
+
+### 9.4 Tooling, Build and Verification
+- `scripts/build_portable_linux.py --force`: copies UGENE/Python/configs/skills/web/mcp/launcher/manual into dist,
+  writes root scripts, sanitizes `UGENE.ini`, applies the MCP patch, fixes executable bits.
+- `scripts/make_portable_linux_tarball.py`: creates `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64.tar.gz`
+  (excludes `__pycache__`, `.pyc`, logs, `launcher_language.txt`) and checks the archive root.
+- `skill/vector-design/scripts/vd.py`: platform-aware bridge discovery (`oc-bridge.exe` vs `oc-bridge`) and
+  Linux portable candidates. On Linux `vd.py map` falls back to the headless `draw_plasmid_map.py` renderer
+  (the UGENE Circular View automation is Windows PowerShell UI Automation only).
+- `tests/smoke_test.py` is cross-platform (selects bundled runtime site-packages and bridge per OS);
+  `tests/e2e_linux_test.py` covers bridge CLI, all 10 `.etc` cmdlines, workflow generator consistency,
+  portable integrity/permissions/ini, launcher self-test/language detection, helper scripts, relocation,
+  `ugenecl` headless convert, local web app, MCP initialize, and `.tar.gz` integrity/structure.
+- Verification result (2026-12-28): `tests/e2e_linux_test.py` **178/178 passed**; `tests/e2e_gui_linux_test.py`
+  **68/68 GUI checks passed** (Tkinter launcher 8 languages + buttons + real X11 window; 10 workflow wizards opened via
+  launcher, filled through AT-SPI and executed via Run with expected GenBank products; `start-ugene-opencloning.sh` argument
+  order; OpenCloning web UI rendered in headless Edge); `ugenecl --version` reports 53.1 and `ugenecl --task=convert-seq`
+  runs headless with `QT_QPA_PLATFORM=offscreen`.

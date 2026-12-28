@@ -1,0 +1,13 @@
+LOCUS       g3_2                      90 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  description.
+ACCESSION   id
+VERSION     id
+KEYWORDS    .
+SOURCE      
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+ORIGIN
+        1 ttgaccggtt aacgatcgat cggctagcta gcatcgatca cccccccccc gctacgatcg
+       61 tagctagcta acgttggcta gctagcatcg
+//

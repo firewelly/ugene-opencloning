@@ -1,158 +1,283 @@
-# UGENE × OpenCloning Portable (with Geneious-style theme)
+# UGENE × OpenCloning Portable Integration
 
-An unofficial portable integration that extends **UGENE 53.1** with **OpenCloning 3.5.0**
-in-silico cloning capabilities (bridge + local web app) and a **Geneious-style annotation color
-theme**, aimed at vector/plasmid design and at helping Geneious users migrate to UGENE.
+Goal: package **UGENE 53.1 portable** and **OpenCloning 3.5.0** together into a portable
+application (Windows x64 and Linux x86_64) that can be copied/moved as a whole, so that UGENE Workflow Designer can invoke OpenCloning
+through "external tool elements" to accomplish vector design tasks. All common workflows are provided as
+**ready-made workflow templates**: users only need to select fragment files and parameters in the wizard.
 
-> Why: UGENE is strong at sequence analysis, alignments, NGS, phylogenetics and workflow
-> automation, but it has limited vector-design support (no built-in Gibson / Golden Gate /
-> Gateway assembly, cloning-primer design or cloning lineage). OpenCloning (MIT) fills this gap
-> through UGENE's existing Workflow Designer external-tool mechanism — without modifying UGENE's
-> C++ source code.
+> Current status (updated 2026-12-28): **Windows x64 and Linux x86_64 portable builds + 10 wizard-style workflows + local OpenCloning web UI
+> + 8-language launcher + OpenCloning MCP + two AI skills + merged offline manual completed and verified**.
+> - Windows release: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0.zip` (Windows launcher exe + `.bat` scripts).
+> - Linux release: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64.tar.gz` (780.8 MiB / 818,729,853 bytes, 21,856 files,
+>   sha256 `aef5f4e22b83e9c9ace576fbe67e6430d4ce3977f959cbf8b7244369fb2ecd8f`; official UGENE 53.1 Linux build +
+>   python-build-standalone Linux runtime + `oc-bridge` bash wrapper + Tkinter launcher + `.sh` scripts + `.desktop` shortcuts).
+> - Bundled in both packages: local OpenCloning web UI (`启动OpenCloningWeb.bat` / `start-opencloning-web.sh`),
+>   `vector-design` / `plasmid-map` skills, `opencloning-mcp 0.1.0`, workflow launcher (Windows WinForms
+>   `UGENE-OpenCloning-Launcher.exe`; Linux Tkinter `UGENE-OpenCloning-Launcher.sh`), 10 wizard workflow templates,
+>   Geneious-style annotation colors, the MCP `allowed_hosts` fix, and the merged offline manual.
+> - Windows verification (previous build): `tests/e2e_test.py` 163/163 + `tests/e2e_gui_test.py` 24/24.
+> - Linux verification: `tests/e2e_linux_test.py` 178/178 (bridge CLI, `.etc` end-to-end, workflow templates, portable
+>   integrity, relocation, `ugenecl`, local web app, MCP server, release `.tar.gz`) + `tests/e2e_gui_linux_test.py`
+>   68/68 GUI checks (Tkinter launcher 8 languages + all buttons + real X11 window; all 10 workflow wizards opened via
+>   launcher, filled through AT-SPI and executed via Run with expected GenBank products; local web UI rendered in headless Edge).
+> - Upstream sources and forks (2026-12-25/28): unified repository https://github.com/firewelly/ugene-opencloning ;
+>   UGENE fork https://github.com/firewelly/ugene (forked from ugeneunipro/ugene); OpenCloning fork
+>   https://github.com/firewelly/OpenCloning (forked from OpenCloning/OpenCloning); all have `PORTABLE_FORK.md` added
+>   noting provenance; UGENE issue https://github.com/ugeneunipro/ugene/issues/2054 .
+> - Portable builds: Windows `dist/UGENE-OpenCloning-Portable/`; Linux `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64/`
+> - Sources: `sources/OpenCloning/` (3.5.0) and `sources/ugene/` (tag 53.1); Linux UGENE/Python source archives are in `build/linux/` (not tracked)
+> - Local OpenCloning web page verified with Playwright/Edge to render the full interface
+> - Portable migration: after renaming the entire dist directory and restarting, bridge / vd.py / templates are still recognized correctly (Windows + Linux)
+> - Literature reproduction report (2026-12-28): `repro/report/report.html` / `UGENE_OpenCloning_St4CL1_Report.pdf` (includes hands-on GUI and AI Agent operating instructions); skill updated with `vd.py web` and GUI/MCP docs
 
-## Release
+---
 
-- **Release ZIP (Windows x64, no install required):**
-  https://github.com/firewelly/ugene-opencloning/releases/tag/v1.0.0
-- Unzip and run `UGENE-OpenCloning-Launcher.exe` or `启动UGENE-OpenCloning.bat` (Windows).
-  See `README-Portable.md` and `RELEASE_NOTES.md` inside the package for details.
-- **Reproduction report (2026-12-28, Chinese):** [HTML](repro/report/report.html) /
-  [PDF](repro/report/UGENE_OpenCloning_St4CL1_Report.pdf) — literature review of 5 open-access
-  vector-construction papers and an actual in-silico pET28a–St4CL1 Gibson build (CLI + local
-  OpenCloning web GUI), with screenshots, validation and a UGENE Circular View plasmid map in the Geneious palette.
+## 1. Key Research Finding (read this first)
 
-## Upstream forks & provenance
+The repo's `opencloning-cli` is **not** a vector design CLI: it only provides database management commands such as
+`db migrate/seed/stubs` and `admin ...` (depends on `opencloning-db` + `typer`).
+The actual in-silico cloning/primer design capability is in the `opencloning` package (FastAPI backend), provided by 49 HTTP endpoints
+(`/gibson_assembly`, `/restriction_and_ligation`, `/pcr`, `/primer_design/...`, `/gateway`,
+`/crispr`, etc.) and the underlying `pydna`. The bridge layer uses `fastapi.testclient.TestClient` to send requests directly to
+`opencloning.main:app`: no uvicorn started, no port occupied, no background daemon.
 
-Most code comes from two open-source projects. GitHub cannot create a fork with two parents, so
-each upstream is forked separately under this account and labelled with its source, while the
-combined integration is maintained here:
+---
 
-| Project | Upstream | Fork (source provenance) | Version / License |
+## 2. Directory Structure
+
+```
+D:\bin\ugene\ugene-opencloning\
+├── README.md                       ← this file
+├── docs/design.md                  ← extension design doc (architecture, UGENE mechanisms, extension roadmap)
+├── sources/                        ← source code for research (not included in the portable package)
+│   ├── OpenCloning/                ← git master (3.5.0)
+│   └── ugene/                      ← copy of UGENE tag 53.1
+├── runtime/python/                 ← standalone Python 3.12.16 (python-build-standalone) + opencloning 3.5.0
+├── bridge/
+│   ├── opencloning_bridge.py       ← CLI: doctor/info/digest/gibson/restriction-ligation/ligation/pcr
+│   ├── oc-bridge.exe               ← small C# launcher (forwards arguments to runtime\python\python.exe)
+│   ├── oc-bridge.cmd / OcBridgeLauncher.cs
+│   └── sanitize_ugene_ini.py       ← cleans machine-specific absolute paths from UGENE.ini at packaging time
+├── config/
+│   ├── CustomExternalToolConfig/opencloning_bridge.xml
+│   ├── ExternalToolConfig/         ← 10 external tool element definitions (*.etc)
+│   │   ├── oc_gibson.etc / oc_gibson3.etc
+│   │   ├── oc_golden_gate.etc / oc_golden_gate3.etc
+│   │   ├── oc_pcr.etc
+│   │   └── oc_digest.etc
+│   └── workflows/                  ← 10 wizard-style workflow templates (generated by scripts/generate_workflows.py)
+├── tests/
+│   ├── smoke_test.py               ← smoke test for all bridge commands
+│   └── fixtures/                   ← sample fragments (frag1/frag2/pcr_template/demo_vector)
+├── scripts/
+│   ├── generate_workflows.py       ← generates .uwl templates
+│   └── build_portable.py           ← regenerates dist/
+└── dist/UGENE-OpenCloning-Portable/
+    ├── 启动UGENE-OpenCloning.bat
+    └── UGENE/
+        ├── CustomExternalToolConfig/opencloning_bridge.xml
+        ├── ExternalToolConfig/oc_*.etc
+        ├── data/workflow_samples/OpenCloning/   ← OpenCloning category in the Samples panel
+        │   └── 01_gibson_2frag.uwl ... 06_restriction_digest.uwl
+        └── opencloning/
+            ├── bridge/oc-bridge.exe + opencloning_bridge.py
+            ├── runtime/python/                   ← standalone Python + opencloning
+            ├── workflows/                        ← copies of templates
+            └── examples/                         ← sample fragments
+```
+
+All references inside the portable package are **relative paths**: `opencloning_bridge.xml`'s
+`../opencloning/bridge/oc-bridge.exe` (Windows) or `../opencloning/bridge/oc-bridge` (Linux) resolves relative to the XML
+directory; the `.etc` cmdline uses the `%UCUST_OPENCLONING_BRIDGE%` variable to reference the registered tool;
+`oc-bridge.exe` / `oc-bridge` finds `../runtime/python` relative to its own location. `build_portable.py` and
+`build_portable_linux.py` call `sanitize_ugene_ini.py` to clear machine-specific items in UGENE.ini such as the `exTool*`
+cache, `externalToolWorkerPath`, and `workflowOutputPath`.
+
+Linux portable additions (same repository):
+
+```
+├── bridge/oc-bridge                     ← Linux bash wrapper (forwards args to ../runtime/python/bin/python3)
+├── config/linux/
+│   ├── UGENE.ini                        ← Geneious theme + tabbed_windows=false, sanitized for Linux
+│   └── CustomExternalToolConfig/opencloning_bridge.xml  ← executableName `oc-bridge`
+├── launcher/Launcher.py                 ← Tkinter 8-language launcher (Linux port of Launcher.cs)
+├── launcher/languages.json              ← shared 8-language UI strings (10 workflow titles/descriptions)
+├── config/portable/create_shortcuts_linux.py  ← .desktop shortcut generator
+├── scripts/build_portable_linux.py      ← builds dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64/
+├── scripts/make_portable_linux_tarball.py  ← release .tar.gz builder
+├── tests/e2e_linux_test.py              ← 178-check Linux end-to-end test suite
+├── tests/e2e_gui_linux_test.py          ← 67-check Linux GUI test (AT-SPI: Tk launcher + all 10 workflow wizards run)
+├── tests/gui_fixtures/                  ← extra GenBank fixtures used by the GUI workflow tests
+└── dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64/
+    ├── UGENE-OpenCloning-Launcher.sh / start-ugene-opencloning.sh / start-opencloning-web.sh
+    ├── start-opencloning-mcp.sh / install-vector-design-skills.sh
+    ├── configure-zcode-mcp.sh / configure-vscode-mcp.sh / create-shortcuts.sh
+    └── UGENE/                           ← official UGENE 53.1 Linux build + opencloning/ (runtime/python/bin/python3 …)
+```
+
+---
+
+## 3. Using the Portable Build: Just Select Fragments and Parameters to Run
+
+### 3.1 Launch
+
+- **Windows:** double-click `dist\UGENE-OpenCloning-Portable\启动UGENE-OpenCloning.bat` (internally runs `cd UGENE` and sets `QT_FONT_DPI=96`).
+- **Linux:** run `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64/start-ugene-opencloning.sh`
+  (it runs `cd UGENE`, sets `QT_FONT_DPI=96`, passes `--ini-file` and `-workflow-output-dir "$HERE/workflow_output"`).
+  You can also start the Tkinter launcher with `./UGENE-OpenCloning-Launcher.sh` or double-click the `.desktop` file
+  created by `./create-shortcuts.sh`.
+
+### 3.2 The 10 Ready-Made Workflow Templates (Recommended Entry Point)
+
+Go to **Run or Create Workflow** → switch the left side to the **Samples** tab → type `OpenCloning` to filter,
+and you will see the `OpenCloning` category and 10 templates (on first use it asks for the Workflow Output Directory; click OK):
+
+| Template | Fragments to select in the wizard | Parameters adjustable in the wizard | Output |
 |---|---|---|---|
-| UGENE | https://github.com/ugeneunipro/ugene | https://github.com/firewelly/ugene (forked from `ugeneunipro/ugene`) | 53.1 / GPL-2.0 |
-| OpenCloning | https://github.com/OpenCloning/OpenCloning | https://github.com/firewelly/OpenCloning (forked from `OpenCloning/OpenCloning`) | 3.5.0 / MIT |
+| `OpenCloning Gibson Assembly (2 fragments)` | Fragment 1, Fragment 2 (GenBank, with homology arms at the ends) | Minimal homology (bp)=40, Only circular products=true, Product name | Circular/linear assembled plasmid GenBank |
+| `OpenCloning Gibson Assembly (3 fragments)` | Fragment 1, 2, 3 | Same as above | Same as above |
+| `OpenCloning Golden Gate (2 fragments)` | Fragment 1, Fragment 2 | Enzymes=`BsaI`, Only circular products, Prefer products without enzyme sites, Product name | Assembled plasmid GenBank |
+| `OpenCloning Golden Gate (3 fragments)` | Fragment 1, 2, 3 | Same as above | Same as above |
+| `OpenCloning PCR` | Template (GenBank) | Forward primer, Reverse primer, Minimal annealing (bp)=14, Product name | PCR product GenBank |
+| `OpenCloning Restriction Digest` | Input plasmid/fragment | Enzymes (comma-separated, default `EcoRI`), Output folder (choose folder) | One `.gb` per digested fragment written to the output folder (Dashboard shows the folder) |
 
-See [`PROVENANCE.md`](PROVENANCE.md) for details. Each fork carries an added
-`PORTABLE_FORK.md` provenance marker; this repository combines both forks' deliverables into
-one portable package. Upstream feature proposal: https://github.com/ugeneunipro/ugene/issues/2054.
+Each template automatically opens a wizard: the first few pages select fragment files, the last page fills in parameters and the output filename; then click **Run**.
+Output defaults to `C:\Users\<you>\workflow_output\<timestamp>\` on Windows and `<package>/workflow_output/<timestamp>/` on Linux
+(the output path on the template's last page can be modified as needed).
+Sample fragments are in `UGENE/opencloning/examples/`:
+- `frag1.gb` + `frag2.gb` → Gibson (40 bp homology, 140 bp circular product)
+- `pcr_template.gb` → PCR (primers `ACGTACGT` / `GCGCGCGC`, annealing 8 → 22 bp product)
+- `demo_vector.gb` → Digest (`EcoRI,BamHI` → 2 fragments)
 
-## What is in the portable package
+### 3.3 Building Your Own in Workflow Designer
 
-- UGENE 53.1 official Windows portable (GPL-2.0), with:
-  - Geneious Prime-style annotation color theme: 78 groups / 84 feature types written for both
-    raw GenBank keys and UGENE visual names; `source` visible by default.
-  - Multi-document (non-tabbed) window mode and a 96-DPI small-font launcher.
-- OpenCloning 3.5.0 backend + standalone Python 3.12 runtime (no Python install needed):
-  - Full `opencloning` package vendored inside `runtime/Lib/site-packages/opencloning`
-    (not an editable install pointing at source directories); runtime is relocatable.
-  - `oc-bridge.exe` + `opencloning_bridge.py`: in-process calls to the OpenCloning FastAPI
-    endpoints (`fastapi.testclient.TestClient`, no server/port for workflows). Commands:
-    `doctor`, `info`, `digest`, `gibson`, `restriction-ligation`, `in-fusion`, `in-vivo`,
-    `homologous-recombination`, `gateway` (BP/LR), `crispr` (HDR), `cre-lox`, `ligation`, `pcr`,
-    `primers` (simple-pair / gibson / homologous-recombination).
-  - 10 Workflow Designer external-tool elements and 10 wizard-driven workflows:
-    Gibson Assembly (2 / 3 fragments), Golden Gate / restriction-ligation (2 / 3 fragments),
-    PCR, Restriction Digest, In-Fusion Assembly (2 fragments), Homologous Recombination,
-    Gateway (BP/LR), CRISPR HDR. Input/output is GenBank with annotations preserved.
-  - 4 demo GenBank files under `UGENE/opencloning/examples/`.
-- **Local OpenCloning web app (offline-capable):**
-  - Full OpenCloning React frontend (built from the 3.5.0 monorepo) served by the bundled FastAPI
-    backend: `启动OpenCloningWeb.bat`, `OpenCloning Web.lnk` or the launcher's
-    "Open local OpenCloning" button. Default `http://127.0.0.1:8000/` (next free port if busy),
-    opens the browser automatically; pLannotate/Assembler disabled by default.
-  - OpenCloning's Circular Map / feature colors use the same Geneious palette via bundled
-    `geneious-theme.js` (`window.tg_featureTypeOverrides`). OpenCloning can render circular maps
-    in the UI but upstream 3.5.0 has no direct PNG/SVG map export; use UGENE (`vd.py map`) for
-    final map files.
-- **8-language launcher UI** (`UGENE-OpenCloning-Launcher.exe`):
-  - Order: `English`, `简体中文`, `繁體中文`, `Русский`, `日本語`, `Français`, `한국어`, `Deutsch`.
-  - Top-right language selector; defaults to the Windows display language; persists the user's
-    choice in `launcher_language.txt` next to the exe and restores it on the next launch.
-  - Buttons for the 10 workflows, blank UGENE, local OpenCloning, MCP, skills, ZCode/VS Code MCP
-    configuration, examples, manuals and notes.
-- **Workflow launch fixes:**
-  - Corrected launcher workflow paths to `UGENE\opencloning\workflows\*.uwl` (previous missing
-    `UGENE\` prefix caused "workflow template not found").
-  - Launcher and `启动UGENE-OpenCloning.bat` pass `-workflow-output-dir <package>\workflow_output`,
-    which removes the blocking "Choose Output Directory" startup modal and lets all 10 wizards
-    open directly (~3.7–4.5 s).
-- AI helpers (optional):
-  - `vector-design` skill (SOP + `scripts/vd.py`, including `vd.py web` to launch the local
-    OpenCloning web GUI, new assembly/CRISPR/Gateway/primer-design commands, and documented
-    CLI + GUI + MCP workflows) and `plasmid-map` skill. `vd.py map` now defaults to the bundled
-    **UGENE 53.1 Circular View** (`render_ugene_map.py` / `.ps1`) with the Geneious palette and
-    PNG/SVG/PDF export; if UGENE cannot run it falls back to the headless `draw_plasmid_map.py`
-    renderer (`--renderer plasmid-map` forces it).
-  - Bundled `opencloning-mcp 0.1.0` server + one-click registration helpers for ZCode and VS Code
-    (conversational multi-step strategies, primer design, Gateway, CRISPR, annotations, strategy JSON).
-- Extra utilities: `sanitize_ugene_ini.py`, `vd.py doctor`, workflow generators, smoke/E2E/GUI tests.
-- Offline manual: `manual/` (UGENE User Manual 740 pages + OpenCloning docs 32 pages +
-  customization manual, release notes, portable guide and skills) with unified index and title search.
-- Windows shortcuts + icons: `icons/ugene.ico`, `icons/opencloning.ico`, `create_shortcuts.py`
-  and `创建快捷方式.bat` create relative-path shortcuts (`UGENE + OpenCloning.lnk`,
-  `OpenCloning MCP.lnk`, `OpenCloning Web.lnk`, `流程启动器.lnk`) in the package root and Desktop.
-
-## Verified
-
-- `tests/e2e_test.py`: bridge CLI (`doctor/info/digest/gibson(2,3)/restriction-ligation(2,3)/ligation/pcr`,
-  plus `in-fusion`, `in-vivo`, `homologous-recombination`, `gateway BP`, `crispr HDR`, `cre-lox` and
-  `primers simple-pair/gibson`), 10 `.etc` cmdlines, 10 workflow templates consistency, portable
-  integrity, bundled runtime imports, local OpenCloning web endpoints (`/`, `/config.json`,
-  `/restriction_enzyme_list`, `/version`), relocation, MCP initialize HTTP 200 — all checks pass.
-- `tests/e2e_gui_test.py`: 8-language combo order/default/switch/persistence; 10 workflow buttons
-  open all 10 UGENE wizards directly (no Choose Output Directory, no missing-template error);
-  launcher local OpenCloning button starts the web server and returns HTTP 200.
-- Local OpenCloning page rendered in Playwright (Edge) with full UI and no console errors.
-- **Local OpenCloning web GUI actual build:** imported 5236 bp pET-28a backbone PCR product and
-  1669 bp St4CL1 insert, ran Gibson assembly (min homology 20, circular only) via the browser GUI
-  and got the 6862 bp circular plasmid — verified with screenshots in `repro/report/assets/`.
-- Previous GUI full-run checks: Gibson (140 bp circular plasmid), PCR (22 bp product with wizard
-  primers), Restriction Digest (EcoRI + BamHI -> 2 fragment files in output folder).
-- Workflows appear under Samples -> OpenCloning; external-tool elements under Elements ->
-  Custom Elements with External Tools; package still works after renaming/moving the folder.
-- Release ZIP CRC validated; extraction to a new path works with bridge and skill helper.
-
-## Source layout in this repository
+Switch the left side to the **Elements** tab and filter `OpenCloning` to see 10 external tool elements:
+`OpenCloning Gibson Assembly`, `... Gibson Assembly (3 fragments)`, `OpenCloning Golden Gate`,
+`... Golden Gate (3 fragments)`, `OpenCloning PCR`, `OpenCloning Restriction Digest`.
+Data flow wiring (refer to any `.uwl` template):
 
 ```
-bridge/      oc-bridge launcher (C#) + opencloning_bridge.py + ini sanitizer
-config/      UGENE external-tool XML / .etc workers, workflow templates, portable docs,
-             MCP scripts, web/opencloning_web.py + web/frontend (built React app)
-launcher/    Launcher.cs + compiled UGENE-OpenCloning-Launcher.exe (WinForms)
-skill/       vector-design and plasmid-map skills (SKILL.md + scripts)
-scripts/     workflow generator, manual builder, portable builder, release ZIP builder
-tests/       smoke_test.py, e2e_test.py, e2e_gui_test.py + example fixtures
-repro/       literature review, pET28a–St4CL1 reproduction data, HTML/PDF report and screenshots
+read-frag1.sequence->oc-gibson.in1.sequence
+read-frag1.annotations->oc-gibson.in1.annotations
+read-frag2.sequence->oc-gibson.in2.sequence
+read-frag2.annotations->oc-gibson.in2.annotations
+oc-gibson.sequence->write-product.in-sequence.sequence
+oc-gibson.annotations->write-product.in-sequence.annotations
 ```
 
-Typical rebuild steps on Windows (paths in `scripts/build_portable.py` can be adjusted):
+All port types are `Sequence_with_annotations` (GenBank in/out, annotations preserved). You can also use the toolbar
+**Create element with external tool** wizard to create new elements, or edit `config/ExternalToolConfig/*.etc`
+and then rebuild the portable package.
 
-```text
-# Frontend build assets are committed under config/web/frontend (rebuilt from OpenCloning 3.5.0
-# with Yarn 4 / Vite 8: corepack yarn install --immutable && yarn workspace opencloning build).
+### 3.4 Combining / Customizing Workflows
+
+- Adding an operation: add a subcommand in `bridge/opencloning_bridge.py` → add the corresponding `.etc` in
+  `config/ExternalToolConfig/` → add a spec in `scripts/generate_workflows.py` → run the generator and rebuild the portable package.
+- Note 1: What is passed between UGENE workflow nodes is GenBank files. The **sticky-end overhang metadata
+  in OpenCloning JSON is not written into GenBank**, so chaining "Digest first, then Ligation/Golden Gate" loses
+  sticky-end information. For restriction-ligation assembly, use the **Golden Gate template** directly (input the original uncut plasmid + enzymes;
+  OpenCloning handles restriction+ligation internally). The `oc-bridge ligation` command is kept for script/JSON-level use.
+- Note 2: If you need to pass more than 3 fragments between workflows, you can extend `oc_gibson4.etc` and the like; just add one spec line in the generator.
+- Note 3: UGENE's write-sequence actor collects only the first output (`$out`) of an external tool. For multi-product reactions
+  (Golden Gate 2 fragments, Gateway), the workflow writes the first product; use the `oc-bridge` CLI (`--output out.gb` / `--out-dir DIR`)
+  to obtain all product files (`out_2.gb`, …).
+
+---
+
+## 4. Bridge Command Line (oc-bridge.exe / oc-bridge)
+
+stdout outputs a JSON summary; on failure the exit code is non-zero and stderr is `{"ok":false,"error":...}`.
+Input supports GenBank (`.gb/.gbk`, including automatic normalization of non-standard UGENE/ApE LOCUS lines) and FASTA.
+
+| Command | Purpose | Main parameters |
+|---|---|---|
+| `doctor` | Prints built-in Python / OpenCloning / pydna / API versions | — |
+| `info <file>` | Sequence summary JSON (name, length, topology, features) | — |
+| `digest` | Restriction digest | `--input --enzymes EcoRI,BamHI --out-dir DIR [--prefix P] [--report f.json]` |
+| `gibson` | Gibson assembly | `--input f1 --input f2 ... --output out.gb [--min-homology 40] [--circular-only true] [--name NAME]` |
+| `restriction-ligation` | Restriction-ligation / Golden Gate | `--input ... --enzymes BsaI --output out.gb [--sort-by-recognition-sites true] [--circular-only true]` |
+| `ligation` | Ligation (script/JSON-level use) | `--input ... --output out.gb [--blunt] [--allow-partial-overlap] [--circular-only]` |
+| `pcr` | In-silico PCR | `--template t.gb --forward SEQ --reverse SEQ --output out.gb [--min-annealing 14] [--name NAME]` |
+
+`digest` output filenames are taken from the input sequence name: `<name>_digest_1.gb`, `_2.gb`…
+
+```powershell
+# Windows (PowerShell)
+runtime\python\python.exe tests\smoke_test.py
+bridge\oc-bridge.exe doctor
+.\bridge\oc-bridge.exe info D:\bioinfo\map_cleaner\24580prCMPFwd_copy1.gb
+```
+
+```bash
+# Linux (inside the Linux portable root)
+UGENE/opencloning/runtime/python/bin/python3 tests/smoke_test.py
+UGENE/opencloning/bridge/oc-bridge doctor
+UGENE/opencloning/skill/vector-design/scripts/vd.py bridge info examples/demo_vector.gb
+```
+
+---
+
+## 5. Repackaging / Development
+
+```powershell
+# Regenerate templates after changing the bridge or .etc (optional)
 runtime\python\python.exe scripts\generate_workflows.py
-runtime\python\python.exe scripts\build_manual.py
+
+# Regenerate dist (deletes the old dist first)
 runtime\python\python.exe scripts\build_portable.py --force
-runtime\python\python.exe scripts\make_portable_zip.py
-runtime\python\python.exe tests\e2e_test.py
-runtime\python\python.exe tests\e2e_gui_test.py
+
+# Full-command smoke test
+runtime\python\python.exe tests\smoke_test.py
 ```
 
-## Known limitations
+Linux build / development:
 
-- Sequences are passed between workflow nodes as GenBank files; OpenCloning's sticky-end
-  overhang metadata is not stored in GenBank. Use the Golden Gate workflow (uncut fragments +
-  enzyme) for restriction-based assembly instead of digest-then-ligate.
-- MCP server is the upstream proof-of-concept `opencloning-mcp` (experimental interface).
-- pLannotate annotation requires an external service (not offline; disabled by default in the
-  local web app); CRISPR is limited to OpenCloning HDR simulation with user-provided guides.
-- Local web app's Addgene/NCBI imports require internet access.
-- This is an in-silico design aid; not a substitute for wet-lab verification.
-- Unofficial community build, not affiliated with or endorsed by UniPro/UGENE, Geneious, or OpenCloning.
+```bash
+# One-time staging (not tracked in git):
+#   build/linux/ugene-53.1  <- extracted from ugene-53.1-linux-x86-64.tar.gz
+#   build/linux/python      <- python-build-standalone 3.12.16 (Linux x86_64) + the same pinned
+#                              opencloning 3.5.0 / opencloning-mcp 0.1.0 dependency set as Windows
 
-## Licenses
+# Regenerate templates (optional)
+python3 scripts/generate_workflows.py
 
-- UGENE 53.1 — GPL-2.0 (see UGENE's `LICENSE.txt` and `LICENSE.3rd_party.txt` in the release package).
-- OpenCloning 3.5.0 — MIT (see `THIRD_PARTY_LICENSES/OpenCloning-LICENSE.txt`).
-- Python runtime and dependencies — respective open-source licenses (Python PSF, pydna, biopython,
-  primer3-py, fastapi, uvicorn, mcp, etc.).
+# Rebuild the Linux portable directory
+python3 scripts/build_portable_linux.py --force
+
+# Create the release .tar.gz
+python3 scripts/make_portable_linux_tarball.py
+
+# Full Linux end-to-end test suite
+dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64/UGENE/opencloning/runtime/python/bin/python3 \
+  tests/e2e_linux_test.py
+```
+
+Linux notes:
+- The Linux build uses the official **UGENE 53.1 Linux x86_64** package (bundled Qt 5.15.6 libraries) and the same
+  Geneious `[annotation_settings]` + `tabbed_windows=false` settings as Windows, stored in `config/linux/UGENE.ini`.
+- The Linux launcher is Tkinter (`launcher/Launcher.py` + `languages.json`), the Linux bridge wrapper is
+  `bridge/oc-bridge`; both read the same relative paths as the Windows scripts.
+- `vd.py map` uses the UGENE Circular View automation only on Windows (PowerShell UI Automation); on Linux it
+  automatically falls back to `plasmid-map`'s headless `draw_plasmid_map.py` renderer.
+- Linux requires a desktop session with X11/XWayland and libGL/libX11 for the GUI; `ugenecl` works headless
+  (`QT_QPA_PLATFORM=offscreen`). The bundled runtime and `oc-bridge` need no system Python.
+
+Recompile the launcher (when OcBridgeLauncher.cs has been changed):
+```
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /out:bridge\oc-bridge.exe bridge\OcBridgeLauncher.cs
+```
+
+Notes:
+- **Do not run `ugeneui` and `ugenecl` at the same time** (they share `UGENE.ini`; the main project already has a recorded incident).
+- Renaming/moving the portable package requires no config changes; if UGENE external tool paths have been edited manually, you can run
+  `bridge\sanitize_ugene_ini.py <UGENE.ini>` to clean them up.
+- After filling in the output folder in the wizard, it is recommended to press Tab or click another field before clicking Run (Qt commits line edits on focus loss);
+  selecting the folder with the "..." button is the most reliable.
+- 3-fragment/2-fragment Golden Gate and 3-fragment Gibson use the same code path as the 2-fragment templates; verified
+  by Samples/Elements loading and bridge command-level tests.
+
+For more design details and the future extension roadmap, see [docs/design.md](docs/design.md).
+
+---
+
+The UGENE vector design enhancement roadmap (compared with the selection report) and the `vector-design` skill design are in [docs/enhancement-skill-design.md](docs/enhancement-skill-design.md); the companion skill is installed at `C:/Users/mengl/.agents/skills/vector-design/` (v0.1, includes `scripts/vd.py`).

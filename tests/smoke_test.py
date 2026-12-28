@@ -2,12 +2,14 @@
 """Smoke test for the UGENE <-> OpenCloning bridge.
 
 Run with the bundled Python:
-    runtime/python/python.exe tests/smoke_test.py
+    Windows: runtime/python/python.exe tests/smoke_test.py
+    Linux:   UGENE/opencloning/runtime/python/bin/python3 tests/smoke_test.py
 """
 
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -15,8 +17,27 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "runtime" / "python" / "Lib" / "site-packages"))
-BRIDGE = ROOT / "bridge" / "oc-bridge.exe"
+_sp = (ROOT / "runtime" / "python" / "Lib" / "site-packages" if os.name == "nt"
+       else ROOT / "runtime" / "python" / "lib" / "python3.12" / "site-packages")
+if _sp.is_dir():
+    sys.path.insert(0, str(_sp))
+
+
+def _pick_bridge() -> Path:
+    env = os.environ.get("OC_BRIDGE")
+    if env:
+        return Path(env)
+    if os.name == "nt":
+        return ROOT / "bridge" / "oc-bridge.exe"
+    src = ROOT / "bridge" / "oc-bridge"
+    if (ROOT / "runtime" / "python" / "bin" / "python3").is_file():
+        return src
+    dist = (ROOT / "dist" / "UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64"
+            / "UGENE" / "opencloning" / "bridge" / "oc-bridge")
+    return dist if dist.is_file() else src
+
+
+BRIDGE = _pick_bridge()
 
 
 def run_bridge(*args: str) -> dict:

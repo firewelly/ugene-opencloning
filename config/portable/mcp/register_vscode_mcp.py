@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Register (or remove) the OpenCloning MCP server in VS Code's user mcp.json.
 
-Default target (Windows): %APPDATA%/Code/User/mcp.json
+Default target: Windows %APPDATA%/Code/User/mcp.json, Linux ~/.config/Code/User/mcp.json, macOS ~/Library/Application Support/Code/User/mcp.json
 Writes:  { "servers": { "opencloning": { "type": "http", "url": "http://localhost:8002/mcp" } } }
 Preserves other servers/inputs already in the file and creates a backup before editing.
 """
@@ -78,7 +78,8 @@ def main() -> int:
         print(f"Backup: {backup}")
     cfg_path.write_text(text, encoding="utf-8")
     print(f"Wrote {cfg_path}")
-    print("Start 启动OpenCloningMCP.bat first, then in VS Code reload the window and check")
+    launcher = "启动OpenCloningMCP.bat" if os.name == "nt" else "start-opencloning-mcp.sh"
+    print(f"Start {launcher} first, then in VS Code reload the window and check")
     print("Command Palette -> 'MCP: List Servers' (server name: opencloning).")
     return 0
 

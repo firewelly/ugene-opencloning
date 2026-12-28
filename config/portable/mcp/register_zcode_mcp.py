@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Register (or remove) the OpenCloning MCP server in ZCode's user config.
 
-Default target: %USERPROFILE%/.zcode/cli/config.json
+Default target: ~/.zcode/cli/config.json (Windows: %USERPROFILE%/.zcode/cli/config.json)
 Writes:  mcp.servers.opencloning = {"type": "http", "url": "http://localhost:8002/mcp", "timeoutMs": 60000}
 A backup of the existing config is created next to it.
 """
@@ -71,7 +71,8 @@ def main() -> int:
     cfg_path.write_text(text, encoding="utf-8")
     print(f"Wrote {cfg_path}")
     print("Restart ZCode, then check Settings -> MCP (server name: opencloning).")
-    print("Make sure the MCP server is running: double-click 启动OpenCloningMCP.bat")
+    launcher = "启动OpenCloningMCP.bat" if os.name == "nt" else "start-opencloning-mcp.sh"
+    print(f"Make sure the MCP server is running: start {launcher}")
     return 0
 
 

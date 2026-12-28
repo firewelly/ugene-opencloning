@@ -1,0 +1,12 @@
+LOCUS       gw_attB1                  31 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  description.
+ACCESSION   id
+VERSION     id
+KEYWORDS    .
+SOURCE      
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+ORIGIN
+        1 aaaacaactt tgtacaaaaa agcagaagcc c
+//

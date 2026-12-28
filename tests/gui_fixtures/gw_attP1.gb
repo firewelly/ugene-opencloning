@@ -1,0 +1,15 @@
+LOCUS       gw_attP1                 238 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  description.
+ACCESSION   id
+VERSION     id
+KEYWORDS    .
+SOURCE      
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+ORIGIN
+        1 aaaaaaataa tgattttatt tgactgatag tgacctgttc gttgcaacaa attgatgagc
+       61 aatgcttttt tataatgcca actttgtaca aaaaagctga acgagaagcg taaaatgata
+      121 taaatatcaa tatattaaat tagattttgc ataaaaaaca gactacataa tactgtaaaa
+      181 cacaacatat ccagtcacta tgaatcaact acttagatgg tattagtgac ctgtaccc
+//

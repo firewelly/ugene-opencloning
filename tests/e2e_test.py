@@ -586,6 +586,10 @@ def test_portable() -> None:
         DIST / "UGENE" / "opencloning" / "web" / "frontend" / "assets",
         DIST / "UGENE" / "opencloning" / "skill" / "vector-design" / "SKILL.md",
         DIST / "UGENE" / "opencloning" / "skill" / "plasmid-map" / "SKILL.md",
+        DIST / "UGENE" / "opencloning" / "skill" / "plasmid-map" / "scripts" / "render_ugene_map.py",
+        DIST / "UGENE" / "opencloning" / "skill" / "plasmid-map" / "scripts" / "render_ugene_map.ps1",
+        DIST / "UGENE" / "opencloning" / "skill" / "plasmid-map" / "scripts" / "draw_plasmid_map.py",
+        DIST / "UGENE" / "opencloning" / "web" / "frontend" / "geneious-theme.js",
         DIST / "UGENE" / "opencloning" / "mcp" / "register_zcode_mcp.py",
     ]
     missing = [str(p.relative_to(DIST)) for p in required if not p.exists()]

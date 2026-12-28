@@ -20,7 +20,7 @@
             name:"Gateway product";
             type:Sequence_with_annotations;
             format:genbank;
-            description:"Gateway recombination product (OpenCloning may return multiple products; first is written to this output, additional products alongside)";
+            description:"Gateway recombination product (OpenCloning may return multiple products; this workflow writes the first product - use the oc-bridge CLI to get all products)";
         }
     }
     .attributes {

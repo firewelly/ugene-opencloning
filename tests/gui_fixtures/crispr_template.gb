@@ -1,0 +1,12 @@
+LOCUS       crispr_template           45 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  description.
+ACCESSION   id
+VERSION     id
+KEYWORDS    .
+SOURCE      
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+ORIGIN
+        1 aaccggttca atgcaaacag taatgatgga tgacattcaa agcac
+//

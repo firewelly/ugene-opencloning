@@ -11,10 +11,10 @@ Usage:
     python vd.py templates
     python vd.py examples
 
-Map rendering defaults to the UGENE Circular View (Geneious palette). Use
---renderer plasmid-map to force the headless fallback renderer; if UGENE
-fails (linear input, non-Windows), the fallback is used automatically unless
---no-fallback is given.
+Map rendering defaults to the UGENE Circular View (Geneious palette) on
+Windows; on Linux the headless fallback renderer is used automatically. Use
+--renderer plasmid-map to force the headless renderer; if UGENE fails (linear
+input, unsupported platform), the fallback is used unless --no-fallback is given.
 """
 
 from __future__ import annotations
@@ -36,28 +36,36 @@ def _candidates():
     here = Path(__file__).resolve()
     if len(here.parents) > 5:
         yield here.parents[5]
-    yield Path(r"D:\bin\ugene\ugene-opencloning\dist\UGENE-OpenCloning-Portable")
+    if os.name == "nt":
+        yield Path(r"D:\bin\ugene\ugene-opencloning\dist\UGENE-OpenCloning-Portable")
     cwd = Path.cwd()
     for parent in [cwd, *cwd.parents]:
         yield parent / "ugene-opencloning" / "dist" / "UGENE-OpenCloning-Portable"
         yield parent / "dist" / "UGENE-OpenCloning-Portable"
+        yield parent / "ugene-opencloning" / "dist" / "UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64"
+        yield parent / "dist" / "UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64"
+
+
+def bridge_name() -> str:
+    return "oc-bridge.exe" if os.name == "nt" else "oc-bridge"
 
 
 def find_portable() -> Path:
     for cand in _candidates():
         try:
-            if (cand / "UGENE" / "opencloning" / "bridge" / "oc-bridge.exe").is_file():
+            if (cand / "UGENE" / "opencloning" / "bridge" / bridge_name()).is_file():
                 return cand.resolve()
         except OSError:
             continue
     raise SystemExit(
         "Portable UGENE+OpenCloning package not found. Set UGENE_OPENCLONING_PORTABLE to the "
-        "UGENE-OpenCloning-Portable directory."
+        "UGENE-OpenCloning-Portable (Windows) or UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64 "
+        "(Linux) directory."
     )
 
 
 def bridge_path(root: Path) -> Path:
-    return root / "UGENE" / "opencloning" / "bridge" / "oc-bridge.exe"
+    return root / "UGENE" / "opencloning" / "bridge" / bridge_name()
 
 
 def run(cmd: list[str]) -> int:
@@ -74,7 +82,7 @@ def find_plasmid_script(filename: str) -> Path:
     candidates += [
         Path.home() / ".agents" / "skills" / "plasmid-map" / "scripts" / filename,
     ]
-    if filename == "draw_plasmid_map.py":
+    if filename == "draw_plasmid_map.py" and os.name == "nt":
         candidates.append(Path(r"D:\bin\ugene\geneious-compat\research\scripts\draw_plasmid_map.py"))
     for c in candidates:
         if c.is_file():
@@ -200,7 +208,8 @@ def main(argv=None) -> int:
         print(f"workflow templates ({d}):")
         for f in sorted(d.glob("*.uwl")):
             print(" -", f.name)
-        print("\nOpen UGENE (启动UGENE-OpenCloning.bat) -> Workflow Designer -> Samples -> OpenCloning")
+        launcher = "启动UGENE-OpenCloning.bat" if os.name == "nt" else "start-ugene-opencloning.sh"
+        print(f"\nOpen UGENE ({launcher}) -> Workflow Designer -> Samples -> OpenCloning")
         return 0
 
     if args.cmd == "examples":

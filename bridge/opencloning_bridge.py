@@ -274,13 +274,15 @@ def cmd_doctor(_args) -> int:
     except Exception:  # noqa: BLE001
         pydna_version = None
 
+    exe_path = Path(sys.executable).resolve()
+    bundled = "runtime" in exe_path.parts and "opencloning" in exe_path.parts
     info = {
         "python": sys.version.split()[0],
         "platform": platform.platform(),
         "executable": sys.executable,
         "opencloning": oc_version,
         "pydna": pydna_version,
-        "bundled": "ugene-opencloning" in str(Path(sys.executable).resolve()),
+        "bundled": bundled,
     }
     client = _client()
     r = client.get("/version")
