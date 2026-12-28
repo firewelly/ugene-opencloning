@@ -124,3 +124,37 @@ repro/
 > pcr_vector.gb + pcr_insert.gb → Gibson assembly（min homology 20，circular only）→
 > 6862 bp 环状质粒；UGENE Workflow Designer 6 个向导可正常打开；AI Agent 支持
 > `vector-design` 技能（`vd.py`/`oc-bridge.exe` 命令行）与 OpenCloning MCP 对话两种模式。
+
+---
+
+## 6. 扩展文献检索与新增工作流对应（2026-12-28）
+
+为了补充更多构建流程，对 In-Fusion / Gateway / CRISPR HDR / Cre-Lox 等方向追加检索了开放获取文献，并对照
+OpenCloning 3.5.0 已实现的端点，新增了下列 CLI 命令、UGENE 外部工具与向导模板：
+
+- **In-Fusion / seamless cloning**：检索到无缝克隆/infectious clone 构建比较类文献，例如
+  *Comparison and characterization of construction strategies for Getah virus infectious clones...*
+  (2026, DOI: 10.1007/s00018-026-06457-x, PMC13874155) 以及 *Functional dissection of velvet DNA-binding
+  region in Aspergillus nidulans...* (2026, DOI: 10.3897/imafungus.17.204179, PMC13389560)。对应新增：
+  bridge `in-fusion`（OpenCloning `InFusionSource`，默认最小同源 15 bp）、`oc_infusion.etc`、
+  `07_in_fusion_2frag.uwl`；另有 `in-vivo`（`InVivoAssemblySource`）用于体内组装。
+- **Gateway BP/LR**：参考 *Brief guide to gene cloning* (2025, DOI: 10.1016/j.mocell.2025.100234,
+  PMC12302143) 与 Bio-protocol *TALENs and Related Technologies...* (2026, DOI: 10.21769/bioprotoc.5668,
+  PMC13180707) 中的 Gateway 克隆流程。对应新增：bridge `gateway --reaction-type BP|LR`（OpenCloning
+  `GatewaySource`）、`oc_gateway.etc`、`09_gateway.uwl`（支持 BP/LR、circular-only、only-multi-site 等参数）。
+- **CRISPR HDR**：参考 *Protocol to establish endogenous knockins in Jurkat T-ALL cells using
+  CRISPR-Cas9-mediated homology-directed repair* (STAR Protocols 2026, DOI: 10.1016/j.xpro.2026.104817,
+  PMC13583563)。对应新增：bridge `crispr --input TEMPLATE --input DONOR --guide SEQ`（OpenCloning
+  `/crispr` + `CRISPRSource`）、`oc_crispr.etc`、`10_crispr_hdr.uwl`。
+- **Cre/Lox 重组**：参考 *Tunable low-rate genomic recombination with Cre-lox in Escherichia coli...*
+  (Appl Environ Microbiol 2026, DOI: 10.1128/aem.01768-25, PMC13101479)。对应新增：bridge `cre-lox`
+  （OpenCloning `/cre_lox_recombination` + `CreLoxRecombinationSource`）。
+- **同源重组**：OpenCloning `/homologous_recombination`（`HomologousRecombinationSource`，支持线性/环状模板），
+  与文献中的 Gibson/In-Fusion/Golden Gate 同源臂组装互补；对应新增 bridge `homologous-recombination`、
+  `oc_hr.etc`、`08_homologous_recombination.uwl`。
+- **引物设计**：结合 Weiss et al. 2026 MethodsX 的 primer-based cloning 思路和 OpenCloning primer3 端点，
+  新增 bridge `primers --mode simple-pair|gibson|homologous-recombination`，可输出限制性克隆、Gibson、
+  同源重组引物 JSON（含名称与序列）。
+
+上述能力已在 `tests/e2e_test.py` 中逐项验证（bridge 命令、`.etc` 命令链、向导模板一致性）；
+`tests/e2e_gui_test.py` 验证启动器 10 个流程按钮均能直接打开对应 UGENE 向导。
