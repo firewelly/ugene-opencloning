@@ -1,7 +1,7 @@
 ---
 name: plasmid-map
 description: >
-  Render circular plasmid/vector maps (载体图) from GenBank files. Default renderer
+  Render circular plasmid/vector maps from GenBank files. Default renderer
   uses the bundled UGENE 53.1 Circular View with the Geneious Prime color palette
   and exports PNG/SVG/PDF via UGENE's "Save circular view as image". A headless
   Geneious-style fallback renderer (draw_plasmid_map.py, with restriction-site

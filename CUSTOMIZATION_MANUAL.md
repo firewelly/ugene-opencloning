@@ -1,235 +1,233 @@
-# UGENE × OpenCloning + Geneious 配色 — 全部修改说明（Customization Manual）
+# UGENE × OpenCloning + Geneious Color Scheme — Complete Customization Manual
 
-版本：v1.0.0（2026-12-25）  
-基线：UGENE 53.1 官方 Windows portable（GPL-2.0） + OpenCloning 3.5.0（MIT）  
-性质：非官方社区增强便携包，不修改 UGENE C++ 源代码，全部通过配置、外部工具、
-独立桥接程序、脚本与文档实现。
+Version: v1.0.0 (2026-12-25)  
+Baseline: UGENE 53.1 official Windows portable (GPL-2.0) + OpenCloning 3.5.0 (MIT)  
+Nature: Unofficial community-enhanced portable package; UGENE C++ source code is not modified; everything is implemented through configuration, external tools,
+standalone bridge programs, scripts, and documentation.
 
 ---
 
-## 1. 修改总览
+## 1. Modification Overview
 
-本发布包把此前两个项目的成果合并在一起：
+This release package combines the results of two earlier projects:
 
-| 来源 | 内容 | 在本包中的位置 |
+| Source | Content | Location in this package |
 |---|---|---|
-| `geneious-compat` 项目 | Geneious Prime 配色主题、多文档窗口、小字体启动器、载体图渲染器、限制性内切酶分析 | `UGENE/UGENE.ini`、`UGENE/launcher_smallfont.bat`、`skill/plasmid-map/` |
-| `ugene-opencloning` 项目 | OpenCloning 3.5.0 整合、桥接 CLI、10 个向导式工作流、独立 Python runtime、vector-design 技能、OpenCloning MCP、本地 OpenCloning 网页版、多语言启动器与快捷方式 | `UGENE/opencloning/`、`UGENE/ExternalToolConfig/`、`UGENE/data/workflow_samples/OpenCloning/`、`skill/vector-design/`、`UGENE-OpenCloning-Launcher.exe` |
-| 官方上游 | UGENE 53.1 portable、OpenCloning 3.5.0、UGENE 用户手册（ugeneunipro/docs）、OpenCloning 文档 | `UGENE/`、`manual/UGENE/`、`manual/OpenCloning/` |
+| `geneious-compat` project | Geneious Prime color theme, multi-document windows, small-font launcher, plasmid map renderer, restriction enzyme analysis | `UGENE/UGENE.ini`, `UGENE/launcher_smallfont.bat`, `skill/plasmid-map/` |
+| `ugene-opencloning` project | OpenCloning 3.5.0 integration, bridge CLI, 10 wizard-style workflows, standalone Python runtime, vector-design skill, OpenCloning MCP, local OpenCloning web app, multilingual launcher and shortcuts | `UGENE/opencloning/`, `UGENE/ExternalToolConfig/`, `UGENE/data/workflow_samples/OpenCloning/`, `skill/vector-design/`, `UGENE-OpenCloning-Launcher.exe` |
+| Official upstream | UGENE 53.1 portable, OpenCloning 3.5.0, UGENE User Manual (ugeneunipro/docs), OpenCloning documentation | `UGENE/`, `manual/UGENE/`, `manual/OpenCloning/` |
 
-所有路径均为相对路径：整个文件夹可以改名、换盘或拷贝到其它 Windows 机器使用
-（重命名为便携包中的 `UGENE.ini` 已清理机器相关路径/history，外部工具路径走相对解析）。
-
----
-
-## 2. Geneious 兼容定制（配置级，不改源码）
-
-### 2.1 注释配色主题
-- 颜色依据 Geneious Prime 2027.0.2 默认色表（127 个类型）整理为 **84 个类型 / 78 个显示组**；
-  同时写入 `UGENE/UGENE.ini` 的 `[annotation_settings]`，每类型两条：
-  `color`（浅色背景）与 `color_dark`（深色背景，按 UGENE 的 HSV 公式自动推导）。
-- **双拼写**：UGENE 按注释 name 字符串（大小写敏感）查找颜色：
-  - 从 GenBank 文件载入的注释使用原始 key（`promoter`、`terminator`、`TATA_signal`、
-    `-10_signal`、`insertion_seq`、`CAAT_singal` 等）；
-  - 在 UGENE 内新建的注释使用 visual name（`Promoter Eukaryotic`、`TATA Signal`、
-    `-10 Signal` 等）。
-  两组都写入，所以文件载入和新建注释都能配色。
-- 共 156 行有效 `color/color_dark` 设置；与源 `D:\bin\ugene\app\UGENE.ini` 逐行一致。
-- **借用色**（Geneious 无专用色或色表未列出）：
-  - `RBS` / `oriT` → `rep_origin` 蓝 `#50B3FF`
-  - `-10_signal` / `-35_signal` → `misc_signal` 粉 `#FF7396`
-  - `insertion_seq` / `mobile_element` → 琥珀 `#E7960A`
-- **大小写折叠**：Windows QSettings 的 ini 键大小写不敏感，6 个仅大小写不同的 visual name
-  （Promoter/Terminator/Enhancer/Primer/Attenuator/Conflict）在 UGENE 退出时会合并丢失，
-  故有意省略；文件载入走 lowercase GenBank key 组（完整保留）。
-- `source` 注释默认可见（UGENE 默认隐藏），颜色 Geneious 蓝 `#0000FF`。
-
-### 2.2 界面与窗口
-- `[user_apps] tabbed_windows=false`：多文档窗口模式（每个视图独立 MDI 窗口）；
-  配合 Window → Tile windows 可并排「环形图 + 序列」。恢复默认：Window → Window layout → Tabbed documents。
-- **96 DPI 小字体**：`启动UGENE-OpenCloning.bat` 与 `UGENE/launcher_smallfont.bat` 设置
-  `QT_FONT_DPI=96`，适配 Windows 150% 缩放（UGENE 无单独字体大小设置）。
-- 其它保留项：`UGENE/README-CHANGES.txt` 记录此前修改；`UGENE.ini` 中其余
-  便携设置（历史记录、路径等已在打包时清理）。
+All paths are relative: the entire folder can be renamed, moved to another drive, or copied to other Windows machines
+(the `UGENE.ini` in the portable package has had machine-specific paths/history cleaned up after renaming, and external tool paths use relative resolution).
 
 ---
 
-## 3. OpenCloning 3.5.0 整合（本次新增）
+## 2. Geneious Compatibility Customization (configuration-level, no source changes)
 
-### 3.1 架构
+### 2.1 Annotation Color Theme
+- Colors are organized from the Geneious Prime 2027.0.2 default color table (127 types) into **84 types / 78 display groups**;
+  both are written to the `[annotation_settings]` section of `UGENE/UGENE.ini`, with two entries per type:
+  `color` (light background) and `color_dark` (dark background, automatically derived using UGENE's HSV formula).
+- **Dual spelling**: UGENE looks up colors by the annotation name string (case-sensitive):
+  - Annotations loaded from GenBank files use the original keys (`promoter`, `terminator`, `TATA_signal`,
+    `-10_signal`, `insertion_seq`, `CAAT_singal`, etc.);
+  - Annotations created inside UGENE use visual names (`Promoter Eukaryotic`, `TATA Signal`,
+    `-10 Signal`, etc.).
+  Both sets are written, so both file-loaded and newly created annotations get colored.
+- 156 lines of valid `color/color_dark` settings in total; line-by-line identical to the source `D:\bin\ugene\app\UGENE.ini`.
+- **Borrowed colors** (where Geneious has no dedicated color or the type is not listed in the color table):
+  - `RBS` / `oriT` → `rep_origin` blue `#50B3FF`
+  - `-10_signal` / `-35_signal` → `misc_signal` pink `#FF7396`
+  - `insertion_seq` / `mobile_element` → amber `#E7960A`
+- **Case folding**: Windows QSettings ini keys are case-insensitive, so 6 visual names that differ only by case
+  (Promoter/Terminator/Enhancer/Primer/Attenuator/Conflict) would merge and be lost when UGENE exits;
+  they are therefore intentionally omitted. File loading uses the lowercase GenBank key set (fully preserved).
+- `source` annotations are visible by default (UGENE hides them by default), with Geneious blue `#0000FF`.
+
+### 2.2 Interface and Windows
+- `[user_apps] tabbed_windows=false`: multi-document window mode (each view gets its own MDI window);
+  combined with Window → Tile windows, you can place "circular map + sequence" side by side. To restore the default: Window → Window layout → Tabbed documents.
+- **96 DPI small font**: `启动UGENE-OpenCloning.bat` and `UGENE/launcher_smallfont.bat` set
+  `QT_FONT_DPI=96` to accommodate Windows 150% scaling (UGENE has no separate font size setting).
+- Other retained items: `UGENE/README-CHANGES.txt` records earlier changes; the remaining portable settings in `UGENE.ini`
+  (history, paths, etc. were cleaned up during packaging).
+
+---
+
+## 3. OpenCloning 3.5.0 Integration (new in this release)
+
+### 3.1 Architecture
 ```
-UGENE Workflow Designer 外部工具（.etc）
+UGENE Workflow Designer external tool (.etc)
   → %UCUST_OPENCLONING_BRIDGE%  →  oc-bridge.exe
-  → 内置 Python 3.12（runtime\python）
+  → bundled Python 3.12 (runtime\python)
   →  opencloning_bridge.py
-  →  fastapi.testclient.TestClient(opencloning.main:app)  ← 进程内调用，无端口/无服务
-  → 写 GenBank + 可选 JSON 报告
+  →  fastapi.testclient.TestClient(opencloning.main:app)  ← in-process call, no port/no service
+  → writes GenBank + optional JSON report
 ```
-- `oc-bridge.exe`：C#（.NET Framework 4）小型启动器，相对自身位置定位 bundled Python 与脚本，
-  透传参数与退出码。
-- 独立 Python 3.12.16（python-build-standalone）+ opencloning 3.5.0（pydna、primer3-py、
-  biopython、fastapi 等预装）。无需目标机器 Python。
-- **可移植性修复**：早期 runtime 中 `opencloning` 以 editable `.pth` 安装、指向 `sources/OpenCloning/...`
-  源码目录（换机器/删除源码即失效）；现已把完整 `opencloning` 包（约 1.3 MB）复制进
-  `runtime\python\Lib\site-packages\opencloning\` 并移除 editable `.pth`，`opencloning.main` 从便携包内导入。
-- 支持命令（2026-12-28 扩展）：`doctor`、`info`、`digest`、`gibson`、`restriction-ligation`、`in-fusion`、
-  `in-vivo`、`homologous-recombination`、`gateway`（BP/LR）、`crispr`（HDR）、`cre-lox`、`ligation`、`pcr`、
-  `primers`（simple-pair / gibson / homologous-recombination）；`skill` 侧另有 `vd.py map`、`vd.py web`。
-- 关键修复：UGENE 节点间临时 GenBank 的 LOCUS 行格式为
-  `LOCUS name 31 bp    template linear  DNA ...`，Biopython/pydna 会报
-  `Could not determine molecule_type for seq_type template`；bridge 先归一化 LOCUS 行
-  （`_normalize_genbank_locus`）再回退 Biopython 解析。
+- `oc-bridge.exe`: small C# (.NET Framework 4) launcher that locates bundled Python and scripts relative to its own location and passes through arguments and exit codes.
+- Standalone Python 3.12.16 (python-build-standalone) + opencloning 3.5.0 (pydna, primer3-py, biopython, fastapi, etc. preinstalled). No Python required on the target machine.
+- **Portability fix**: In the early runtime, `opencloning` was installed as an editable `.pth` pointing to the `sources/OpenCloning/...`
+  source directory (it stopped working when moved to another machine or when the sources were deleted); the complete `opencloning` package (about 1.3 MB) has now been copied into
+  `runtime\python\Lib\site-packages\opencloning\` and the editable `.pth` removed, so `opencloning.main` imports from within the portable package.
+- Supported commands (extended 2026-12-28): `doctor`, `info`, `digest`, `gibson`, `restriction-ligation`, `in-fusion`,
+  `in-vivo`, `homologous-recombination`, `gateway` (BP/LR), `crispr` (HDR), `cre-lox`, `ligation`, `pcr`,
+  `primers` (simple-pair / gibson / homologous-recombination); the `skill` side also has `vd.py map` and `vd.py web`.
+- Key fix: The temporary GenBank files passed between UGENE nodes have a LOCUS line of the form
+  `LOCUS name 31 bp    template linear  DNA ...`, causing Biopython/pydna to report
+  `Could not determine molecule_type for seq_type template`; the bridge first normalizes the LOCUS line
+  (`_normalize_genbank_locus`) and then falls back to Biopython parsing.
 
-### 3.2 UGENE 外部工具与向导式工作流
-- `UGENE/CustomExternalToolConfig/opencloning_bridge.xml`：自定义外部工具 `opencloning_bridge`
-  （`executableFullPath` 相对 XML 目录 `../opencloning/bridge/oc-bridge.exe`）。
-- 10 个 `.etc`（`UGENE/ExternalToolConfig/`）→ Elements → Custom Elements with External Tools：
-  - `oc_gibson`、`oc_gibson3`：Gibson 组装（2/3 片段）
-  - `oc_golden_gate`、`oc_golden_gate3`：Golden Gate / 酶切连接（2/3 片段）
-  - `oc_pcr`：电子 PCR
-  - `oc_digest`：限制性酶切（`Output_dir_URL` 输出文件夹，Dashboard 显示文件夹入口）
-  - `oc_infusion`：In-Fusion 组装（2 片段，默认 15 bp 同源）
-  - `oc_hr`：同源重组（模板 + 插入/供体）
-  - `oc_gateway`：Gateway BP/LR（两个 att 底物，反应类型可填 BP/LR）
-  - `oc_crispr`：CRISPR HDR（模板 + 供体 + guide RNA spacer）
-- 10 个向导式 `.uwl`（`UGENE/data/workflow_samples/OpenCloning/`，Samples → OpenCloning）：
-  01_gibson_2frag、02_gibson_3frag、03_golden_gate_2frag、04_golden_gate_3frag、
-  05_pcr、06_restriction_digest、07_in_fusion_2frag、08_homologous_recombination、
-  09_gateway、10_crispr_hdr。向导页依次选片段文件、填参数、设输出。
-- 示例片段：`UGENE/opencloning/examples/`（frag1/frag2 用于 Gibson，pcr_template 用于 PCR，
-  demo_vector 用于酶切）。
+### 3.2 UGENE External Tools and Wizard-Style Workflows
+- `UGENE/CustomExternalToolConfig/opencloning_bridge.xml`: custom external tool `opencloning_bridge`
+  (`executableFullPath` relative to the XML directory: `../opencloning/bridge/oc-bridge.exe`).
+- 10 `.etc` files (`UGENE/ExternalToolConfig/`) → Elements → Custom Elements with External Tools:
+  - `oc_gibson`, `oc_gibson3`: Gibson assembly (2/3 fragments)
+  - `oc_golden_gate`, `oc_golden_gate3`: Golden Gate / restriction-ligation (2/3 fragments)
+  - `oc_pcr`: in silico PCR
+  - `oc_digest`: restriction digest (`Output_dir_URL` output folder; Dashboard shows a folder entry)
+  - `oc_infusion`: In-Fusion assembly (2 fragments, 15 bp homology by default)
+  - `oc_hr`: homologous recombination (template + insert/donor)
+  - `oc_gateway`: Gateway BP/LR (two att substrates; reaction type can be BP/LR)
+  - `oc_crispr`: CRISPR HDR (template + donor + guide RNA spacer)
+- 10 wizard-style `.uwl` workflows (`UGENE/data/workflow_samples/OpenCloning/`, Samples → OpenCloning):
+  01_gibson_2frag, 02_gibson_3frag, 03_golden_gate_2frag, 04_golden_gate_3frag,
+  05_pcr, 06_restriction_digest, 07_in_fusion_2frag, 08_homologous_recombination,
+  09_gateway, 10_crispr_hdr. The wizard pages guide you through selecting fragment files, entering parameters, and setting output.
+- Example fragments: `UGENE/opencloning/examples/` (frag1/frag2 for Gibson, pcr_template for PCR,
+  demo_vector for restriction digest).
 
-### 3.4 本地 OpenCloning 网页版（新增）
-- 从 OpenCloning 3.5.0 monorepo 构建 React 前端（Yarn 4 / Vite 8，生产构建产物约 13 MB，位于
-  `UGENE\opencloning\web\frontend\`：index.html、assets、examples、favicon/logo 等）。
-- `UGENE\opencloning\web\opencloning_web.py`：用包内 Python 启动 FastAPI
-  `opencloning.main:app`（uvicorn，绑定 127.0.0.1，默认 8000，占用时自动顺延），cwd 指向
-  `web\` 以托管 `frontend\`，并自动打开浏览器；环境变量强制 `SERVE_FRONTEND=1`、
-  `BACKEND_URL=/`、`SHOW_APP_BAR=true`、`ENABLE_PLANNOTATE=false`、`ENABLE_ASSEMBLER=false`。
-- 入口：启动器主界面“打开本地 OpenCloning 网页”绿色按钮、根目录 `启动OpenCloningWeb.bat`、
-  `OpenCloning Web.lnk`。可选环境变量 `OPENCLONING_WEB_PORT`、`OPENCLONING_NO_BROWSER=1`。
-- 与 UGENE 的 `oc-bridge.exe` 进程内调用互不干扰；本地网页为完整 OpenCloning 设计界面，
-  支持导入/组装/引物等；pLannotate 自动注释和实验性 Assembler 需外部服务，默认关闭。
+### 3.4 Local OpenCloning Web App (new)
+- A React frontend was built from the OpenCloning 3.5.0 monorepo (Yarn 4 / Vite 8; production build output about 13 MB, located in
+  `UGENE\opencloning\web\frontend\`: index.html, assets, examples, favicon/logo, etc.).
+- `UGENE\opencloning\web\opencloning_web.py`: launches the FastAPI app `opencloning.main:app` using the bundled Python
+  (uvicorn, bound to 127.0.0.1, port 8000 by default, automatically advancing if occupied), with cwd set to
+  `web\` to serve `frontend\`, and opens the browser automatically; environment variables force `SERVE_FRONTEND=1`,
+  `BACKEND_URL=/`, `SHOW_APP_BAR=true`, `ENABLE_PLANNOTATE=false`, `ENABLE_ASSEMBLER=false`.
+- Entry points: the green "Open Local OpenCloning Web App" button on the launcher main screen, `启动OpenCloningWeb.bat` in the root directory, and
+  `OpenCloning Web.lnk`. Optional environment variables: `OPENCLONING_WEB_PORT`, `OPENCLONING_NO_BROWSER=1`.
+- Does not interfere with UGENE's in-process `oc-bridge.exe` calls; the local web app is the complete OpenCloning design interface,
+  supporting import/assembly/primers, etc.; pLannotate automatic annotation and the experimental Assembler require external services and are disabled by default.
 
-### 3.5 已知限制
-- 节点间用 GenBank 传序列，OpenCloning 的粘性末端 overhang 元数据不保存到 GenBank：
-  酶切连接组装请用 Golden Gate 模板（输入未切片段+酶），不要把 Digest 输出直接串到
-  sticky-end Ligation；`ligation` 命令仅保留 CLI/脚本级用法。
-- pLannotate 自动注释需外网服务；CRISPR 目前为 OpenCloning HDR 模拟（需用户给 guide），
-  无 guide 设计/评分；不支持 AutoBuild、交互式图谱编辑、云协作/审计。
-- 本地 OpenCloning 网页版的 Addgene/NCBI 等外部导入需要联网；离线包不包含 pLannotate 服务。
-- 尚未作为专用 CLI 暴露（网页版 GUI 可用，部分 MCP 可用）：Overlap extension PCR ligation、
-  Recombinase（Bxb1/phiC31 等）、batch cloning/domestication、CRISPR NHEJ、pLannotate 注释、
-  NCBI/Addgene 直接导入、策略 JSON 导入/导出；Gateway 等返回多个产物时 `$out` 写第一个，其余写为 `_2`
-  等相邻文件，运行后请查看报告 JSON 选择期望产物。
+### 3.5 Known Limitations
+- Sequences are passed between nodes as GenBank files, and OpenCloning's sticky-end overhang metadata is not stored in GenBank:
+  for restriction-ligation assembly, use the Golden Gate template (input uncut fragments + enzyme); do not chain Digest output directly into
+  sticky-end Ligation; the `ligation` command is kept only for CLI/script-level use.
+- pLannotate automatic annotation requires an external network service; CRISPR currently uses OpenCloning HDR simulation (the user must supply the guide),
+  with no guide design/scoring; AutoBuild, interactive map editing, and cloud collaboration/auditing are not supported.
+- External imports such as Addgene/NCBI in the local OpenCloning web app require internet access; the offline package does not include the pLannotate service.
+- Not yet exposed as dedicated CLI commands (available in the web GUI and partially via MCP): Overlap extension PCR ligation,
+  Recombinase (Bxb1/phiC31, etc.), batch cloning/domestication, CRISPR NHEJ, pLannotate annotation,
+  direct NCBI/Addgene import, strategy JSON import/export; when Gateway and similar operations return multiple products, `$out` writes the first one and the rest are written as adjacent files such as `_2`
+  etc.; after running, check the report JSON to select the desired product.
 
 ---
 
-## 4. 技能、MCP 与 AI 辅助
+## 4. Skills, MCP, and AI Assistance
 
-- `skill/vector-design/`：载体设计技能 SOP + `scripts/vd.py`（自动定位便携包、bridge 透传、
-  info、调用 plasmid-map 渲染、templates/examples、`web` 启动本地 OpenCloning 网页 GUI）。
-  安装后技能名 `vector-design`；2026-12-28 更新为同时记录本地网页 GUI、UGENE 向导与 MCP 对话方式。
-- `skill/plasmid-map/`：载体图技能。默认 `render_ugene_map.py` / `render_ugene_map.ps1` 驱动
-  便携 UGENE 53.1 Circular View 以 Geneious 配色导出 PNG/SVG/PDF；`draw_plasmid_map.py`
-  （纯 Python 标准库，带酶切位点标注）作为无界面/线性序列回退渲染器。`vd.py map` 默认调用前者，
-  `--renderer plasmid-map` 或失败时回退后者。
-- 本地 OpenCloning 前端 `web/frontend/geneious-theme.js` 通过 `window.tg_featureTypeOverrides`
-  把 Circular Map / 注释配色同步为 Geneious 调色板（与 `apply_geneious_theme.py` 同一映射）。
-- `UGENE/opencloning/mcp/`：内置 `opencloning-mcp 0.1.0` + `mcp 2.3.0`（SQLite 存策略）；
-  `启动OpenCloningMCP.bat` 前台运行于 `http://localhost:8002/mcp`；已本地修复 mcp 2.3/2.4
-  因 `allowed_hosts` 为空导致 `POST /mcp` 返回 421 Invalid Host header 的问题。
-  `配置ZCode-MCP.bat` / `配置VSCode-MCP.bat` 分别合并写入 ZCode（先备份）与 VS Code 用户配置。
-- **AI Agent 两种操作模式**：
-  - 技能 + CLI：`安装vector-design技能.bat` → Agent 读取 SKILL.md → `vd.py bridge ...` / `vd.py map ...`，
-    完全离线、无需服务；覆盖 Gibson / Golden Gate / PCR / 酶切等 CLI 命令。
-  - 对话 MCP：`启动OpenCloningMCP.bat` + 注册到 ZCode/VS Code/Claude → 约 30+ MCP 工具，支持自然语言
-    多步策略、引物设计、Gateway、CRISPR、注释与策略 JSON 导出。
-- 说明：技能与 CLI 不依赖 MCP；MCP 为可选增强（官方实验包，接口可能变化）。
-
----
-
-## 5. 启动器、图标与快捷方式
-
-- **流程启动器** `UGENE-OpenCloning-Launcher.exe`（C# WinForms，源码 `launcher/Launcher.cs`）：
-  - 界面语言：右上角下拉框，顺序为 `English`、`简体中文`、`繁體中文`、`Русский`、`日本語`、
-    `Français`、`한국어`、`Deutsch` 共 8 种（按用户指定排序；完整翻译标题/流程列表/说明/按钮/状态/错误消息）；
-    首次按 Windows 已安装界面语言自动选择（zh-Hant/HK/MO → 繁體中文，其余 zh → 简体中文；ja/fr/ko/de/ru 对应），
-    切换后即时刷新并写入 exe 同目录 `launcher_language.txt`，下次启动读取沿用（删除即回到系统默认）。
-  - 主按钮：`打开所选流程（UGENE）`、`启动空白 UGENE 工作台`、`打开本地 OpenCloning 网页`；
-  - 流程列表 10 个载体设计流程（在 UGENE Workflow Designer 中打开对应 `.uwl` 的向导）。
-  - **找不到界面修复（两处）**：
-    1. 早期 `flowFiles` 写成 `opencloning\workflows\...`，漏了 `UGENE\` 前缀，实际模板位于
-       `<包>\UGENE\opencloning\workflows\`，导致启动器弹出“工作流模板不存在”；已改为
-       `UGENE\opencloning\workflows\...` 并重新编译。
-    2. UGENE 首次打开工作流时因 `workflowOutputPath` 未设置会弹出阻塞模态框
-       `Choose Output Directory`，向导在其后被挡住；现在启动器在启动 UGENE 前创建
-       `<包>\workflow_output\`，设置 `UGENE_WORKFLOW_OUTPUT_DIR` 并传参
-       `-workflow-output-dir "<包>\workflow_output"`（`启动UGENE-OpenCloning.bat` 同样处理），
-       UGENE 在打开视图前设定输出目录，10 个向导均直接显示（约 3.7–4.5 秒）。
-  - 工具按钮：启动 OpenCloning MCP 服务、安装/更新技能、配置 ZCode MCP、配置 VS Code MCP、
-    打开示例文件夹、离线手册、使用说明、Release Notes、全部修改说明。
-- **图标**：`icons/ugene.ico`（UGENE 官方图标）、`icons/opencloning.ico`（由 OpenCloning
-  logo512 转换，256/128/64/48/32/24/16 多尺寸）、`icons/opencloning.png`。
-- **相对路径快捷方式**：`create_shortcuts.py` + `创建快捷方式.bat`（由 bundled Python 运行，
-  WScript.Shell 生成后写入 `RELATIVE_PATH` 并设置 HasRelativePath 标志）：
-  - `UGENE + OpenCloning.lnk` → `启动UGENE-OpenCloning.bat`（UGENE 图标）
-  - `OpenCloning MCP.lnk` → `启动OpenCloningMCP.bat`（OpenCloning 图标）
-  - `OpenCloning Web.lnk` → `启动OpenCloningWeb.bat`（OpenCloning 图标）
-  - `流程启动器.lnk` → `UGENE-OpenCloning-Launcher.exe`（UGENE 图标）
-  便携包根目录下的快捷方式纯相对路径，整个包移动后仍可用；桌面快捷方式由脚本按当前
-  位置生成（包移动后重跑 `创建快捷方式.bat` 即可刷新）。
+- `skill/vector-design/`: vector design skill SOP + `scripts/vd.py` (automatically locates the portable package, bridge pass-through,
+  `info`, invokes plasmid-map rendering, templates/examples, `web` to launch the local OpenCloning web GUI).
+  After installation the skill name is `vector-design`; updated 2026-12-28 to document the local web GUI, UGENE wizard, and MCP chat modes together.
+- `skill/plasmid-map/`: plasmid map skill. By default `render_ugene_map.py` / `render_ugene_map.ps1` drive
+  portable UGENE 53.1 Circular View to export PNG/SVG/PDF with Geneious colors; `draw_plasmid_map.py`
+  (pure Python standard library, with restriction site annotations) serves as the headless/linear-sequence fallback renderer. `vd.py map` calls the former by default,
+  falling back to the latter when `--renderer plasmid-map` is given or when the former fails.
+- The local OpenCloning frontend `web/frontend/geneious-theme.js` uses `window.tg_featureTypeOverrides`
+  to synchronize Circular Map / annotation colors with the Geneious palette (the same mapping as `apply_geneious_theme.py`).
+- `UGENE/opencloning/mcp/`: bundled `opencloning-mcp 0.1.0` + `mcp 2.3.0` (SQLite stores strategies);
+  `启动OpenCloningMCP.bat` runs in the foreground at `http://localhost:8002/mcp`; locally fixed the issue in mcp 2.3/2.4
+  where `allowed_hosts` being empty caused `POST /mcp` to return 421 Invalid Host header.
+  `配置ZCode-MCP.bat` / `配置VSCode-MCP.bat` merge into ZCode (with backup first) and VS Code user configuration respectively.
+- **Two operating modes for AI agents**:
+  - Skill + CLI: `安装vector-design技能.bat` → agent reads SKILL.md → `vd.py bridge ...` / `vd.py map ...`,
+    fully offline with no service required; covers CLI commands such as Gibson / Golden Gate / PCR / restriction digest.
+  - Conversational MCP: `启动OpenCloningMCP.bat` + registration with ZCode/VS Code/Claude → about 30+ MCP tools, supporting natural-language
+    multi-step strategies, primer design, Gateway, CRISPR, annotation, and strategy JSON export.
+- Note: the skill and CLI do not depend on MCP; MCP is an optional enhancement (an official experimental package whose interface may change).
 
 ---
 
-## 6. 离线手册（`manual/`）
+## 5. Launcher, Icons, and Shortcuts
 
-- `manual/index.html`：统一门户 + 标题搜索（`search-index.js`，782 个页面条目）。
-- `manual/UGENE/`：UGENE 官方用户手册（ugeneunipro/docs 源，740 页 Markdown 渲染为 HTML，
-  配图随包）。
-- `manual/OpenCloning/`：OpenCloning 官方文档（32 页 + assets 图片/GIF）以及 6 篇源码包 README
-  （opencloning / opencloning-mcp / opencloning-cli / opencloning-db / python backend / 项目 README）。
-- `manual/customizations/index.html`：本文件（全部修改说明）。
-- `manual/release-notes/index.html`、`manual/portable-guide/index.html`、`manual/skills/`：
-  Release Notes、便携使用指南、两个技能说明。
-- 构建脚本：`scripts/build_manual.py`（使用 Python-Markdown 渲染，清洗/重写内部链接）。
-
----
-
-## 7. 验证记录
-
-- `tests/smoke_test.py`：doctor/info/digest/gibson/restriction-ligation/pcr 全部通过。
-- UGENE GUI 端到端：
-  - Gibson 2 片段 → 140 bp 环状质粒，Dashboard 成功；
-  - PCR → 22 bp 产物（向导引物参数生效）；
-  - Restriction Digest（EcoRI+BamHI）→ 2 个片段写入输出文件夹，Dashboard 显示文件夹。
-- 面板：Samples→OpenCloning 列出 10 个模板；Elements 列出 10 个外部工具元素。
-- 便携包改名后重启仍识别；相对路径快捷方式在目录改名后仍可解析（测试验证）。
-- MCP server：`POST /mcp` initialize 返回 200；`启动OpenCloningMCP.bat` 可启动。
-- Release ZIP：CRC 校验通过；解压到新目录后 bridge / vd.py 正常工作。
-- Launcher 多语言 GUI E2E（`tests/e2e_gui_test.py`）：8 种语言顺序、系统默认 zh-CN、逐项切换保存、
-  zh-TW 重启保持、删除语言文件恢复默认——全部通过。
-- Launcher→UGENE 10 个流程 GUI E2E：点击流程按钮后 3.7–4.5 秒均直接打开对应向导窗口
-  （含新增 In-Fusion / Homologous Recombination / Gateway / CRISPR HDR Wizard），无 “Choose Output Directory” 阻塞框、无模板缺失弹窗。
-- 本地 OpenCloning 网页 E2E：启动器“打开本地 OpenCloning 网页”按钮启动服务返回 200；
-  `/config.json` 返回 `backendUrl=/`、`enablePlannotate=false`；`/restriction_enzyme_list` 含 BsaI、
-  `/version` 返回 `backend_version=3.5.0`；Playwright(Edge) 加载页面显示完整 OpenCloning 界面（无控制台错误）。
-- `tests/e2e_test.py`：除桥接/外部工具/模板/便携性/MCP 外，新增验证 runtime 中开放克隆从
-  dist 内导入（无 editable .pth）、启动器 exe 内嵌 8 种语言和 `-workflow-output-dir`、本地网页 API。
+- **Workflow launcher** `UGENE-OpenCloning-Launcher.exe` (C# WinForms, source `launcher/Launcher.cs`):
+  - UI language: dropdown in the upper-right corner, in the order `English`, `Simplified Chinese`, `Traditional Chinese`, `Russian`, `Japanese`,
+    `French`, `Korean`, `German` — 8 languages total (ordered as specified by the user; fully translates titles/flow list/descriptions/buttons/status/error messages);
+    on first launch it selects automatically based on the Windows installed UI language (zh-Hant/HK/MO → Traditional Chinese, other zh → Simplified Chinese; ja/fr/ko/de/ru correspond),
+    switching refreshes immediately and writes `launcher_language.txt` in the same directory as the exe, which is read on subsequent launches (deleting it restores the system default).
+  - Main buttons: `Open Selected Workflow (UGENE)`, `Launch Blank UGENE Workbench`, `Open Local OpenCloning Web App`;
+  - Flow list with 10 vector design workflows (opens the corresponding `.uwl` wizard in UGENE Workflow Designer).
+  - **Fixes for missing UI (two places)**:
+    1. Early `flowFiles` were written as `opencloning\workflows\...`, missing the `UGENE\` prefix; the actual templates are in
+       `<package>\UGENE\opencloning\workflows\`, causing the launcher to pop up "workflow template not found"; changed to
+       `UGENE\opencloning\workflows\...` and recompiled.
+    2. On first opening a workflow, UGENE displays a blocking modal dialog `Choose Output Directory`
+       because `workflowOutputPath` is not set, blocking the wizard behind it; the launcher now creates
+       `<package>\workflow_output\` before starting UGENE, sets `UGENE_WORKFLOW_OUTPUT_DIR`, and passes the argument
+       `-workflow-output-dir "<package>\workflow_output"` (`启动UGENE-OpenCloning.bat` does the same);
+       UGENE sets the output directory before opening the view, and all 10 wizards appear directly (about 3.7–4.5 seconds).
+  - Tool buttons: start OpenCloning MCP service, install/update skill, configure ZCode MCP, configure VS Code MCP,
+    open examples folder, offline manual, usage guide, Release Notes, complete customization manual.
+- **Icons**: `icons/ugene.ico` (official UGENE icon), `icons/opencloning.ico` (converted from the OpenCloning
+  logo512, multi-size 256/128/64/48/32/24/16), `icons/opencloning.png`.
+- **Relative-path shortcuts**: `create_shortcuts.py` + `创建快捷方式.bat` (run by bundled Python,
+  generated via WScript.Shell, then `RELATIVE_PATH` is written and the HasRelativePath flag is set):
+  - `UGENE + OpenCloning.lnk` → `启动UGENE-OpenCloning.bat` (UGENE icon)
+  - `OpenCloning MCP.lnk` → `启动OpenCloningMCP.bat` (OpenCloning icon)
+  - `OpenCloning Web.lnk` → `启动OpenCloningWeb.bat` (OpenCloning icon)
+  - `流程启动器.lnk` → `UGENE-OpenCloning-Launcher.exe` (UGENE icon)
+  Shortcuts in the portable package root use purely relative paths and remain usable after the whole package is moved; desktop shortcuts are generated by the script at the current
+  location (after moving the package, rerun `创建快捷方式.bat` to refresh).
 
 ---
 
-## 8. 上游来源、Fork 与提交
+## 6. Offline Manual (`manual/`)
 
-- 公开源码仓库（合并后的统一项目）：
+- `manual/index.html`: unified portal + title search (`search-index.js`, 782 page entries).
+- `manual/UGENE/`: official UGENE user manual (ugeneunipro/docs source, 740 pages of Markdown rendered to HTML,
+  images bundled).
+- `manual/OpenCloning/`: official OpenCloning documentation (32 pages + assets images/GIFs) and 6 source-package READMEs
+  (opencloning / opencloning-mcp / opencloning-cli / opencloning-db / python backend / project README).
+- `manual/customizations/index.html`: this document (complete customization manual).
+- `manual/release-notes/index.html`, `manual/portable-guide/index.html`, `manual/skills/`:
+  Release Notes, portable usage guide, and descriptions of the two skills.
+- Build script: `scripts/build_manual.py` (rendering with Python-Markdown, cleaning/rewriting internal links).
+
+---
+
+## 7. Verification Record
+
+- `tests/smoke_test.py`: doctor/info/digest/gibson/restriction-ligation/pcr all passed.
+- UGENE GUI end-to-end:
+  - Gibson 2 fragments → 140 bp circular plasmid, Dashboard success;
+  - PCR → 22 bp product (wizard primer parameters took effect);
+  - Restriction Digest (EcoRI+BamHI) → 2 fragments written to the output folder, Dashboard shows the folder.
+- Panels: Samples→OpenCloning lists 10 templates; Elements lists 10 external tool elements.
+- Renaming the portable package and restarting still recognizes it; relative-path shortcuts still resolve after the directory is renamed (verified by tests).
+- MCP server: `POST /mcp` initialize returns 200; `启动OpenCloningMCP.bat` starts successfully.
+- Release ZIP: CRC check passed; after extracting to a new directory, bridge / vd.py work normally.
+- Launcher multilingual GUI E2E (`tests/e2e_gui_test.py`): 8-language order, system default zh-CN, per-item switch and save,
+  zh-TW persistence after restart, restoring default after deleting the language file — all passed.
+- Launcher→UGENE 10-flow GUI E2E: after clicking a flow button, the corresponding wizard window opens directly within 3.7–4.5 seconds
+  (including the new In-Fusion / Homologous Recombination / Gateway / CRISPR HDR Wizards), with no "Choose Output Directory" blocking dialog and no missing-template pop-up.
+- Local OpenCloning web app E2E: the launcher's "Open Local OpenCloning Web App" button starts the service and returns 200;
+  `/config.json` returns `backendUrl=/`, `enablePlannotate=false`; `/restriction_enzyme_list` contains BsaI;
+  `/version` returns `backend_version=3.5.0`; Playwright (Edge) loads the page and shows the full OpenCloning interface (no console errors).
+- `tests/e2e_test.py`: in addition to bridge/external tools/templates/portability/MCP, newly verifies that OpenCloning inside the runtime imports from within the
+  dist (no editable .pth), that the launcher exe embeds 8 languages and `-workflow-output-dir`, and the local web API.
+
+---
+
+## 8. Upstream Sources, Forks, and Submissions
+
+- Public source repository (merged unified project):
   https://github.com/firewelly/ugene-opencloning
-- Release v1.0.0：
+- Release v1.0.0:
   https://github.com/firewelly/ugene-opencloning/releases/tag/v1.0.0
-- **上游 fork 与来源标注**（GitHub 不支持一个仓库同时 fork 两个上游，因此分别在 `firewelly` 下 fork，
-  再由统一仓库合并集成；每个 fork 默认分支已添加 `PORTABLE_FORK.md` 标注来源）：
-  - UGENE fork：https://github.com/firewelly/ugene （fork 自 https://github.com/ugeneunipro/ugene ）
-  - OpenCloning fork：https://github.com/firewelly/OpenCloning （fork 自 https://github.com/OpenCloning/OpenCloning ）
-- UGENE 上游 issue（feature proposal，说明载体设计薄弱 → 整合 OpenCloning + Geneious 配色）：
+- **Upstream forks and source attribution** (GitHub does not support a single repository forking two upstreams at once, so the forks are created under `firewelly` separately,
+  then merged and integrated in the unified repository; each fork's default branch has a `PORTABLE_FORK.md` added to mark its source):
+  - UGENE fork: https://github.com/firewelly/ugene (forked from https://github.com/ugeneunipro/ugene)
+  - OpenCloning fork: https://github.com/firewelly/OpenCloning (forked from https://github.com/OpenCloning/OpenCloning)
+- UGENE upstream issue (feature proposal explaining that vector design is weak → integrate OpenCloning + Geneious color scheme):
   https://github.com/ugeneunipro/ugene/issues/2054
-- 许可证：UGENE GPL-2.0；OpenCloning MIT；Python 及其依赖各自开源许可；Geneious 为其权利人商标，
-  配色主题为迁移便利的近似主题，与 Geneious 无关联。
+- Licenses: UGENE GPL-2.0; OpenCloning MIT; Python and its dependencies under their respective open-source licenses; Geneious is a trademark of its owner,
+  and the color theme is an approximate theme for migration convenience that is not affiliated with Geneious.

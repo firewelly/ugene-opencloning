@@ -1,5 +1,5 @@
-# 常用克隆酶切位点集合（draw_plasmid_map.py 默认集）
-# 每行一个酶名，# 开头为注释；大小写不敏感
+# Common cloning restriction site set (default set for draw_plasmid_map.py)
+# One enzyme name per line; lines starting with # are comments; case-insensitive
 EcoRI
 BamHI
 HindIII

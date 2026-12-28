@@ -1,7 +1,7 @@
 ---
 name: vector-design
 description: >
-  Design and build plasmid/vector constructs (载体设计 / 质粒构建 / 克隆方案) with the
+  Design and build plasmid/vector constructs (vector design / plasmid construction / cloning strategy) with the
   portable UGENE 53.1 + OpenCloning 3.5.0 package. Use when the user asks to design a
   vector or construct, plan a cloning strategy, simulate Gibson / Golden Gate /
   restriction-ligation / PCR / restriction digest, inspect or verify GenBank vectors,
@@ -115,7 +115,7 @@ Record: name, length, circular/linear, features near junctions, relevant enzyme 
 | Cre/Lox recombination | Cre-Lox | `cre-lox --input A.gb [--input B.gb] --out-dir DIR` |
 | Site analysis / fragment sizes | Digest | `digest --input V.gb --enzymes EcoRI,BamHI --out-dir DIR` → `<name>_digest_1.gb...` / template 06 |
 | Cloning primers (restriction tails / Gibson / HR) | Primer design (CLI) | `primers --mode simple-pair --template T.gb --region 4..24 --left-enzyme EcoRI --right-enzyme BamHI ...`; `primers --mode gibson --template PART.gb@1..N ...`; `primers --mode homologous-recombination --template T.gb --region 5..44 --target TARGET.gb --target-region 4..5 ...` |
-| Interactive manual design / arbitrary OpenCloning operations | Local OpenCloning web GUI | `python vd.py web [--port 8000]` or `启动OpenCloningWeb.bat` / launcher “打开本地 OpenCloning 网页”; browser `http://127.0.0.1:8000/` |
+| Interactive manual design / arbitrary OpenCloning operations | Local OpenCloning web GUI | `python vd.py web [--port 8000]` or `启动OpenCloningWeb.bat` / launcher “Open local OpenCloning web page”; browser `http://127.0.0.1:8000/` |
 | Conversational multi-step strategy / annotations / strategy JSON | OpenCloning MCP (optional) | Start `启动OpenCloningMCP.bat` → `http://localhost:8002/mcp`; register in ZCode/VS Code/Claude; experimental |
 
 Example (2-fragment Gibson):
@@ -193,7 +193,7 @@ python <skill_dir>/scripts/vd.py web --port 8010  # choose start port (auto-adva
 python <skill_dir>/scripts/vd.py web --no-browser # headless/automation
 ```
 
-or double-click `启动OpenCloningWeb.bat` / launcher “打开本地 OpenCloning 网页”.
+or double-click `启动OpenCloningWeb.bat` / launcher “Open local OpenCloning web page”.
 
 Capabilities (verified in browser): import sequences (`Submit file`, Genome region,
 Oligonucleotide hybridization, Repository), then click **“Use this sequence in a new step”**
