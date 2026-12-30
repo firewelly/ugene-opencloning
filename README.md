@@ -32,6 +32,17 @@ through "external tool elements" to accomplish vector design tasks. All common w
 
 ---
 
+## Documentation
+
+- **Bilingual User Manual (Chinese–English, 2026-12-30):**
+  [PDF](docs/USER_MANUAL_BILINGUAL.pdf) · [HTML](docs/USER_MANUAL_BILINGUAL.html) ·
+  [Markdown](docs/USER_MANUAL_BILINGUAL.md) — a detailed guide to UGENE, OpenCloning, their
+  integration, all 10 wizard workflows, the CLI bridge, local web app, skills, MCP, Geneious
+  palette, UGENE vector-map rendering, tutorials, and troubleshooting.
+- **Reproduction report:** `repro/report/report.html` · `UGENE_OpenCloning_St4CL1_Report.pdf`
+
+---
+
 ## 1. Key Research Finding (read this first)
 
 The repo's `opencloning-cli` is **not** a vector design CLI: it only provides database management commands such as

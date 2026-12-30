@@ -348,6 +348,7 @@ def build_opencloning() -> int:
 def build_extra_docs() -> int:
     """Customization manual, release notes, portable guide, skills, OpenCloning READMEs."""
     jobs = [
+        (ROOT / "config" / "portable" / "USER_MANUAL_BILINGUAL.md", Path("user-manual/index.html"), "用户手册 User Manual"),
         (ROOT / "config" / "portable" / "CUSTOMIZATION_MANUAL.md", Path("customizations/index.html"), "修改与发布"),
         (ROOT / "config" / "portable" / "RELEASE_NOTES.md", Path("release-notes/index.html"), "修改与发布"),
         (ROOT / "config" / "portable" / "README-Portable.md", Path("portable-guide/index.html"), "修改与发布"),
@@ -395,6 +396,7 @@ def build_index() -> None:
   <div class="card" id="custom"><h2>本整合包：修改与发布</h2>
     <p>所有定制改动（Geneious 配色、多窗口、小字体、OpenCloning 整合、技能/MCP、启动器与快捷方式）的完整说明。</p>
     <ul>
+      <li><a href="user-manual/index.html">用户手册（中英对照 / Bilingual User Manual）</a></li>
       <li><a href="customizations/index.html">全部修改说明（Customization Manual）</a></li>
       <li><a href="release-notes/index.html">Release Notes v1.0.0</a></li>
       <li><a href="portable-guide/index.html">便携包使用指南（README-Portable）</a></li>

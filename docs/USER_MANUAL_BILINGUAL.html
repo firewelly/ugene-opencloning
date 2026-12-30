@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UGENE × OpenCloning Portable — Bilingual User Manual / 中英对照用户手册</title>
+<style>
+@page { size: A4; margin: 16mm 14mm 18mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; color: #1f2937; line-height: 1.65; font-size: 10pt; margin: 0; padding: 0; }
+.content { max-width: 980px; margin: 0 auto; padding: 22px 26px 48px; }
+h1 { font-size: 22pt; color: #0f2d52; border-bottom: 2px solid #2563eb; padding-bottom: 4mm; margin: 0 0 5mm; line-height: 1.28; }
+h2 { font-size: 15pt; color: #0b4f8a; border-left: 4px solid #2563eb; padding-left: 3mm; margin: 8mm 0 3mm; page-break-after: avoid; }
+h3 { font-size: 11.5pt; color: #123f6d; margin: 5mm 0 2mm; page-break-after: avoid; }
+p { margin: 1.5mm 0; text-align: justify; }
+ul, ol { margin: 1.5mm 0 2.5mm; padding-left: 5.5mm; }
+li { margin: 0.8mm 0; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.8pt; background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+pre { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 6px; padding: 3mm 3.5mm; overflow: auto; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 2.5mm 0 4mm; font-size: 8.8pt; }
+th { background: #eaf2ff; color: #123f6d; text-align: left; padding: 2mm; border: 1px solid #cbd5e1; font-weight: 600; }
+td { padding: 1.7mm 2mm; border: 1px solid #dbe2ea; vertical-align: top; }
+tr { page-break-inside: avoid; }
+blockquote { margin: 3mm 0; padding: 2mm 4mm; border-left: 4px solid #93c5fd; background: #f8fafc; color: #374151; page-break-inside: avoid; }
+a { color: #1d4ed8; text-decoration: none; word-break: break-word; }
+hr { border: none; border-top: 1px solid #e5e7eb; margin: 6mm 0; }
+</style>
+</head>
+<body><div class="content">
+<h1 id="ugene-opencloning">UGENE × OpenCloning 便携包用户手册（中英对照）</h1>
+<h1 id="ugene-opencloning-portable-user-manual-bilingual">UGENE × OpenCloning Portable — User Manual (Bilingual)</h1>
+<blockquote>
+<p><strong>适用版本 / Applies to:</strong> UGENE 53.1 + OpenCloning 3.5.0 Portable v1.0.0<br />
+<strong>文档日期 / Document date:</strong> 2026-12-30<br />
+<strong>文档性质 / Document type:</strong> 用户手册 / User guide (Chinese–English bilingual)</p>
+</blockquote>
+<hr />
+<h2 id="table-of-contents">目录 / Table of Contents</h2>
+<ol>
+<li><a href="#1-文档说明--about-this-manual">文档说明 / About This Manual</a></li>
+<li><a href="#2-系统概览与架构--system-overview-and-architecture">系统概览与架构 / System Overview and Architecture</a></li>
+<li><a href="#3-安装启动与目录结构--installation-launch-and-folder-layout">安装、启动与目录结构 / Installation, Launch, and Folder Layout</a></li>
+<li><a href="#4-快速入门--quick-start">快速入门 / Quick Start</a></li>
+<li><a href="#5-ugene-使用指南--ugene-user-guide">UGENE 使用指南 / UGENE User Guide</a></li>
+<li><a href="#6-opencloning-网页版使用指南--opencloning-web-app-guide">OpenCloning 网页版使用指南 / OpenCloning Web App Guide</a></li>
+<li><a href="#7-集成新功能详解--integrated-features-in-detail">集成新功能详解 / Integrated Features in Detail</a></li>
+<li><a href="#8-完整实例教程--step-by-step-tutorials">完整实例教程 / Step-by-Step Tutorials</a></li>
+<li><a href="#9-文件数据与路径管理--files-data-and-path-management">文件、数据与路径管理 / Files, Data, and Path Management</a></li>
+<li><a href="#10-故障排查--troubleshooting">故障排查 / Troubleshooting</a></li>
+<li><a href="#11-限制注意事项与免责声明--limitations-cautions-and-disclaimers">限制、注意事项与免责声明 / Limitations, Cautions, and Disclaimers</a></li>
+<li><a href="#12-附录--appendices">附录 / Appendices</a></li>
+</ol>
+<hr />
+<h2 id="1-about-this-manual">1. 文档说明 / About This Manual</h2>
+<h3 id="11-purpose-and-audience">1.1 目的与读者 / Purpose and Audience</h3>
+<p><strong>中文：</strong> 本手册面向使用 <strong>UGENE × OpenCloning 便携包</strong>进行载体设计与 in-silico 克隆的科研人员、学生和生物信息分析人员。它既介绍 UGENE 与 OpenCloning 各自的基本操作，也详细说明本便携包新增的连接层、工作流向导、命令行桥接（CLI）、本地 OpenCloning 网页版、AI 技能、MCP、Geneious 配色和 UGENE 载体图渲染功能。阅读本手册不要求编程经验；涉及命令行的章节会给出可直接复制的命令模板。</p>
+<p><strong>English:</strong> This manual is for researchers, students, and bioinformatics analysts who use the <strong>UGENE × OpenCloning portable package</strong> for vector design and in-silico cloning. It explains both the basic operation of UGENE and OpenCloning and the features added by this portable integration: the connection layer, wizard workflows, command-line bridge (CLI), local OpenCloning web app, AI skills, MCP server, Geneious color theme, and UGENE vector-map rendering. No programming experience is required; command-line sections provide copy-ready templates.</p>
+<h3 id="12-what-this-manual-covers">1.2 本手册覆盖的内容 / What This Manual Covers</h3>
+<table>
+<thead>
+<tr>
+<th>中文</th>
+<th>English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UGENE 的启动、序列查看、注释、Circular View、Workflow Designer 与数据导出</td>
+<td>Launching UGENE, viewing sequences and annotations, Circular View, Workflow Designer, and data export</td>
+</tr>
+<tr>
+<td>OpenCloning 网页版的导入、节点式克隆流程、引物、序列/图谱标签页与导出</td>
+<td>Importing sequences, node-based cloning workflows, primers, sequence/map tabs, and export in the OpenCloning web app</td>
+</tr>
+<tr>
+<td>便携包新增的 10 个向导式工作流</td>
+<td>The 10 wizard workflows added by the portable package</td>
+</tr>
+<tr>
+<td><code>oc-bridge.exe</code> / <code>vd.py bridge</code> 全部命令行能力</td>
+<td>All command-line capabilities of <code>oc-bridge.exe</code> / <code>vd.py bridge</code></td>
+</tr>
+<tr>
+<td><code>vector-design</code> 与 <code>plasmid-map</code> 技能及默认 UGENE 出图</td>
+<td>The <code>vector-design</code> and <code>plasmid-map</code> skills and default UGENE map rendering</td>
+</tr>
+<tr>
+<td>OpenCloning MCP server 的启动与客户端注册</td>
+<td>Starting the OpenCloning MCP server and registering it with clients</td>
+</tr>
+<tr>
+<td>本地 OpenCloning 网页版、启动器、8 种界面语言、快捷方式</td>
+<td>Local OpenCloning web app, launcher, 8 UI languages, and shortcuts</td>
+</tr>
+<tr>
+<td>Geneious 配色、标签显示、多文档窗口、96 DPI 启动器</td>
+<td>Geneious palette, feature labels, multi-document windows, and the 96-DPI launcher</td>
+</tr>
+<tr>
+<td>故障排查、文件管理、限制说明</td>
+<td>Troubleshooting, file management, and limitations</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-conventions">1.3 约定与排版 / Conventions</h3>
+<ul>
+<li><strong>中文段落</strong>与 <strong>English paragraphs</strong> 内容对等；表格中使用双语标题。</li>
+<li><code>code font</code> 表示菜单名、按钮名、文件名、命令或参数；尖括号 <code>&lt;...&gt;</code> 表示需要替换的占位符。</li>
+<li><code>[Windows]</code> 表示仅 Windows 平台可用的功能（本便携包仅提供 Windows x64 版本）。</li>
+<li>
+<p>所有操作均为 <strong>in-silico 模拟</strong>，不能替代湿实验验证。</p>
+</li>
+<li>
+<p>Chinese and English paragraphs are equivalent; table headers are bilingual.</p>
+</li>
+<li><code>code font</code> marks menu items, buttons, filenames, commands, or parameters; angle brackets <code>&lt;...&gt;</code> denote placeholders.</li>
+<li><code>[Windows]</code> marks Windows-only features (this portable package is Windows x64 only).</li>
+<li>All operations are <strong>in-silico simulations</strong> and do not replace wet-lab verification.</li>
+</ul>
+<p><strong>平台范围 / Platform scope:</strong> 本手册以 <strong>Windows x64 便携包</strong>为主（启动器、批处理、PowerShell 自动化出图均在 Windows 下验证）。仓库同时提供 <strong>Linux x86_64</strong> 原生构建（<code>start-opencloning-web.sh</code>、Tkinter 版 <code>UGENE-OpenCloning-Launcher.sh</code>、bash 版 <code>oc-bridge</code> 包装器与 <code>.desktop</code> 快捷方式）；其工作流概念、CLI 参数与集成逻辑相同，Linux 端具体文件与命令以仓库 <code>README.md</code> 和 Linux 发行包为准。</p>
+<p><strong>Platform scope:</strong> This manual focuses on the <strong>Windows x64 portable package</strong> (the launcher, <code>.bat</code> files, and PowerShell map automation are verified on Windows). The repository also provides a <strong>Linux x86_64</strong> native build (<code>start-opencloning-web.sh</code>, Tkinter <code>UGENE-OpenCloning-Launcher.sh</code>, a bash <code>oc-bridge</code> wrapper, and <code>.desktop</code> shortcuts); workflow concepts, CLI options, and integration logic are the same — see the repository <code>README.md</code> and Linux package for platform-specific files/commands.</p>
+<hr />
+<h2 id="2-system-overview-and-architecture">2. 系统概览与架构 / System Overview and Architecture</h2>
+<h3 id="21-the-two-core-applications">2.1 两个核心软件 / The Two Core Applications</h3>
+<p><strong>UGENE 53.1</strong>
+- 开源（GPL-2.0）桌面生物信息学平台，支持序列查看与编辑、注释、限制性酶分析、比对、NGS 分析、系统发育、Workflow Designer 流程设计等。
+- 在本便携包中，UGENE 作为<strong>主工作台和载体图渲染器</strong>使用：打开 GenBank、查看特征注释、运行工作流向导、以 Circular View 显示并导出环状载体图。</p>
+<p><strong>UGENE 53.1</strong>
+- Open-source (GPL-2.0) desktop bioinformatics platform for sequence viewing/editing, annotations, restriction analysis, alignments, NGS analysis, phylogenetics, Workflow Designer automation, and more.
+- In this package, UGENE acts as the <strong>main workspace and vector-map renderer</strong>: it opens GenBank files, displays annotations, runs wizard workflows, and displays/exports circular maps through Circular View.</p>
+<p><strong>OpenCloning 3.5.0</strong>
+- 开源（MIT）的分子克隆模拟工具，提供 FastAPI 后端和 React 前端。
+- 支持在体外模拟分子克隆：Gibson、Golden Gate/酶切连接、PCR、Gateway、In-Fusion、同源重组、体内重组、CRISPR HDR、Cre/Lox 等，以及克隆引物设计和多步克隆策略（节点树）。
+- 原本偏向网页应用；本便携包把它的后端和前端完整打包到本地，离线即可使用。</p>
+<p><strong>OpenCloning 3.5.0</strong>
+- Open-source (MIT) molecular-cloning simulator with a FastAPI backend and React frontend.
+- Simulates cloning methods: Gibson, Golden Gate/restriction-ligation, PCR, Gateway, In-Fusion, homologous recombination, in-vivo assembly, CRISPR HDR, Cre/Lox, etc., plus cloning primer design and multi-step strategy trees.
+- Originally web-oriented; this package bundles both backend and frontend locally for offline use.</p>
+<h3 id="22-why-integrate-them">2.2 为什么要集成 / Why Integrate Them?</h3>
+<p><strong>中文：</strong> UGENE 在序列分析、注释管理和流程自动化方面很强，但缺少原生载体设计能力：没有内置的 Gibson / Golden Gate / Gateway 组装、克隆引物设计或克隆谱系树。OpenCloning 正好补齐这些功能。本便携包通过 UGENE 现有扩展机制将两者连接，同时保留 UGENE 的所有原有功能，并为 Geneious 迁移用户提供熟悉的配色和多窗口布局。</p>
+<p><strong>English:</strong> UGENE is strong in sequence analysis, annotation management, and workflow automation, but lacks native vector-design capabilities: it has no built-in Gibson / Golden Gate / Gateway assembly, cloning primer design, or cloning lineage tree. OpenCloning fills those gaps. This package connects the two through UGENE's existing extension mechanism while preserving all original UGENE features, and adds a familiar Geneious palette and multi-window layout for Geneious users.</p>
+<h3 id="23-architecture-and-data-flow">2.3 架构与数据流 / Architecture and Data Flow</h3>
+<pre><code class="language-text">+--------------------------- UGENE 53.1 GUI ---------------------------+
+|  Sequence View / Annotations / Circular View / Workflow Designer     |
+|       |  (1) Wizard workflow (.uwl + .etc External Tool)             |
+|       v                                                              |
+|  oc-bridge.exe  (C# launcher, no server/port)                        |
+|       |  (2) forwards CLI args                                       |
+|       v                                                              |
+|  opencloning_bridge.py  (runs inside bundled Python 3.12 runtime)     |
+|       |  (3) in-process FastAPI TestClient                           |
+|       v                                                              |
+|  OpenCloning 3.5.0 backend (pydna / primer3 / biopython / ...)       |
+|       |  (4) GenBank products + JSON report                          |
+|       v                                                              |
+|  Back to UGENE / local filesystem (workflow_output/)                 |
++----------------------------------------------------------------------+
+
++--------------------- Local OpenCloning web app -----------------------+
+|  Browser  &lt;-&gt;  FastAPI backend (bundled Python) + built React UI      |
+|  Sequence import -&gt; node-based cloning -&gt; GenBank / JSON download     |
++----------------------------------------------------------------------+
+
++--------------------- AI Agent interfaces -----------------------------+
+|  Skills (vd.py) -&gt; oc-bridge.exe / vd.py web / vd.py map (UGENE)      |
+|  MCP server (http://localhost:8002/mcp) -&gt; conversational strategies  |
++----------------------------------------------------------------------+
+</code></pre>
+<p><strong>中文：</strong> 所有工作流都是本地文件交换：输入和输出均为 GenBank 文件，注释随文件保留。<code>oc-bridge.exe</code> 不监听端口、不需要后台服务；OpenCloning 网页版则启动本地 Uvicorn 服务。两者可以同时运行，互不干扰。</p>
+<p><strong>English:</strong> All workflows exchange local files: inputs and outputs are GenBank files, with annotations preserved. <code>oc-bridge.exe</code> opens no port and needs no background service; the OpenCloning web app starts a local Uvicorn server. Both can run simultaneously without interfering with each other.</p>
+<h3 id="24-key-folder-map">2.4 关键目录一览 / Key Folder Map</h3>
+<pre><code class="language-text">&lt;portable-root&gt;/
+├── UGENE-OpenCloning-Launcher.exe     Multilingual launcher
+├── README-Portable.md                 Portable guide (English)
+├── CUSTOMIZATION_MANUAL.md            Full customization manual (English)
+├── RELEASE_NOTES.md                   Release notes
+├── USER_MANUAL_BILINGUAL.md           This manual
+├── 启动UGENE-OpenCloning.bat          Launch UGENE portable
+├── 启动OpenCloningWeb.bat             Launch local OpenCloning web app
+├── 启动OpenCloningMCP.bat             Launch local OpenCloning MCP server
+├── 安装vector-design技能.bat           Install skills to %USERPROFILE%\.agents\skills
+├── workflow_output/                   Default workflow output (created on demand)
+├── manual/                            Offline HTML manual (English + official docs)
+└── UGENE/
+    ├── ugeneui.exe                    UGENE 53.1 GUI
+    ├── UGENE.ini                      Portable settings + Geneious palette
+    ├── ExternalToolConfig/oc_*.etc    10 OpenCloning external-tool elements
+    ├── data/workflow_samples/OpenCloning/*.uwl  10 wizard templates
+    └── opencloning/
+        ├── bridge/                    oc-bridge.exe + opencloning_bridge.py
+        ├── runtime/python/            Bundled Python 3.12 + opencloning 3.5.0
+        ├── web/                       Local OpenCloning web app + frontend
+        ├── examples/                  Demo GenBank inputs
+        ├── workflows/                 Wizard template copies
+        ├── skill/                     vector-design / plasmid-map skills
+        └── mcp/                       MCP helpers and registration scripts
+</code></pre>
+<hr />
+<h2 id="3-installation-launch-and-folder-layout">3. 安装、启动与目录结构 / Installation, Launch, and Folder Layout</h2>
+<h3 id="31-system-requirements">3.1 系统要求 / System Requirements</h3>
+<table>
+<thead>
+<tr>
+<th>中文</th>
+<th>English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows 10/11 x64；无需管理员权限（建议解压到有写权限的目录）</td>
+<td>Windows 10/11 x64; no administrator rights required (use a writable folder)</td>
+</tr>
+<tr>
+<td>磁盘空间：建议预留约 2 GB 以上（含临时输出）</td>
+<td>Disk space: ≥ 2 GB recommended including temporary outputs</td>
+</tr>
+<tr>
+<td>无需安装 Python、Node.js 或其他依赖；运行时已内置</td>
+<td>No Python, Node.js, or other dependencies required; all bundled</td>
+</tr>
+<tr>
+<td>完整路径建议使用英文/数字；如路径含空格，命令行中请保留引号</td>
+<td>ASCII paths are safest; quote paths containing spaces in CLI commands</td>
+</tr>
+<tr>
+<td>本地 OpenCloning 网页版与 MCP 需要本机 loopback 端口（默认 8000 / 8002）</td>
+<td>The local OpenCloning web app and MCP need loopback ports (default 8000 / 8002)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-unzip-and-first-launch">3.2 解压与首次启动 / Unzip and First Launch</h3>
+<p><strong>中文：</strong>
+1. 将发行 ZIP 解压到任意目录，例如 <code>D:\Apps\UGENE-OpenCloning-Portable\</code>；不要直接在压缩包内运行。
+2. 双击根目录的 <strong><code>UGENE-OpenCloning-Launcher.exe</code></strong>（推荐），或双击 <code>启动UGENE-OpenCloning.bat</code> 直接打开 UGENE。
+3. 首次运行启动器会按 Windows 显示语言自动选择界面语言（8 种）；右上角下拉框可切换，选择会保存到同目录 <code>launcher_language.txt</code>，下次启动继续使用。删除该文件可恢复系统默认。
+4. 首次运行某些功能时会自动创建 <code>workflow_output\</code>、<code>workflow_output\&lt;时间戳&gt;\</code> 等目录；请确保便携包所在目录可写。</p>
+<p><strong>English:</strong>
+1. Extract the release ZIP to any folder, e.g. <code>D:\Apps\UGENE-OpenCloning-Portable\</code>; do not run from inside the archive.
+2. Double-click <strong><code>UGENE-OpenCloning-Launcher.exe</code></strong> in the package root (recommended), or <code>启动UGENE-OpenCloning.bat</code> to open UGENE directly.
+3. The launcher selects its UI language automatically from the Windows display language on first run (8 languages). Use the top-right dropdown to switch; the choice is saved in <code>launcher_language.txt</code> next to the executable and restored on later launches. Delete that file to restore system-default selection.
+4. Some features create <code>workflow_output\</code> and timestamped subfolders on first use; make sure the package folder is writable.</p>
+<blockquote>
+<p><strong>Note / 注意：</strong> <code>启动UGENE-OpenCloning.bat</code> 等批处理文件名保留中文原名；实际文件名必须保持不变。 / The Chinese <code>.bat</code>/<code>.lnk</code> names are literal filenames and must remain unchanged.</p>
+</blockquote>
+<h3 id="33-the-portable-launcher">3.3 便携包启动器 / The Portable Launcher</h3>
+<p><strong>主界面区域 / Main areas:</strong></p>
+<table>
+<thead>
+<tr>
+<th>区域 Region</th>
+<th>中文</th>
+<th>English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顶部 Top</td>
+<td>标题、右上角语言下拉框（8 种）</td>
+<td>Title and top-right language selector (8 languages)</td>
+</tr>
+<tr>
+<td>中部 Middle</td>
+<td>工作流列表（10 个）+ 说明 + 主按钮“打开所选流程（UGENE）”“启动空白 UGENE 工作台”“打开本地 OpenCloning 网页”</td>
+<td>Workflow list (10) + description + main buttons: Open Selected Workflow (UGENE), Launch Blank UGENE Workbench, Open Local OpenCloning Web App</td>
+</tr>
+<tr>
+<td>下部 Tools</td>
+<td>启动 OpenCloning MCP、安装/更新技能、配置 ZCode MCP、配置 VS Code MCP、示例片段、离线手册、使用说明、Release Notes、修改说明</td>
+<td>Start OpenCloning MCP, Install/Update Skills, Configure ZCode MCP, Configure VS Code MCP, Examples, Offline Manual, Portable Guide, Release Notes, Customization Manual</td>
+</tr>
+</tbody>
+</table>
+<p><strong>语言列表 / UI languages (in order):</strong> English, 简体中文, 繁體中文, Русский, 日本語, Français, 한국어, Deutsch.</p>
+<p><strong>工作流打开行为 / Workflow launch behavior:</strong> 启动器会把所选 <code>.uwl</code> 直接交给 UGENE，并自动传入 <code>-workflow-output-dir &lt;portable&gt;\workflow_output</code>，因此不会弹出阻塞的 “Choose Output Directory” 对话框。 / The launcher opens the selected <code>.uwl</code> in UGENE and passes <code>-workflow-output-dir &lt;portable&gt;\workflow_output</code>, so the blocking "Choose Output Directory" dialog is avoided.</p>
+<h3 id="34-relative-path-shortcuts">3.4 相对路径快捷方式 / Relative-Path Shortcuts</h3>
+<p><strong>中文：</strong> 运行根目录 <code>创建快捷方式.bat</code>（或 <code>create_shortcuts.py</code>）会在包根目录（以及桌面，若未加 <code>--no-desktop</code>）创建快捷方式：<code>UGENE + OpenCloning.lnk</code>、<code>OpenCloning Web.lnk</code>、<code>OpenCloning MCP.lnk</code>、<code>流程启动器.lnk</code>。快捷方式使用相对路径，整个文件夹改名或换盘后仍可解析（只要同一文件夹内相对位置不变）。</p>
+<p><strong>English:</strong> Running <code>创建快捷方式.bat</code> in the package root (or <code>create_shortcuts.py</code>) creates shortcuts in the package root and on the Desktop (unless <code>--no-desktop</code>): <code>UGENE + OpenCloning.lnk</code>, <code>OpenCloning Web.lnk</code>, <code>OpenCloning MCP.lnk</code>, <code>流程启动器.lnk</code>. Shortcuts use relative paths, so they keep working after the whole folder is renamed or moved as long as relative positions within the folder are unchanged.</p>
+<hr />
+<h2 id="4-quick-start">4. 快速入门 / Quick Start</h2>
+<h3 id="41-five-minute-tour-open-a-plasmid-and-view-its-circular-map">4.1 五分钟体验：打开一个质粒并查看环状图 / Five-Minute Tour: Open a Plasmid and View Its Circular Map</h3>
+<p><strong>中文：</strong>
+1. 启动 <code>UGENE-OpenCloning-Launcher.exe</code>。
+2. 点击 <strong>“启动空白 UGENE 工作台”</strong>。
+3. 在 UGENE 中 <code>File → Open</code>，打开示例文件 <code>UGENE\opencloning\examples\demo_vector.gb</code>（或你自己的环状 GenBank 文件）。
+4. 对环状 DNA，UGENE 会自动在主窗口下方/侧边打开 <strong>Circular View</strong>。若未显示，可在视图工具栏点击 Circular View 图标，或通过 <code>Actions</code> 菜单中的 Circular View 相关动作显示。
+5. 在右侧 <strong>Circular View Settings</strong> 面板中调整标题/标尺/注释字体、标签位置（Outside/Inside/Inside-Outside/None）与旋转角度；工具栏相机图标即 <strong>Save circular view as image...</strong>，可导出 PNG/SVG/PDF 等。
+6. 在序列视图中可缩放、搜索、选择区域、查看和编辑注释。</p>
+<p><strong>English:</strong>
+1. Start <code>UGENE-OpenCloning-Launcher.exe</code>.
+2. Click <strong>Launch Blank UGENE Workbench</strong>.
+3. In UGENE choose <code>File → Open</code> and open <code>UGENE\opencloning\examples\demo_vector.gb</code> (or your own circular GenBank file).
+4. For circular DNA, UGENE opens <strong>Circular View</strong> automatically at the bottom/side of the main window. If it is not shown, click the Circular View toolbar icon or use the Circular View actions in the <code>Actions</code> menu.
+5. In the right-hand <strong>Circular View Settings</strong> panel, adjust title/ruler/annotation fonts, label position (Outside/Inside/Inside-Outside/None), and rotation; the camera icon in the local toolbar is <strong>Save circular view as image...</strong>, exporting PNG/SVG/PDF and other formats.
+6. In the sequence view you can zoom, search, select regions, and view/edit annotations.</p>
+<h3 id="42-gibson-five-minute-tour-run-a-gibson-wizard-workflow">4.2 五分钟体验：运行一个 Gibson 工作流向导 / Five-Minute Tour: Run a Gibson Wizard Workflow</h3>
+<p><strong>中文：</strong>
+1. 在启动器工作流列表选择 <strong>OpenCloning Gibson Assembly (2 fragments)</strong>，点击 <strong>“打开所选流程（UGENE）”</strong>。
+2. 向导第 1 步/输入页：选择两个 GenBank 输入文件（示例 <code>frag1.gb</code>、<code>frag2.gb</code>；或你自己的带末端同源的片段）。
+3. 参数页：设置 Minimal homology (bp)（默认 40）、Only circular products（建议勾选）、Product name。
+4. 点击 <strong>Run workflow</strong>；结果写入 <code>workflow_output\&lt;时间戳&gt;\</code>，并在 UGENE 的 Workflow Designer / Dashboard 中显示。产物为 GenBank。
+5. 在 UGENE 中打开产物即可查看序列、注释和环状图。</p>
+<p><strong>English:</strong>
+1. Select <strong>OpenCloning Gibson Assembly (2 fragments)</strong> in the launcher workflow list and click <strong>Open Selected Workflow (UGENE)</strong>.
+2. On the input page, choose two GenBank input files (examples <code>frag1.gb</code>, <code>frag2.gb</code>, or your own fragments with terminal homology).
+3. On the parameter page, set Minimal homology (bp) (default 40), Only circular products (recommended), and Product name.
+4. Click <strong>Run workflow</strong>; results are written to <code>workflow_output\&lt;timestamp&gt;\</code> and shown in UGENE's Workflow Designer / Dashboard. Products are GenBank files.
+5. Open the product in UGENE to inspect sequence, annotations, and circular map.</p>
+<h3 id="43-opencloning-five-minute-tour-open-the-local-opencloning-web-app">4.3 五分钟体验：打开本地 OpenCloning 网页版 / Five-Minute Tour: Open the Local OpenCloning Web App</h3>
+<p><strong>中文：</strong>
+1. 在启动器点击绿色按钮 <strong>“打开本地 OpenCloning 网页”</strong>（或双击 <code>启动OpenCloningWeb.bat</code>）。
+2. 保持弹出的命令行窗口开启；默认浏览器会自动打开 <code>http://127.0.0.1:8000/</code>（若 8000 被占用会自动尝试后续端口，命令行窗口会显示实际地址）。
+3. 在首页点击 “Import a sequence” 的 Source type → <strong>Submit file</strong> → <strong>SELECT FILE</strong>，导入一个 <code>.gb</code> 文件。
+4. 在序列卡片点击 <strong>Use this sequence in a new step</strong>，选择 <strong>Gibson assembly</strong>，选择两个输入片段、设置同源长度和 Circular assemblies only，点击 <strong>SUBMIT</strong>。
+5. 生成的新节点即产物；点击节点上的下载按钮可导出 GenBank，或点击 “See sequence in main editor” 查看 <strong>Circular Map</strong>（Geneious 配色）。</p>
+<p><strong>English:</strong>
+1. Click the green <strong>Open Local OpenCloning Web App</strong> button in the launcher (or double-click <code>启动OpenCloningWeb.bat</code>).
+2. Keep the console window open; the default browser opens <code>http://127.0.0.1:8000/</code> automatically (if 8000 is busy, the next free port is used and shown in the console).
+3. On the home page click "Import a sequence" → Source type → <strong>Submit file</strong> → <strong>SELECT FILE</strong>, and import a <code>.gb</code> file.
+4. On the sequence card click <strong>Use this sequence in a new step</strong>, choose <strong>Gibson assembly</strong>, select the two input fragments, set the homology length and Circular assemblies only, and click <strong>SUBMIT</strong>.
+5. The new node is the product; use its download button to export GenBank, or click "See sequence in main editor" to view the <strong>Circular Map</strong> (Geneious palette).</p>
+<h3 id="44-ai-five-minute-tour-ai-skill-cli">4.4 五分钟体验：AI 技能命令行 / Five-Minute Tour: AI Skill CLI</h3>
+<p><strong>中文：</strong>
+1. 双击根目录 <strong><code>安装vector-design技能.bat</code></strong>，把 <code>vector-design</code> 与 <code>plasmid-map</code> 安装到 <code>%USERPROFILE%\.agents\skills\</code>。
+2. 在 ZCode / Claude Code 等支持本地 Skill 的 Agent 中用自然语言描述任务，例如：“把 frag1.gb 和 frag2.gb 用 Gibson 组装成环状质粒，输出 GenBank 并画载体图”。
+3. Agent 会读取技能文档，通过 <code>vd.py</code> 调用 <code>oc-bridge.exe</code>，默认用 UGENE Circular View 出图（Geneious 配色）。</p>
+<p><strong>English:</strong>
+1. Double-click <strong><code>安装vector-design技能.bat</code></strong> in the package root to install <code>vector-design</code> and <code>plasmid-map</code> into <code>%USERPROFILE%\.agents\skills\</code>.
+2. In an agent that supports local skills (e.g., ZCode or Claude Code), describe the task in natural language: "Assemble frag1.gb and frag2.gb into a circular plasmid by Gibson, output GenBank, and draw a vector map".
+3. The agent reads the skill documentation, calls <code>oc-bridge.exe</code> through <code>vd.py</code>, and renders maps via UGENE Circular View by default (Geneious palette).</p>
+<hr />
+<h2 id="5-ugene-ugene-user-guide">5. UGENE 使用指南 / UGENE User Guide</h2>
+<h3 id="51-starting-ugene-and-projects">5.1 启动与项目 / Starting UGENE and Projects</h3>
+<p><strong>中文：</strong>
+- 通过启动器 / <code>启动UGENE-OpenCloning.bat</code> 启动时，UGENE 使用便携包内的 <code>UGENE.ini</code>，已启用 Geneious 配色、非标签页（多文档）窗口和 96 DPI 小字体环境。
+- 不要同时运行 <code>ugeneui.exe</code>（图形界面）和 <code>ugenecl.exe</code>（命令行版）；它们共享同一份 <code>UGENE.ini</code>，同时写入可能造成配置冲突。
+- UGENE 的 Project 面板可管理当前打开的所有序列/注释对象；也可以直接 <code>File → Open</code> 打开单个 GenBank/FASTA/EMBL 文件。</p>
+<p><strong>English:</strong>
+- When launched via the launcher / <code>启动UGENE-OpenCloning.bat</code>, UGENE uses the package's <code>UGENE.ini</code>, which enables the Geneious palette, non-tabbed (multi-document) windows, and the 96-DPI small-font environment.
+- Do not run <code>ugeneui.exe</code> (GUI) and <code>ugenecl.exe</code> (command line) simultaneously; they share <code>UGENE.ini</code>, and concurrent writes can conflict.
+- UGENE's Project panel manages all open sequence/annotation objects; you can also use <code>File → Open</code> for a single GenBank/FASTA/EMBL file.</p>
+<h3 id="52-sequence-view-and-annotations">5.2 序列视图与注释 / Sequence View and Annotations</h3>
+<p><strong>中文：</strong>
+1. 打开 GenBank 文件后，主视图显示注释轨道（上方）、序列（下方）以及 Overview/Details 等面板。
+2. 可拖动分隔条调整各区域高度；<code>Zoom</code> 控件/快捷键可缩放；<code>Ctrl+F</code> 打开查找栏。
+3. 点击注释可高亮并查看属性；在 <code>Annotations</code> 面板中可新建/编辑/删除特征，修改类型、位置、链方向和限定词（qualifiers）。
+4. UGENE.ini 已为 GenBank 常见特征类型设置 <strong>Geneious 配色</strong>（见附录 B），新建注释或导入文件均可命中对应颜色。
+5. Circular View 的标签默认读取 <code>/label</code>（若有），否则显示特征类型；便携包在 <code>UGENE.ini</code> 中为 CDS/promoter/protein_bind/RBS/terminator 设置了 <code>show_quals</code> 与 <code>quals=label</code>，使环状图显示 <code>St4CL1</code>、<code>KanR</code>、<code>T7 promoter</code> 等名称，而不是只显示 <code>CDS</code>、<code>terminator</code>。</p>
+<p><strong>English:</strong>
+1. After opening a GenBank file, the main view shows the annotation track (top), sequence (bottom), and Overview/Details panels.
+2. Drag splitters to resize regions; use the <code>Zoom</code> controls/shortcuts to zoom; <code>Ctrl+F</code> opens the search bar.
+3. Click an annotation to highlight it and view its properties; use the <code>Annotations</code> panel to create/edit/delete features and change type, location, strand, and qualifiers.
+4. <code>UGENE.ini</code> ships with <strong>Geneious colors</strong> for common GenBank feature types (see Appendix B), so both imported features and newly created annotations get the matching color.
+5. Circular View labels read <code>/label</code> when present, otherwise the feature type. This package sets <code>show_quals</code> and <code>quals=label</code> for CDS/promoter/protein_bind/RBS/terminator in <code>UGENE.ini</code>, so circular maps show names such as <code>St4CL1</code>, <code>KanR</code>, and <code>T7 promoter</code> instead of just <code>CDS</code>/<code>terminator</code>.</p>
+<h3 id="53-circular-view-circular-view-in-detail">5.3 Circular View（环状视图）详解 / Circular View in Detail</h3>
+<p><strong>打开 / Opening:</strong> 对 circular DNA，打开序列后自动显示；否则可用视图工具栏的 Circular View 图标或 <code>Actions</code> 菜单中的动作打开。 / For circular DNA it opens automatically after loading; otherwise use the Circular View icon in the view toolbar or actions in the <code>Actions</code> menu.</p>
+<p><strong>右侧设置面板 / Right-hand settings panel:</strong></p>
+<table>
+<thead>
+<tr>
+<th>控件 Control</th>
+<th>中文说明</th>
+<th>English Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Show title / Show length</td>
+<td>在环中心显示序列名和长度</td>
+<td>Shows sequence name and length in the center</td>
+</tr>
+<tr>
+<td>Title Font / Size / Bold</td>
+<td>标题字体、字号（7–48）与加粗</td>
+<td>Title font, size (7–48), bold toggle</td>
+</tr>
+<tr>
+<td>Show ruler line / coordinates</td>
+<td>显示标尺线与刻度数字</td>
+<td>Toggle ruler circle and coordinate numbers</td>
+</tr>
+<tr>
+<td>Ruler label font size</td>
+<td>标尺数字字号（7–24）</td>
+<td>Ruler tick label font size (7–24)</td>
+</tr>
+<tr>
+<td>Label position</td>
+<td>Outside / Inside / Inside-Outside / None</td>
+<td>Feature label placement mode</td>
+</tr>
+<tr>
+<td>Annotation font size</td>
+<td>特征标签字号（7–24）</td>
+<td>Feature label font size (7–24)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>旋转 / Rotation:</strong> Circular View 底部的水平滑条（0–360°）旋转整个视图，不改变序列坐标。若某些标签重叠，可旋转到空白角度；也可用鼠标滚轮在环上旋转（未按 Ctrl 时）。 / The horizontal slider at the bottom (0–360°) rotates the whole view without changing sequence coordinates. Rotate to avoid overlapping labels; the mouse wheel over the ring also rotates it when Ctrl is not held.</p>
+<p><strong>缩放 / Zoom:</strong> 视图工具栏的 Zoom In / Zoom Out / Fit To Full View 控制环大小；Ctrl+滚轮同样缩放。 / Use Zoom In / Zoom Out / Fit To Full View in the view toolbar; Ctrl+wheel also zooms.</p>
+<p><strong>导出 / Export:</strong> 点击视图工具栏相机图标或 <code>Save circular view as image...</code>。支持 PNG/JPG/BMP/TIFF/SVG/PDF/PS 等格式；图像导出对话框中的 Width/Height 可调导出像素大小（保持与画布比例一致可避免裁剪）。 / Use the camera icon or <code>Save circular view as image...</code>. Formats include PNG/JPG/BMP/TIFF/SVG/PDF/PS; the Width/Height fields in the dialog adjust pixel dimensions (keep the canvas aspect ratio to avoid clipping).</p>
+<p><strong>中文：</strong> 小特征（如 26–30 bp 的 His6 tag / terminator）靠近 3 点钟方向时，UGENE 的标签位置网格可能放不下外部标签而省略；将视图旋转到其他角度（例如 315°）后通常可全部显示。这是本包报告中将 pET28a–St4CL1 地图旋转至 315° 的原因。</p>
+<p><strong>English:</strong> When tiny features (e.g. a 26–30 bp His6 tag or terminator) lie near the 3 o'clock position, UGENE's label-position grid may omit an outside label; rotating the view (for example to 315°) usually shows all labels. This is why the pET28a–St4CL1 map in the project report was rotated to 315°.</p>
+<p><strong>自动出图 / Automated rendering:</strong> <code>vd.py map</code> 默认调用 <code>render_ugene_map.py</code>，自动完成打开文件、设置标签位置和字体、旋转、导出与 PNG 白边裁剪；详见第 7.6 节。 / <code>vd.py map</code> defaults to <code>render_ugene_map.py</code>, automating file opening, label/font settings, rotation, export, and PNG white-margin cropping; see Section 7.6.</p>
+<h3 id="54-workflow-designer-workflow-designer">5.4 Workflow Designer / Workflow Designer</h3>
+<p><strong>中文：</strong>
+- 打开方式：<code>Tools → Workflow Designer</code>，或在 UGENE 的 Start Page 点击 <strong>Run or Create Workflow</strong>。
+- 左侧 <code>Samples</code> 面板中过滤 <code>OpenCloning</code> 可见本包的 <strong>10 个工作流模板</strong>；<code>Elements</code> 面板中过滤 <code>Custom Elements with External Tools</code> 可见 10 个 <code>oc_*</code> 外部工具元素。
+- 打开模板后，向导会自动依次提示输入文件与参数；所有参数都有默认值，可按需要修改。
+- 运行结果输出到 <code>workflow_output\&lt;时间戳&gt;\</code>（由启动器/批处理传入的 <code>-workflow-output-dir</code> 指定）；Dashboard 会显示输出目录链接。
+- 部分字段（例如 URL/输出目录）输入后建议按 Tab 或点击别处再点 Run；输出目录用右侧 <code>...</code> 选择最稳妥。</p>
+<p><strong>English:</strong>
+- Open via <code>Tools → Workflow Designer</code>, or click <strong>Run or Create Workflow</strong> on the UGENE Start Page.
+- Filter <code>OpenCloning</code> in the left <code>Samples</code> panel to see this package's <strong>10 workflow templates</strong>; filter <code>Custom Elements with External Tools</code> in <code>Elements</code> to see the 10 <code>oc_*</code> external-tool elements.
+- Opening a template launches a wizard that walks through input files and parameters; all parameters have defaults and can be changed.
+- Results go to <code>workflow_output\&lt;timestamp&gt;\</code> (passed by the launcher/batch via <code>-workflow-output-dir</code>); Dashboard shows a link to the output folder.
+- For certain fields (e.g. URL/output folder), press Tab or click elsewhere after typing before clicking Run; choosing the output folder with the <code>...</code> button is safest.</p>
+<h3 id="55-restriction-analysis">5.5 限制性酶分析 / Restriction Analysis</h3>
+<p><strong>中文：</strong> 右侧 <code>Restriction Sites Map</code> 面板或 <code>Tools → Restriction Analysis</code> 可查看常见限制性内切酶的识别位点；UGENE 内置的酶数据库可用于检查载体图谱和限制性酶切设计。对于需要 OpenCloning 模拟的酶切产物，使用 <code>oc-bridge.exe digest</code> 或第 6 节的 OpenCloning 网页版（注意酶切连接的粘末端元数据不会保存在 GenBank 中，见第 11 节）。</p>
+<p><strong>English:</strong> Use the right-hand <code>Restriction Sites Map</code> panel or <code>Tools → Restriction Analysis</code> to inspect recognition sites; UGENE's built-in enzyme database supports vector inspection and restriction design. For simulated OpenCloning digests, use <code>oc-bridge.exe digest</code> or the OpenCloning web app in Section 6 (note that sticky-end metadata is not preserved in GenBank; see Section 11).</p>
+<h3 id="56-ugene-other-ugene-capabilities">5.6 其它 UGENE 功能 / Other UGENE Capabilities</h3>
+<p><strong>中文：</strong> UGENE 还提供序列比对（MUSCLE/Clustal/MAFFT 等外部工具）、PCR 引物验证、ORF/翻译、NGS 数据组装与变异检测、系统发育分析、通用 Workflow Designer 流程等。这些功能不属于本集成包新增内容，但均可与便携包一起使用；打开序列后可按 UGENE 官方手册（离线手册 <code>manual\UGENE\</code>）操作。</p>
+<p><strong>English:</strong> UGENE also offers alignment (MUSCLE/Clustal/MAFFT external tools), PCR primer validation, ORF/translation, NGS assembly/variant detection, phylogenetics, and general Workflow Designer pipelines. These are not added by this integration package but remain available; follow the official UGENE manual (<code>manual\UGENE\</code> in the package) after opening sequences.</p>
+<hr />
+<h2 id="6-opencloning-opencloning-web-app-guide">6. OpenCloning 网页版使用指南 / OpenCloning Web App Guide</h2>
+<h3 id="61-starting-and-accessing">6.1 启动与访问 / Starting and Accessing</h3>
+<table>
+<thead>
+<tr>
+<th>方式 Method</th>
+<th>中文</th>
+<th>English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动器</td>
+<td>点击绿色 “打开本地 OpenCloning 网页”</td>
+<td>Click the green "Open Local OpenCloning Web App" button</td>
+</tr>
+<tr>
+<td>批处理/快捷方式</td>
+<td><code>启动OpenCloningWeb.bat</code> / <code>OpenCloning Web.lnk</code></td>
+<td><code>启动OpenCloningWeb.bat</code> / <code>OpenCloning Web.lnk</code></td>
+</tr>
+<tr>
+<td>CLI</td>
+<td><code>python UGENE\opencloning\runtime\python\python.exe ...\vd.py web [--port 8000] [--no-browser]</code></td>
+<td><code>python ...\vd.py web [--port 8000] [--no-browser]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>中文：</strong> 默认地址 <code>http://127.0.0.1:8000/</code>；若端口占用会自动尝试 8001、8002… 并在控制台显示实际 URL。保持控制台窗口打开即可使用；关闭窗口或 Ctrl+C 停止服务。环境变量：<code>OPENCLONING_WEB_PORT</code>（起始端口）、<code>OPENCLONING_NO_BROWSER=1</code>（不自动打开浏览器）。离线包默认关闭 pLannotate 自动注释和实验性 Assembler；Addgene/NCBI 导入需要联网。</p>
+<p><strong>English:</strong> Default URL <code>http://127.0.0.1:8000/</code>; if busy, ports 8001, 8002… are tried and the actual URL is shown in the console. Keep the console window open; close it or press Ctrl+C to stop. Environment variables: <code>OPENCLONING_WEB_PORT</code> (first port), <code>OPENCLONING_NO_BROWSER=1</code> (skip auto browser). pLannotate automatic annotation and the experimental Assembler are disabled offline; Addgene/NCBI imports need internet access.</p>
+<h3 id="62-interface-layout">6.2 界面布局 / Interface Layout</h3>
+<table>
+<thead>
+<tr>
+<th>标签页 Tab</th>
+<th>中文用途</th>
+<th>English Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLONING</td>
+<td>主克隆画布：序列节点与构建步骤节点组成的流程树</td>
+<td>Main cloning canvas: sequence and construction nodes forming the strategy tree</td>
+</tr>
+<tr>
+<td>PRIMERS</td>
+<td>引物列表、导入/导出/设计引物</td>
+<td>Primer list, import/export, primer design</td>
+</tr>
+<tr>
+<td>DESCRIPTION</td>
+<td>实验描述文本（可保存）</td>
+<td>Experiment description text (saveable)</td>
+</tr>
+<tr>
+<td>SEQUENCE</td>
+<td>当前选中序列的主编辑器；含 Linear Map / Sequence Map / Circular Map / Properties</td>
+<td>Main editor for the selected sequence: Linear Map / Sequence Map / Circular Map / Properties</td>
+</tr>
+<tr>
+<td>DATA MODEL</td>
+<td>当前策略的 JSON/数据模型视图</td>
+<td>JSON/data-model view of the current strategy</td>
+</tr>
+<tr>
+<td>SETTINGS</td>
+<td>显示/行为设置</td>
+<td>Display/behavior settings</td>
+</tr>
+</tbody>
+</table>
+<p><strong>菜单 / Menus:</strong> 顶部可访问 <code>FILE</code>、<code>ABOUT</code>、<code>DOCUMENTATION</code>、<code>EXAMPLES</code>、<code>TEMPLATES</code>、<code>FEEDBACK</code> 等；<code>EXAMPLES</code>/<code>TEMPLATES</code> 可快速载入示例策略。</p>
+<h3 id="63-importing-sequences">6.3 导入序列 / Importing Sequences</h3>
+<p><strong>中文：</strong>
+1. 在 CLONING 画布点击 “Import a sequence” 卡片的 <strong>Source type</strong> 下拉框。
+2. 选择导入方式：
+   - <strong>Submit file</strong>：上传本地文件（支持 <code>.gb</code>, <code>.dna</code>, <code>.embl</code>, <code>.fasta</code>, <code>.fa</code>, <code>.ape</code> 等；File format 可指定或 “Guess from extension”）；可选 <strong>Circularize</strong>（覆盖文件拓扑为环状）、<strong>Extract subsequence</strong>。
+   - <strong>Enter manually</strong>：直接粘贴序列/名称/拓扑。
+   - <strong>Genome region</strong>：从基因组注释文件按区域提取。
+   - <strong>Oligonucleotide hybridization</strong>：输入两条互补寡核苷酸生成双链片段（常用于短接头）。
+   - <strong>Repository</strong>：从在线仓库（Addgene/NCBI 等，需要联网）获取。
+3. 点击 <strong>SELECT FILE</strong> 选择文件并等待处理；画布生成 “Read from file …” 节点与序列预览卡片。
+4. 若导入的是带注释 GenBank，环形图/线性图会显示特征；本包的 <code>geneious-theme.js</code> 会把特征配色映射为 Geneious 风格。</p>
+<p><strong>English:</strong>
+1. Click the <strong>Source type</strong> dropdown on the "Import a sequence" card in the CLONING canvas.
+2. Choose an import method:
+   - <strong>Submit file</strong>: upload a local file (<code>.gb</code>, <code>.dna</code>, <code>.embl</code>, <code>.fasta</code>, <code>.fa</code>, <code>.ape</code>, etc.; specify File format or "Guess from extension"); optional <strong>Circularize</strong> (override topology to circular) and <strong>Extract subsequence</strong>.
+   - <strong>Enter manually</strong>: paste sequence/name/topology directly.
+   - <strong>Genome region</strong>: extract a region from a genome annotation file.
+   - <strong>Oligonucleotide hybridization</strong>: enter two complementary oligos to create a duplex fragment (useful for short linkers).
+   - <strong>Repository</strong>: fetch from online repositories (Addgene/NCBI, internet required).
+3. Click <strong>SELECT FILE</strong> and wait; a "Read from file …" node and a sequence preview card appear.
+4. For annotated GenBank files, features appear on the linear/circular maps; this package's <code>geneious-theme.js</code> maps feature colors to the Geneious palette.</p>
+<h3 id="64-node-based-cloning-workflow">6.4 节点式克隆流程 / Node-Based Cloning Workflow</h3>
+<p><strong>中文：</strong>
+1. 在序列卡片底部点击 <strong>+</strong> 或卡片上的 <strong>Use this sequence in a new step</strong>（向下箭头图标附近）创建下一步。
+2. 在 <strong>Source type</strong> 中选择构建方法。OpenCloning 提供 15 类来源/步骤，包括：
+   - <strong>Gibson assembly</strong>（2 个或多个片段，需末端同源）
+   - <strong>Restriction + ligation / Golden Gate</strong>（限制性内切酶 + 连接）
+   - <strong>PCR</strong>（模板 + 引物）
+   - <strong>In-Fusion assembly</strong>（15–20 bp 同源）
+   - <strong>Homologous recombination</strong>（模板 + 供体/插入）
+   - <strong>In vivo assembly</strong>（体内同源重组）
+   - <strong>Gateway</strong>（BP / LR）
+   - <strong>CRISPR</strong>（HDR）
+   - <strong>Cre/Lox recombination</strong>
+   - <strong>Ligation</strong>（粘末端/平末端）
+   - <strong>Recombinase</strong>、<strong>Polymerase extension</strong>、<strong>Reverse complement</strong> 等
+3. 按表单选择输入序列（通常通过复选框选择已存在节点）、填写参数（同源长度、酶、引物、guide 等），点击 <strong>SUBMIT</strong>。
+4. 页面生成新节点（如 “Gibson assembly of fragments”），显示产物长度/拓扑和缩略环状图；可继续点击 “Use this sequence in a new step” 或 + 进行多步策略。
+5. 每个节点右上角有操作图标：查看信息/编辑名称/在序列编辑器中打开（<strong>See sequence in main editor</strong>）/下载序列（<strong>Download sequence</strong>，通常为 GenBank）/删除节点（<strong>Delete source and children</strong>）。
+6. 在 SEQUENCE 标签页可切换 <strong>Circular Map</strong> 查看环状图；在 <strong>Linear Map</strong> 可查看线性注释；在 <strong>Properties</strong> 查看序列属性。</p>
+<p><strong>English:</strong>
+1. Click <strong>+</strong> at the bottom of a sequence card or <strong>Use this sequence in a new step</strong> to add a step.
+2. Choose the construction method in <strong>Source type</strong>. OpenCloning offers 15 source/step types, including:
+   - <strong>Gibson assembly</strong> (2 or more fragments with terminal homology)
+   - <strong>Restriction + ligation / Golden Gate</strong> (restriction enzyme + ligation)
+   - <strong>PCR</strong> (template + primers)
+   - <strong>In-Fusion assembly</strong> (15–20 bp homology)
+   - <strong>Homologous recombination</strong> (template + donor/insert)
+   - <strong>In vivo assembly</strong> (in-vivo homologous recombination)
+   - <strong>Gateway</strong> (BP / LR)
+   - <strong>CRISPR</strong> (HDR)
+   - <strong>Cre/Lox recombination</strong>
+   - <strong>Ligation</strong> (sticky/blunt)
+   - <strong>Recombinase</strong>, <strong>Polymerase extension</strong>, <strong>Reverse complement</strong>, etc.
+3. Select input sequences (usually checkboxes for existing nodes), fill parameters (homology length, enzymes, primers, guide, etc.), and click <strong>SUBMIT</strong>.
+4. A new node (e.g., "Gibson assembly of fragments") appears with product length/topology and a circular-map thumbnail; continue with "Use this sequence in a new step" or + for multi-step strategies.
+5. Node icons: verification/info, edit name, open in sequence editor (<strong>See sequence in main editor</strong>), download sequence (<strong>Download sequence</strong>, usually GenBank), and delete node and children (<strong>Delete source and children</strong>).
+6. In the SEQUENCE tab switch to <strong>Circular Map</strong> for the circular map, <strong>Linear Map</strong> for linear annotations, and <strong>Properties</strong> for sequence properties.</p>
+<h3 id="65-primer-design-and-management">6.5 引物设计与管理 / Primer Design and Management</h3>
+<p><strong>中文：</strong> <code>PRIMERS</code> 标签页管理引物列表：可添加引物、从文件导入、下载引物表；在构建步骤（PCR/Gibson/Gateway 等）中引物也会被自动创建或关联。OpenCloning 的引物设计工具可设计：
+- 简单引物对（simple pair，可带限制性酶切位点/尾序列）
+- Gibson 组装引物（带同源臂）
+- 同源重组引物
+- 以及对应 Gateway/CRISPR 等步骤的引物（通过网页表单或 MCP）。</p>
+<p><strong>English:</strong> The <code>PRIMERS</code> tab manages the primer list: add primers, import from file, download primer tables; primers are also created/linked automatically in PCR/Gibson/Gateway steps. OpenCloning's primer-design tools support:
+- Simple primer pairs (optionally with restriction sites/tails)
+- Gibson assembly primers (with homology arms)
+- Homologous recombination primers
+- Step-specific primers for Gateway/CRISPR, etc. (via the web form or MCP).</p>
+<h3 id="66-circular-map-sequence-editor-and-circular-map">6.6 序列编辑器与 Circular Map / Sequence Editor and Circular Map</h3>
+<p><strong>中文：</strong>
+- 点击任意序列节点的 <strong>See sequence in main editor</strong> 后进入 <code>SEQUENCE</code> 标签页。
+- 顶部有 <code>Linear Map</code>、<code>Sequence Map</code>、<code>Circular Map</code>、<code>Properties</code> 子标签；对环状序列 <code>Circular Map</code> 可用。
+- Circular Map 显示环状骨架、刻度、特征箭头及标签；颜色来自特征 <code>color</code> 字段。本便携包通过 <code>geneious-theme.js</code> 注入 <code>window.tg_featureTypeOverrides</code>，把默认特征类型颜色映射为 Geneious 调色板（CDS 黄、promoter 黄绿、RBS 蓝、terminator 橙、protein_bind 棕等）。如果 GenBank 中某特征自带显式 <code>/color</code> 注释，则该显式颜色优先。
+- 该视图可交互查看/选择特征，但上游 OpenCloning 3.5.0 的网页界面<strong>没有直接导出 PNG/SVG 地图的按钮</strong>（下载菜单主要导出序列格式：GenBank/FASTA/JSON）。需要最终地图文件时，请使用 UGENE Circular View 或 <code>vd.py map</code>（见第 7.6 节）。</p>
+<p><strong>English:</strong>
+- Click <strong>See sequence in main editor</strong> on any sequence node to enter the <code>SEQUENCE</code> tab.
+- Sub-tabs: <code>Linear Map</code>, <code>Sequence Map</code>, <code>Circular Map</code>, and <code>Properties</code>; <code>Circular Map</code> is available for circular sequences.
+- The Circular Map shows the ring backbone, ruler, feature arrows, and labels; colors come from each feature's <code>color</code> field. This package injects <code>window.tg_featureTypeOverrides</code> via <code>geneious-theme.js</code>, mapping default feature-type colors to the Geneious palette (CDS yellow, promoter yellow-green, RBS blue, terminator orange, protein_bind brown, etc.). Explicit GenBank <code>/color</code> notes on individual features take precedence.
+- The map is interactive (view/select features), but the upstream OpenCloning 3.5.0 web UI has <strong>no direct PNG/SVG map export button</strong> (the download menu exports sequence formats such as GenBank/FASTA/JSON). For final map files use UGENE Circular View or <code>vd.py map</code> (Section 7.6).</p>
+<h3 id="67-exporting-and-saving">6.7 导出与保存 / Exporting and Saving</h3>
+<table>
+<thead>
+<tr>
+<th>操作 Operation</th>
+<th>中文</th>
+<th>English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>导出单个产物</td>
+<td>节点上的 Download 图标 → 选择序列格式（通常 GenBank）</td>
+<td>Download icon on the node → choose sequence format (usually GenBank)</td>
+</tr>
+<tr>
+<td>下载引物表</td>
+<td>PRIMERS 标签页 → Download Primers</td>
+<td>PRIMERS tab → Download Primers</td>
+</tr>
+<tr>
+<td>描述文本</td>
+<td>DESCRIPTION 标签页 → Save description</td>
+<td>DESCRIPTION tab → Save description</td>
+</tr>
+<tr>
+<td>数据模型</td>
+<td>DATA MODEL 标签页查看/复制策略 JSON</td>
+<td>DATA MODEL tab to view/copy strategy JSON</td>
+</tr>
+<tr>
+<td>保存浏览器数据</td>
+<td>数据保存在当前浏览器会话/本地存储；长期保存请始终下载 GenBank/策略文件</td>
+<td>Data lives in the current browser session/local storage; for long-term storage always download GenBank/strategy files</td>
+</tr>
+</tbody>
+</table>
+<p><strong>中文：</strong> 不同项目的 OpenCloning 版本可能在浏览器刷新后保留部分策略数据；但为了可重复性和备份，建议完成每个步骤后立即下载 GenBank，并保存策略 JSON（DATA MODEL/MCP）。</p>
+<p><strong>English:</strong> Depending on the OpenCloning version, some strategy data may persist in browser storage across reloads; for reproducibility and backup, download GenBank after each step and save the strategy JSON (DATA MODEL/MCP).</p>
+<hr />
+<h2 id="7-integrated-features-in-detail">7. 集成新功能详解 / Integrated Features in Detail</h2>
+<h3 id="71-10-ten-wizard-workflows">7.1 10 个向导式工作流 / Ten Wizard Workflows</h3>
+<p><strong>中文：</strong> 所有模板位于 <code>UGENE\data\workflow_samples\OpenCloning\</code>，也可在 UGENE <code>Workflow Designer → Samples → OpenCloning</code> 中选择。模板通过外部工具元素调用 <code>oc-bridge.exe</code>，输入输出均为 GenBank。</p>
+<p><strong>English:</strong> All templates live in <code>UGENE\data\workflow_samples\OpenCloning\</code> and appear in UGENE <code>Workflow Designer → Samples → OpenCloning</code>. They call <code>oc-bridge.exe</code> via external-tool elements, and both inputs and outputs are GenBank.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>模板 / Template</th>
+<th>输入 / Inputs</th>
+<th>关键参数（默认）/ Key parameters (default)</th>
+<th>输出 / Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><strong>Gibson Assembly (2 fragments)</strong> / Gibson 组装（2 片段）</td>
+<td>2 个 GenBank 片段 / 2 GenBank fragments</td>
+<td>min-homology 40; circular-only true; product-name</td>
+<td><code>gibson_product.gb</code></td>
+</tr>
+<tr>
+<td>02</td>
+<td><strong>Gibson Assembly (3 fragments)</strong> / Gibson 组装（3 片段）</td>
+<td>3 个片段 / 3 fragments</td>
+<td>min-homology 40; circular-only true; product-name</td>
+<td><code>gibson3_product.gb</code></td>
+</tr>
+<tr>
+<td>03</td>
+<td><strong>Golden Gate (2 fragments)</strong> / Golden Gate（2 片段）</td>
+<td>2 个片段（未消化）/ 2 uncut fragments</td>
+<td>enzymes <code>BsaI</code>; circular-only true; sort-by-recognition-sites true; product-name</td>
+<td><code>golden_gate_product.gb</code></td>
+</tr>
+<tr>
+<td>04</td>
+<td><strong>Golden Gate (3 fragments)</strong> / Golden Gate（3 片段）</td>
+<td>3 个片段 / 3 fragments</td>
+<td>同上 / same</td>
+<td><code>golden_gate3_product.gb</code></td>
+</tr>
+<tr>
+<td>05</td>
+<td><strong>PCR</strong> / 电子 PCR</td>
+<td>1 个模板 / 1 template</td>
+<td>forward/reverse primer; min-annealing 14; product-name</td>
+<td><code>pcr_product.gb</code></td>
+</tr>
+<tr>
+<td>06</td>
+<td><strong>Restriction Digest</strong> / 限制性酶切</td>
+<td>1 个质粒/片段 / 1 plasmid/fragment</td>
+<td>enzymes <code>EcoRI</code>; output folder</td>
+<td>多个片段 GenBank 写入目录 / fragment GenBank files in folder</td>
+</tr>
+<tr>
+<td>07</td>
+<td><strong>In-Fusion Assembly (2 fragments)</strong> / In-Fusion（2 片段）</td>
+<td>2 个片段 / 2 fragments</td>
+<td>min-homology 15; circular-only true; product-name</td>
+<td><code>in_fusion_product.gb</code></td>
+</tr>
+<tr>
+<td>08</td>
+<td><strong>Homologous Recombination</strong> / 同源重组</td>
+<td>模板 + 插入/供体 / template + insert/donor</td>
+<td>min-homology 40; product-name</td>
+<td><code>hr_product.gb</code></td>
+</tr>
+<tr>
+<td>09</td>
+<td><strong>Gateway (BP/LR)</strong> / Gateway BP/LR</td>
+<td>2 个底物 / 2 substrates</td>
+<td>reaction-type BP or LR; greedy; circular-only false; only-multi-site false; product-name</td>
+<td><code>gateway_product.gb</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>CRISPR HDR</strong> / CRISPR 同源定向修复</td>
+<td>模板 + 供体/插入 / template + donor</td>
+<td>guide RNA spacer (required); min-homology 40; product-name</td>
+<td><code>crispr_product.gb</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>中文说明：</strong>
+- 运行每个向导后结果默认写入 <code>&lt;portable&gt;\workflow_output\&lt;timestamp&gt;\</code>；如果同一次运行产生多个产物（如 Gateway/酶切），额外产物会按名称追加 <code>_2</code> 等后缀。
+- 向导中的参数由 UGENE 传入外部工具命令行；参数名与 CLI 一致（见 7.2）。
+- 若向导找不到模板、弹窗要求选择输出目录或外部工具报错，请参考第 10 节。</p>
+<p><strong>English notes:</strong>
+- Each wizard writes results to <code>&lt;portable&gt;\workflow_output\&lt;timestamp&gt;\</code> by default; when a run produces multiple products (e.g., Gateway/digest), additional products get <code>_2</code>-style suffixes.
+- Wizard parameters are passed to the external-tool command line; names match the CLI (Section 7.2).
+- If a wizard cannot find its template, asks for an output folder, or the external tool fails, see Section 10.</p>
+<h3 id="72-oc-bridgeexe-cli-bridge">7.2 命令行桥接 <code>oc-bridge.exe</code> / CLI Bridge</h3>
+<p><strong>中文：</strong> <code>oc-bridge.exe</code> 是 C# 启动器，实际执行 <code>opencloning_bridge.py</code>（使用内置 Python 运行时，在进程内调用 OpenCloning FastAPI 端点）。它<strong>不启动服务器、不占端口</strong>，输出 JSON 摘要并写出 GenBank 文件。可在 <code>cmd</code>、PowerShell、批处理或 AI Agent 中调用。</p>
+<p><strong>English:</strong> <code>oc-bridge.exe</code> is a C# launcher that runs <code>opencloning_bridge.py</code> (using the bundled Python runtime, calling OpenCloning FastAPI endpoints in-process). It <strong>starts no server and opens no port</strong>, prints a JSON summary, and writes GenBank files. Use it from <code>cmd</code>, PowerShell, batch files, or AI agents.</p>
+<p><strong>通用约定 / Common conventions:</strong>
+- 多个输入用重复的 <code>--input</code> 传递；顺序重要（例如 HR/CRISPR 为 template 后 insert，Gateway 顺序见文档）。
+- 布尔参数可写 <code>--circular-only true|false</code>（不带值时通常表示 true）。
+- 输出选择：<code>--output FILE.gb</code> 写单个文件；<code>--out-dir DIR [--prefix P]</code> 写目录/前缀；<code>--report FILE.json</code> 写步骤报告。
+- 退出码 0 表示成功；错误以 stderr 文本或非零退出码返回。</p>
+<ul>
+<li>Pass repeated <code>--input</code> flags for multiple inputs; order matters (e.g., HR/CRISPR: template then insert; Gateway order as documented).</li>
+<li>Boolean flags accept <code>--circular-only true|false</code> (a bare flag usually means true).</li>
+<li>Outputs: <code>--output FILE.gb</code> for one file; <code>--out-dir DIR [--prefix P]</code> for directory/prefix outputs; <code>--report FILE.json</code> for a step report.</li>
+<li>Exit code 0 means success; errors go to stderr or return non-zero.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>命令 Command</th>
+<th>中文用途与主要参数</th>
+<th>English Purpose and Key Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>doctor</code></td>
+<td>检查运行时与 OpenCloning API 版本</td>
+<td>Check runtime and OpenCloning API version</td>
+</tr>
+<tr>
+<td><code>info FILE</code></td>
+<td>输出 GenBank/FASTA 摘要（长度、拓扑、特征等 JSON）</td>
+<td>Print JSON summary of a GenBank/FASTA file (length, topology, features, etc.)</td>
+</tr>
+<tr>
+<td><code>digest --input F --enzymes EcoRI,BamHI [--out-dir D]</code></td>
+<td>限制性酶切，输出每个片段 GenBank</td>
+<td>Restriction digest; writes each fragment as GenBank</td>
+</tr>
+<tr>
+<td><code>gibson --input A --input B [--input C] --min-homology 40 --circular-only true --name N --output out.gb --report r.json</code></td>
+<td>Gibson 组装</td>
+<td>Gibson assembly</td>
+</tr>
+<tr>
+<td><code>restriction-ligation --input A --input B --enzymes BsaI --circular-only true --sort-by-recognition-sites true --output out.gb</code></td>
+<td>酶切-连接 / Golden Gate</td>
+<td>Restriction-ligation / Golden Gate</td>
+</tr>
+<tr>
+<td><code>in-fusion --input A --input B --min-homology 15 --circular-only true --output out.gb</code></td>
+<td>In-Fusion 组装</td>
+<td>In-Fusion assembly</td>
+</tr>
+<tr>
+<td><code>in-vivo --input A --input B --min-homology 40 --circular-only true --output out.gb</code></td>
+<td>体内同源组装</td>
+<td>In-vivo assembly</td>
+</tr>
+<tr>
+<td><code>homologous-recombination --input TEMPLATE --input INSERT --min-homology 40 --output out.gb</code></td>
+<td>同源重组</td>
+<td>Homologous recombination</td>
+</tr>
+<tr>
+<td><code>gateway --input A --input B --reaction-type BP\|LR [--greedy true] [--circular-only true] [--only-multi-site true] --output out.gb</code></td>
+<td>Gateway BP/LR 反应</td>
+<td>Gateway BP/LR reaction</td>
+</tr>
+<tr>
+<td><code>crispr --input TEMPLATE --input DONOR --guide GUIDE [--guide GUIDE2] --min-homology 40 --output out.gb</code></td>
+<td>CRISPR HDR 模拟</td>
+<td>CRISPR HDR simulation</td>
+</tr>
+<tr>
+<td><code>cre-lox --input A [--input B] --out-dir D</code></td>
+<td>Cre/Lox 重组</td>
+<td>Cre/Lox recombination</td>
+</tr>
+<tr>
+<td><code>ligation --input A --input B [--blunt true] [--allow-partial-overlap true] [--circular-only true] --output out.gb</code></td>
+<td>DNA 连接</td>
+<td>DNA ligation</td>
+</tr>
+<tr>
+<td><code>pcr --template T --forward SEQ --reverse SEQ [--min-annealing 14] [--allowed-mismatches N] --name N --output out.gb</code></td>
+<td>电子 PCR</td>
+<td>In-silico PCR</td>
+</tr>
+<tr>
+<td><code>primers --mode simple-pair\|gibson\|homologous-recombination ... [--output primers.json]</code></td>
+<td>克隆引物设计（见下表）</td>
+<td>Cloning primer design (see below)</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>primers</code> 三种模式 / Three <code>primers</code> modes:</strong></p>
+<table>
+<thead>
+<tr>
+<th>模式 Mode</th>
+<th>关键参数 Key options</th>
+<th>中文说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>simple-pair</code></td>
+<td><code>--template FILE --region START..END [--reverse] [--left-enzyme E] [--right-enzyme E] [--left-enzyme-inverted] [--right-enzyme-inverted] [--filler-bases SEQ] [--spacer SEQ] [--min-hybridization N] [--target-tm T]</code></td>
+<td>简单引物对；<code>--region</code> 为 1-based 闭区间 <code>START..END</code>；可加限制性酶切位点尾巴</td>
+</tr>
+<tr>
+<td><code>gibson</code></td>
+<td><code>--template FILE[@START..END][!r]</code>（可重复） <code>--homology-length N --min-hybridization N --target-tm T [--circular true]</code></td>
+<td>Gibson 组装引物；支持多个模板片段及片段区域/反向标记</td>
+</tr>
+<tr>
+<td><code>homologous-recombination</code></td>
+<td><code>--template FILE --region START..END [--reverse] --target TARGET --target-region START..END --homology-length N --min-hybridization N --target-tm T</code></td>
+<td>同源重组引物（插入片段/靶标区间）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例 / Examples:</strong></p>
+<pre><code class="language-bat">REM Gibson assembly (2 fragments)
+UGENE\opencloning\bridge\oc-bridge.exe gibson ^
+  --input examples\frag1.gb --input examples\frag2.gb ^
+  --min-homology 40 --circular-only true --name MyPlasmid ^
+  --output MyPlasmid.gb --report MyPlasmid_report.json
+
+REM Golden Gate with BsaI
+UGENE\opencloning\bridge\oc-bridge.exe restriction-ligation ^
+  --input partA.gb --input partB.gb --enzymes BsaI ^
+  --circular-only true --sort-by-recognition-sites true ^
+  --name MyGoldenGate --output MyGoldenGate.gb
+
+REM PCR with primer pair
+UGENE\opencloning\bridge\oc-bridge.exe pcr ^
+  --template template.gb --forward ACGTACGTACGTACGTACGT ^
+  --reverse AAAAAAAAAAAAAAAAAAAA --min-annealing 14 ^
+  --name Amplicon --output Amplicon.gb
+
+REM Primer design for a region
+UGENE\opencloning\bridge\oc-bridge.exe primers --mode simple-pair ^
+  --template vector.gb --region 100..800 --left-enzyme EcoRI --right-enzyme BamHI ^
+  --min-hybridization 18 --target-tm 58 --output primers.json
+</code></pre>
+<p><strong>中文：</strong> <code>oc-bridge.exe</code> 的完整选项可通过 <code>oc-bridge.exe &lt;command&gt; --help</code> 查看。所有命令的输出 JSON 可能包含多个产物（<code>products</code> 数组，含 <code>file</code>、<code>name</code>、<code>length</code>、<code>circular</code> 等字段）；<code>--report</code> 记录 OpenCloning 的 source/参数信息。</p>
+<p><strong>English:</strong> See <code>oc-bridge.exe &lt;command&gt; --help</code> for all options. Output JSON may contain multiple products (a <code>products</code> array with <code>file</code>, <code>name</code>, <code>length</code>, <code>circular</code>, etc.); <code>--report</code> records the OpenCloning source/parameters.</p>
+<h3 id="73-opencloning-local-opencloning-web-app">7.3 本地 OpenCloning 网页版（离线） / Local OpenCloning Web App</h3>
+<p><strong>中文：</strong> 详见第 6 节。与桥接层的关系：两者共享同一份内置 OpenCloning 3.5.0 与同一个 Python 运行时，互不依赖；网页版适合手动交互/多步策略，<code>oc-bridge.exe</code> 适合脚本化/批处理。网页版通过 <code>config/web/opencloning_web.py</code> 启动 Uvicorn，<code>SERVE_FRONTEND=1</code> 托管内置前端；pLannotate 与 Assembler 默认禁用。</p>
+<p><strong>English:</strong> See Section 6. The web app and bridge share the same bundled OpenCloning 3.5.0 and Python runtime but are independent: the web app suits manual interactive/multi-step work; <code>oc-bridge.exe</code> suits scripted/batch work. The web app runs Uvicorn via <code>opencloning_web.py</code> with <code>SERVE_FRONTEND=1</code> serving the bundled frontend; pLannotate and Assembler are disabled by default.</p>
+<h3 id="74-8-launcher-and-8-ui-languages">7.4 启动器与 8 种语言 / Launcher and 8 UI Languages</h3>
+<p><strong>中文：</strong> 启动器是 C# WinForms 程序（<code>Launcher.cs</code>），支持右上角语言下拉框（顺序：English、简体中文、繁體中文、Русский、日本語、Français、한국어、Deutsch）。首次启动根据 Windows 显示语言自动选择；切换立即生效并写入 <code>launcher_language.txt</code>；删除该文件即可恢复系统默认。主界面可打开 10 个向导之一、空白 UGENE 或本地 OpenCloning 网页；下方工具按钮启动 MCP、安装技能、配置 MCP、打开示例目录/离线手册/使用说明/Release Notes/修改说明。</p>
+<p><strong>English:</strong> The launcher is a C# WinForms app (<code>Launcher.cs</code>) with a top-right language dropdown (English, Simplified Chinese, Traditional Chinese, Russian, Japanese, French, Korean, German). On first launch it selects from the Windows display language; switching takes effect immediately and writes <code>launcher_language.txt</code>; delete it to restore the default. Main actions open one of the 10 wizards, blank UGENE, or the local OpenCloning web app; the lower tool buttons start MCP, install skills, configure MCP, open examples/offline manual/portable guide/Release Notes/customization manual.</p>
+<h3 id="75-ai-vector-design-plasmid-map-ai-skills">7.5 AI 技能（<code>vector-design</code> 与 <code>plasmid-map</code>） / AI Skills</h3>
+<p><strong>安装 / Install:</strong> 双击 <code>安装vector-design技能.bat</code>（复制到 <code>%USERPROFILE%\.agents\skills\vector-design\</code> 与 <code>...\plasmid-map\</code>），或在 Agent 中手动复制 <code>UGENE\opencloning\skill\</code> 下两个目录。 / Double-click <code>安装vector-design技能.bat</code> (copies to <code>%USERPROFILE%\.agents\skills\vector-design\</code> and <code>...\plasmid-map\</code>), or copy both folders under <code>UGENE\opencloning\skill\</code> manually.</p>
+<p><strong><code>vd.py</code> 命令 / Commands:</strong></p>
+<table>
+<thead>
+<tr>
+<th>命令 Command</th>
+<th>中文说明</th>
+<th>English Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vd.py doctor</code></td>
+<td>检查便携包定位、bridge/运行时版本</td>
+<td>Check portable package location and bridge/runtime versions</td>
+</tr>
+<tr>
+<td><code>vd.py bridge &lt;cmd&gt; ...</code></td>
+<td>透传 <code>oc-bridge.exe</code> 的所有子命令</td>
+<td>Pass through any <code>oc-bridge.exe</code> subcommand</td>
+</tr>
+<tr>
+<td><code>vd.py info FILE</code></td>
+<td>打印输入文件摘要 JSON</td>
+<td>Print input file summary JSON</td>
+</tr>
+<tr>
+<td><code>vd.py map FILE -o OUT</code></td>
+<td><strong>默认用 UGENE Circular View 出图</strong>（见 7.6）</td>
+<td><strong>Render with UGENE Circular View by default</strong> (see 7.6)</td>
+</tr>
+<tr>
+<td><code>vd.py map FILE --renderer plasmid-map -o out.svg</code></td>
+<td>强制使用 headless <code>draw_plasmid_map.py</code>（带酶切位点）</td>
+<td>Force headless <code>draw_plasmid_map.py</code> (with restriction-site chips)</td>
+</tr>
+<tr>
+<td><code>vd.py web [--port N] [--no-browser]</code></td>
+<td>启动本地 OpenCloning 网页版</td>
+<td>Start the local OpenCloning web app</td>
+</tr>
+<tr>
+<td><code>vd.py templates</code> / <code>vd.py examples</code></td>
+<td>列出 10 个工作流模板 / 示例片段</td>
+<td>List the 10 workflow templates / example fragments</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>vd.py map</code> 常用参数 / Common <code>vd.py map</code> options:</strong></p>
+<table>
+<thead>
+<tr>
+<th>参数 Option</th>
+<th>中文说明</th>
+<th>English Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-o, --out FILE</code></td>
+<td>输出文件（默认 <code>&lt;input&gt;_ugene_map.png</code>；扩展名决定 PNG/SVG/PDF/JPG/BMP/TIFF/PS）</td>
+<td>Output file (default <code>&lt;input&gt;_ugene_map.png</code>; extension selects PNG/SVG/PDF/JPG/BMP/TIFF/PS)</td>
+</tr>
+<tr>
+<td><code>--renderer ugene\|plasmid-map</code></td>
+<td>默认 <code>ugene</code>；失败/线性序列自动回退 <code>plasmid-map</code>（除非 <code>--no-fallback</code>）</td>
+<td>Default <code>ugene</code>; falls back to <code>plasmid-map</code> on failure/linear input unless <code>--no-fallback</code></td>
+</tr>
+<tr>
+<td><code>--rotation DEG</code></td>
+<td>UGENE 环状视图旋转角度 0–360（默认 0）</td>
+<td>UGENE Circular View rotation 0–360 (default 0)</td>
+</tr>
+<tr>
+<td><code>--label-font N</code> / <code>--ruler-font N</code> / <code>--title-font N</code></td>
+<td>注释/标尺/标题字号</td>
+<td>Annotation/ruler/title font sizes</td>
+</tr>
+<tr>
+<td><code>--label-position Outside\|Inside\|Inside/Outside\|None</code></td>
+<td>标签位置（默认 Outside）</td>
+<td>Label position (default Outside)</td>
+</tr>
+<tr>
+<td><code>--scale N</code></td>
+<td>导出相对屏幕的倍率（默认 2）</td>
+<td>Export scale vs on-screen widget (default 2)</td>
+</tr>
+<tr>
+<td><code>--width N</code> / <code>--height N</code></td>
+<td>指定导出像素尺寸（覆盖 scale）</td>
+<td>Explicit export pixel dimensions (override scale)</td>
+</tr>
+<tr>
+<td><code>--no-crop</code></td>
+<td>PNG 类导出保留白边</td>
+<td>Keep white margins for PNG-family exports</td>
+</tr>
+<tr>
+<td><code>--keep-open</code> / <code>--no-maximize</code> / <code>--no-fallback</code></td>
+<td>调试图选项</td>
+<td>Debugging options</td>
+</tr>
+</tbody>
+</table>
+<p><strong>中文：</strong> <code>vd.py map</code> 默认调用 <code>plasmid-map</code> 技能中的 <code>render_ugene_map.py</code>（内部用 PowerShell UIAutomation 控制 UGENE GUI），需要 Windows、PowerShell 5.1、便携包内的 <code>ugeneui.exe</code>，且输入必须是环状 GenBank。运行前必须关闭已打开的 UGENE 窗口；脚本导出完成后会自动关闭自己启动的 UGENE 进程（除非 <code>--keep-open</code>）。PNG/JPG/BMP/TIFF 自动裁剪白边；SVG/PDF 按 UGENE 视口画布导出（不裁剪）。</p>
+<p><strong>English:</strong> <code>vd.py map</code> defaults to <code>render_ugene_map.py</code> in the <code>plasmid-map</code> skill (which uses PowerShell UIAutomation to drive the UGENE GUI). It requires Windows, PowerShell 5.1, the bundled <code>ugeneui.exe</code>, and a circular GenBank input. Close any running UGENE GUI window first; the script closes the UGENE process it launched after export (unless <code>--keep-open</code>). PNG/JPG/BMP/TIFF are auto-cropped to the drawing; SVG/PDF use UGENE's viewport canvas (not cropped).</p>
+<p><strong>Agent 用法示例 / Agent prompt example:</strong></p>
+<pre><code class="language-text">请把 pcr_vector.gb 和 pcr_insert.gb 用 Gibson 组装成环状质粒（最小同源 20 bp），
+输出 GenBank，并用 UGENE Circular View 导出 Geneious 配色的载体图。
+/ Assemble pcr_vector.gb and pcr_insert.gb by Gibson (min homology 20 bp),
+export GenBank, and render a vector map with UGENE Circular View in the Geneious palette.
+</code></pre>
+<h3 id="76-ugene-default-ugene-vector-map-rendering">7.6 UGENE 默认载体图渲染 / Default UGENE Vector-Map Rendering</h3>
+<p><strong>中文流程（自动化脚本实际执行）/ 中文：</strong>
+1. 启动便携 UGENE 并打开输入 GenBank（自动最大化以保证标签空间）。
+2. 等待 Circular View 出现（旋转滑条最大值 360）。
+3. 在右侧 <code>Circular View Settings</code> 设置标题字号、标尺字号、注释字号、标签位置（默认 Outside）和旋转角度。
+4. 点击 <code>Save circular view as image...</code>，在导出对话框设置文件名、格式和尺寸（默认按屏幕 2×）。
+5. 导出完成后裁剪白边（PNG 类）并关闭 UGENE。</p>
+<p><strong>English:</strong> Launch the portable UGENE with the GenBank file, set Circular View settings and rotation, trigger "Save circular view as image...", export at 2× scale, crop white margins, and close UGENE.</p>
+<p><strong>配色 / Colors:</strong> 特征颜色来自便携包 <code>UGENE.ini</code> 的 Geneious 主题（第 5.2 节、附录 B），默认 UGENE Circular View 自动读取。 / Feature colors come from the portable <code>UGENE.ini</code> Geneious theme (Section 5.2, Appendix B), read automatically by UGENE Circular View.</p>
+<p><strong>回退渲染器 / Fallback renderer:</strong> <code>draw_plasmid_map.py</code> 为纯 Python 标准库 SVG 渲染器（可选 PNG 预览依赖 Edge/Chrome），带 31 种常见酶切位点标注；适合无界面环境或线性输入（自动回退）。 / <code>draw_plasmid_map.py</code> is a stdlib-only SVG renderer (optional PNG preview via Edge/Chrome) with 31 common restriction-site chips; suitable for headless environments or linear input (automatic fallback).</p>
+<h3 id="77-opencloning-mcp-server-mcp">7.7 OpenCloning MCP Server / MCP 对话模式</h3>
+<p><strong>中文：</strong>
+- 启动：双击 <code>启动OpenCloningMCP.bat</code>，保持控制台窗口打开；端点 <code>http://localhost:8002/mcp</code>（请使用 <code>localhost</code>，不要用 <code>127.0.0.1</code>），策略存放在本地 SQLite，30 分钟不活动自动清理。
+- 环境变量：<code>OPENCLONING_MCP_PORT</code>（默认 8002）、<code>OPENCLONING_MCP_DB_URL</code>（默认包内 <code>mcp\opencloning_mcp.sqlite</code>）。
+- 注册到 ZCode：双击 <code>配置ZCode-MCP.bat</code>（备份并合并写入 <code>%USERPROFILE%\.zcode\cli\config.json</code>），重启 ZCode 后在 Settings → MCP 检查 <code>opencloning</code> 已连接。
+- 注册到 VS Code：双击 <code>配置VSCode-MCP.bat</code>（写入 <code>%APPDATA%\Code\User\mcp.json</code>），或 <code>MCP: Open User Configuration</code> 手动加入 <code>{"servers":{"opencloning":{"type":"http","url":"http://localhost:8002/mcp"}}}</code>。
+- Claude Code：<code>claude mcp add --transport http -s user opencloning http://localhost:8002/mcp</code>。
+- 能力：约 30+ MCP 工具，支持序列导入、多步克隆策略（Gibson/Golden Gate 等）、引物设计、Gateway、CRISPR HDR、注释、策略 JSON 导出等。MCP 是上游 <code>opencloning-mcp 0.1.0</code> 实验性 proof-of-concept，接口可能变化；不启动 MCP 不影响 UGENE、网页版、CLI 或技能。</p>
+<p><strong>English:</strong>
+- Start: double-click <code>启动OpenCloningMCP.bat</code> and keep the console open; endpoint <code>http://localhost:8002/mcp</code> (use <code>localhost</code>, not <code>127.0.0.1</code>); strategies are stored in local SQLite and cleaned up after 30 minutes of inactivity.
+- Environment: <code>OPENCLONING_MCP_PORT</code> (default 8002), <code>OPENCLONING_MCP_DB_URL</code> (default package <code>mcp\opencloning_mcp.sqlite</code>).
+- ZCode registration: double-click <code>配置ZCode-MCP.bat</code> (backs up and merges into <code>%USERPROFILE%\.zcode\cli\config.json</code>); restart ZCode and confirm <code>opencloning</code> is connected in Settings → MCP.
+- VS Code registration: double-click <code>配置VSCode-MCP.bat</code> (writes <code>%APPDATA%\Code\User\mcp.json</code>), or use <code>MCP: Open User Configuration</code> and add <code>{"servers":{"opencloning":{"type":"http","url":"http://localhost:8002/mcp"}}}</code>.
+- Claude Code: <code>claude mcp add --transport http -s user opencloning http://localhost:8002/mcp</code>.
+- Capabilities: ~30+ MCP tools for sequence import, multi-step cloning strategies (Gibson/Golden Gate, etc.), primer design, Gateway, CRISPR HDR, annotations, strategy JSON export, etc. MCP is the upstream <code>opencloning-mcp 0.1.0</code> experimental proof-of-concept; its interface may change. Not starting MCP does not affect UGENE, the web app, CLI, or skills.</p>
+<h3 id="78-geneious-96-dpi-geneious-palette-multi-document-windows-and-96-dpi">7.8 Geneious 配色、多文档窗口与 96 DPI / Geneious Palette, Multi-Document Windows, and 96 DPI</h3>
+<p><strong>中文：</strong>
+- <code>UGENE.ini [annotation_settings]</code> 写入了 78 组 / 84 个特征类型的 Geneious 颜色（原始 GenBank key 与 UGENE visual name 双拼写），包括 <code>CDS</code> 黄、<code>promoter</code> 黄绿、<code>terminator</code> 橙、<code>RBS</code> 蓝、<code>protein_bind</code> 棕、<code>source</code> 基因蓝等；<code>source</code> 默认可见。
+- <code>tabbed_windows=false</code>：每个序列视图独立窗口；要恢复标签页，使用 <code>Window → Window layout → Tabbed documents</code>。
+- <code>启动UGENE-OpenCloning.bat</code> 设置 <code>QT_FONT_DPI=96</code>，适配 150% Windows 缩放下的字体与控件。
+- 环形图标签显示 <code>/label</code>（通过 <code>show_quals</code>/<code>quals=label</code>），见第 5.2 节。</p>
+<p><strong>English:</strong>
+- <code>UGENE.ini [annotation_settings]</code> contains Geneious colors for 78 groups / 84 feature types (dual spellings for raw GenBank keys and UGENE visual names), including yellow <code>CDS</code>, yellow-green <code>promoter</code>, orange <code>terminator</code>, blue <code>RBS</code>, brown <code>protein_bind</code>, blue <code>source</code>, etc.; <code>source</code> is visible by default.
+- <code>tabbed_windows=false</code>: each sequence view is a separate window; restore tabs via <code>Window → Window layout → Tabbed documents</code>.
+- <code>启动UGENE-OpenCloning.bat</code> sets <code>QT_FONT_DPI=96</code> for appropriate fonts/controls at 150% Windows scaling.
+- Circular View labels show <code>/label</code> via <code>show_quals</code>/<code>quals=label</code> (Section 5.2).</p>
+<h3 id="79-offline-manual-and-examples">7.9 离线手册与示例 / Offline Manual and Examples</h3>
+<p><strong>中文：</strong> 便携包根目录 <code>manual\</code> 是完整离线 HTML 手册：UGENE 官方用户手册（740 页镜像）、OpenCloning 官方文档（32 页）、修改说明、便携指南、Release Notes 和技能文档；<code>manual\index.html</code> 提供标题搜索。<code>UGENE\opencloning\examples\</code> 提供 <code>frag1.gb</code>、<code>frag2.gb</code>、<code>pcr_template.gb</code>、<code>demo_vector.gb</code> 供练习。项目仓库另附 pET28a–St4CL1 文献复现报告（HTML/PDF）及截图。</p>
+<p><strong>English:</strong> <code>manual\</code> in the package root is a complete offline HTML manual: UGENE official user manual (740-page mirror), OpenCloning docs (32 pages), customization manual, portable guide, release notes, and skill docs; <code>manual\index.html</code> includes title search. <code>UGENE\opencloning\examples\</code> contains <code>frag1.gb</code>, <code>frag2.gb</code>, <code>pcr_template.gb</code>, and <code>demo_vector.gb</code> for practice. The project repository also includes the pET28a–St4CL1 literature reproduction report (HTML/PDF) and screenshots.</p>
+<hr />
+<h2 id="8-step-by-step-tutorials">8. 完整实例教程 / Step-by-Step Tutorials</h2>
+<h3 id="81-apet-28a-st4cl1-gibson-example-a-pet-28a-st4cl1-gibson-build-literature-reproduction">8.1 实例 A：pET-28a(+) + St4CL1 的 Gibson 构建（文献复现）/ Example A: pET-28a(+) + St4CL1 Gibson Build (Literature Reproduction)</h3>
+<p><strong>背景 / Background:</strong> 依据 Kim et al. 2026（J Microbiol Biotechnol, PMC13341628）公开的引物与 pET-28a(+) / St4CL1 序列进行 in-silico 复现。目标：把 1629 bp St4CL1（去掉终止密码子）插入 pET-28a(+)，形成 C 端 His6 融合的 6862 bp 环状质粒。</p>
+<p><strong>中文步骤：</strong>
+1. 准备输入：<code>pET28a_circular.gb</code>（5369 bp 环状）与 <code>St4CL1_gene.gb</code>（1629 bp）。
+2. PCR 扩增载体骨架（使用论文 Table S2 引物 <code>pET28a_Vector_F/R</code>，min-annealing 14），得到 <code>pcr_vector.gb</code>（5236 bp）。
+3. PCR 扩增 St4CL1 插入片段（引物 <code>pET28a_St4CL_F/R</code>），得到 <code>pcr_insert.gb</code>（1669 bp）。
+4. Gibson 组装：<code>oc-bridge.exe gibson --input pcr_vector.gb --input pcr_insert.gb --min-homology 20 --circular-only true --name pET28a_St4CL1_His --output pET28a_St4CL1_His.gb</code>。
+5. 验证：产物 6862 bp 环状；St4CL1 CDS 1626 bp 完全匹配；融合阅读框 1656 nt 编码 551 aa（542 aa St4CL1 + GSGHHHHHH），终止密码子 TGA；KanR 271 aa；启动子/终止子/RBS 完整。
+6. 出图：<code>vd.py map pET28a_St4CL1_His_annotated.gb -o map.png --rotation 315 --scale 2</code>（UGENE Circular View，Geneious 配色）。</p>
+<p><strong>English steps:</strong>
+1. Prepare inputs: <code>pET28a_circular.gb</code> (5369 bp circular) and <code>St4CL1_gene.gb</code> (1629 bp).
+2. PCR-amplify the vector backbone with the paper's Table S2 primers <code>pET28a_Vector_F/R</code> (min-annealing 14) → <code>pcr_vector.gb</code> (5236 bp).
+3. PCR-amplify the St4CL1 insert (<code>pET28a_St4CL_F/R</code>) → <code>pcr_insert.gb</code> (1669 bp).
+4. Gibson assembly: <code>oc-bridge.exe gibson --input pcr_vector.gb --input pcr_insert.gb --min-homology 20 --circular-only true --name pET28a_St4CL1_His --output pET28a_St4CL1_His.gb</code>.
+5. Validate: 6862 bp circular product; the 1626 bp St4CL1 CDS matches exactly; the 1656 nt fusion reading frame encodes 551 aa (542 aa St4CL1 + GSGHHHHHH) with TGA stop; KanR 271 aa; promoter/terminator/RBS intact.
+6. Render: <code>vd.py map pET28a_St4CL1_His_annotated.gb -o map.png --rotation 315 --scale 2</code> (UGENE Circular View, Geneious palette).</p>
+<h3 id="82-b2-gibson-example-b-2-fragment-gibson-wizard">8.2 实例 B：2 片段 Gibson（工作流向导）/ Example B: 2-Fragment Gibson Wizard</h3>
+<p><strong>中文：</strong> 启动器选择 <code>OpenCloning Gibson Assembly (2 fragments)</code> → 输入 <code>frag1.gb</code>、<code>frag2.gb</code> → 参数 min-homology 40、circular-only 勾选、名称 <code>MyGibson</code> → Run workflow → 在 <code>workflow_output\&lt;时间戳&gt;\gibson_product.gb</code> 查看结果。 / Select the wizard, choose <code>frag1.gb</code>/<code>frag2.gb</code>, set min-homology 40, circular-only, name, run, and open <code>workflow_output\&lt;timestamp&gt;\gibson_product.gb</code>.</p>
+<h3 id="83-cgolden-gate-example-c-golden-gate-assembly">8.3 实例 C：Golden Gate 组装 / Example C: Golden Gate Assembly</h3>
+<p><strong>中文：</strong>
+- 输入应为<strong>未消化的</strong>片段，并在两端设计好与所选酶兼容的粘性末端/识别位点；不要在 Golden Gate 之前先单独用 <code>digest</code> 生成 GenBank 再连接（见第 11 节关于粘末端元数据的说明）。
+- 命令：<code>oc-bridge.exe restriction-ligation --input part1.gb --input part2.gb --enzymes BsaI --circular-only true --sort-by-recognition-sites true --name MyGG --output MyGG.gb --report MyGG_report.json</code>。
+- 若报 <code>No ligations were found</code> 或 <code>Too many possible paths</code>，检查酶是否真正切割输入、末端兼容性、是否接受部分重叠（<code>--allow-partial-overlap</code>）或平末端（<code>--blunt</code>），以及是否需要调整片段顺序/末端设计。</p>
+<p><strong>English:</strong>
+- Inputs should be <strong>uncut</strong> fragments with compatible overhangs/recognition sites designed for the chosen enzyme; do not run <code>digest</code> to GenBank and then ligate for Golden Gate (see Section 11 on sticky-end metadata).
+- Command: <code>oc-bridge.exe restriction-ligation --input part1.gb --input part2.gb --enzymes BsaI --circular-only true --sort-by-recognition-sites true --name MyGG --output MyGG.gb --report MyGG_report.json</code>.
+- If it reports <code>No ligations were found</code> / <code>Too many possible paths</code>, check that the enzyme actually cuts the inputs, overhang compatibility, and whether partial overlaps (<code>--allow-partial-overlap</code>) or blunt ends (<code>--blunt</code>) are intended, and adjust fragment order/end design.</p>
+<h3 id="84-d-pcr-example-d-primer-design-pcr-verification">8.4 实例 D：引物设计 + PCR 验证 / Example D: Primer Design + PCR Verification</h3>
+<pre><code class="language-bat">REM Design primers for a 700-bp region with restriction sites
+oc-bridge.exe primers --mode simple-pair --template vector.gb --region 100..800 ^
+  --left-enzyme EcoRI --right-enzyme BamHI --min-hybridization 18 ^
+  --target-tm 58 --output primers.json
+
+REM Run in-silico PCR with the designed primer sequences (replace with actual output)
+oc-bridge.exe pcr --template vector.gb --forward &lt;FORWARD_SEQ&gt; --reverse &lt;REVERSE_SEQ&gt; ^
+  --min-annealing 14 --name amplicon --output amplicon.gb
+</code></pre>
+<p><strong>中文：</strong> 引物设计返回 JSON（含引物名称/序列）；先根据返回的序列检查尾序列与酶切位点是否符合设计，再进行 PCR 模拟验证产物长度与序列。 / Primer design returns JSON (names/sequences); verify the tails/sites, then run in-silico PCR to confirm product length and sequence.</p>
+<h3 id="85-egateway-crispr-example-e-gateway-crispr-hr-templates">8.5 实例 E：Gateway / CRISPR / 同源重组命令模板 / Example E: Gateway / CRISPR / HR Templates</h3>
+<pre><code class="language-bat">REM Gateway BP; use LR for an entry clone -&gt; destination reaction
+oc-bridge.exe gateway --input attB_product.gb --input attP_donor.gb ^
+  --reaction-type BP --circular-only true --name entry_clone --output entry_clone.gb
+
+REM CRISPR HDR (template + donor with homology arms + guide spacer)
+oc-bridge.exe crispr --input locus.gb --input donor.gb ^
+  --guide GACCGTCAGGCATCGTAGCT --min-homology 40 ^
+  --name edited_locus --output edited_locus.gb
+
+REM Homologous recombination (template then insert)
+oc-bridge.exe homologous-recombination --input template.gb --input insert.gb ^
+  --min-homology 40 --name recombined --output recombined.gb
+</code></pre>
+<p><strong>中文：</strong> 这些高级方法的具体输入结构（attB/attP/attL/attR 位点、guide 与 PAM 位置、同源臂设计）会影响组装结果；建议先在小体系/示例文件上验证，并参考第 6 节 OpenCloning 网页版的图形表单或官方文档（离线手册 <code>manual\OpenCloning\methods\</code>）。以上命令模板用于说明参数结构，不是特定实验的保证结果。</p>
+<p><strong>English:</strong> Input architecture for these advanced methods (attB/attP/attL/attR sites, guide/PAM placement, homology-arm design) affects assembly; validate first on small/test files and consult the OpenCloning web forms (Section 6) or official docs (<code>manual\OpenCloning\methods\</code>). The templates illustrate parameter structure, not guaranteed experimental outcomes.</p>
+<hr />
+<h2 id="9-files-data-and-path-management">9. 文件、数据与路径管理 / Files, Data, and Path Management</h2>
+<h3 id="91-genbank-genbank-conventions">9.1 GenBank 约定 / GenBank Conventions</h3>
+<p><strong>中文：</strong>
+- 输入必须包含合法 <code>LOCUS</code> 行；bridge 对 UGENE/ApE 的非标准 LOCUS 行有归一化回退解析。
+- 拓扑（<code>circular</code> / <code>linear</code>）影响组装与环状图：环状输入用 <code>circular</code>；需要环化产物时设置 <code>--circular-only true</code>。
+- 特征注释（<code>/label</code>、<code>/gene</code>、<code>/note</code> 等）尽量在输入中保留；组装结果通常保留与片段对应的注释，具体取决于 OpenCloning 端点行为。
+- 布尔值在 <code>.etc</code> 命令行中可写 <code>true</code>/<code>false</code>；工作流向导已封装好。</p>
+<p><strong>English:</strong>
+- Inputs need a valid <code>LOCUS</code> line; the bridge has a normalization fallback for non-standard UGENE/ApE LOCUS lines.
+- Topology (<code>circular</code> / <code>linear</code>) affects assembly and circular maps: use <code>circular</code> for circular inputs; set <code>--circular-only true</code> when circular products are required.
+- Keep feature annotations (<code>/label</code>, <code>/gene</code>, <code>/note</code>, etc.) in inputs; assembly products usually carry fragment annotations, depending on OpenCloning endpoint behavior.
+- Booleans in <code>.etc</code> command lines accept <code>true</code>/<code>false</code>; wizard workflows already encapsulate them.</p>
+<h3 id="92-output-folders-and-reports">9.2 输出目录与报告 / Output Folders and Reports</h3>
+<table>
+<thead>
+<tr>
+<th>中文</th>
+<th>English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工作流默认输出：<code>&lt;package&gt;\workflow_output\&lt;timestamp&gt;\</code>（每次运行一个子目录）</td>
+<td>Default workflow output: <code>&lt;package&gt;\workflow_output\&lt;timestamp&gt;\</code> (one subfolder per run)</td>
+</tr>
+<tr>
+<td><code>oc-bridge.exe</code> 直接运行时：由 <code>--output</code> 或 <code>--out-dir</code>/<code>--prefix</code> 决定</td>
+<td>Direct <code>oc-bridge.exe</code> runs: controlled by <code>--output</code> or <code>--out-dir</code>/<code>--prefix</code></td>
+</tr>
+<tr>
+<td>报告 JSON：<code>--report FILE.json</code>（记录 OpenCloning sources/参数）</td>
+<td>Report JSON: <code>--report FILE.json</code> (records OpenCloning sources/parameters)</td>
+</tr>
+<tr>
+<td>载体图：由 <code>vd.py map -o</code> 指定；默认 <code>&lt;input&gt;_ugene_map.png</code></td>
+<td>Map: specified by <code>vd.py map -o</code>; default <code>&lt;input&gt;_ugene_map.png</code></td>
+</tr>
+<tr>
+<td>MCP 数据库：<code>UGENE\opencloning\mcp\opencloning_mcp.sqlite</code>（自动清理）</td>
+<td>MCP database: <code>UGENE\opencloning\mcp\opencloning_mcp.sqlite</code> (auto-cleaned)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="93-moving-backups-and-cleanup">9.3 移动、备份与清理 / Moving, Backups, and Cleanup</h3>
+<p><strong>中文：</strong> 整个便携包可改名/换盘/换机器；不要只移动 <code>UGENE\UGENE.ini</code> 或部分子目录。迁移前建议关闭 UGENE/网页版/MCP；清理输出可定期删除 <code>workflow_output\</code> 下的旧时间戳目录，但不要删除 <code>workflow_output\</code> 本身。若外部工具配置损坏，可运行：
+<code>UGENE\opencloning\runtime\python\python.exe UGENE\opencloning\bridge\sanitize_ugene_ini.py UGENE\UGENE.ini</code>
+然后重启 UGENE。</p>
+<p><strong>English:</strong> The whole package can be renamed/moved across drives/machines; do not move only <code>UGENE\UGENE.ini</code> or partial subfolders. Close UGENE/web app/MCP before moving. Cleanup can delete old timestamp folders under <code>workflow_output\</code>, but keep <code>workflow_output\</code> itself. If external-tool settings get corrupted, run:
+<code>UGENE\opencloning\runtime\python\python.exe UGENE\opencloning\bridge\sanitize_ugene_ini.py UGENE\UGENE.ini</code>
+then restart UGENE.</p>
+<hr />
+<h2 id="10-troubleshooting">10. 故障排查 / Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>现象 Symptom</th>
+<th>中文原因与处理</th>
+<th>English Cause and Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动器点击流程无反应或不弹向导</td>
+<td>检查便携包路径是否完整、<code>UGENE\opencloning\workflows\*.uwl</code> 是否存在；启动器已修正路径并传入 <code>-workflow-output-dir</code>。必要时直接运行 <code>启动UGENE-OpenCloning.bat</code>。</td>
+<td>Check package integrity and that <code>UGENE\opencloning\workflows\*.uwl</code> exists; launcher fixes paths and passes <code>-workflow-output-dir</code>. Alternatively run <code>启动UGENE-OpenCloning.bat</code>.</td>
+</tr>
+<tr>
+<td>打开向导仍弹出 “Choose Output Directory”</td>
+<td>使用启动器或 <code>启动UGENE-OpenCloning.bat</code>（自动传参）；或手动选一个可写目录；也可在 <code>Settings → Preferences → Workflow Designer</code> 设置默认输出目录。</td>
+<td>Use the launcher/<code>启动UGENE-OpenCloning.bat</code> (auto args), choose a writable folder manually, or set a default in <code>Settings → Preferences → Workflow Designer</code>.</td>
+</tr>
+<tr>
+<td>界面字体过大/错位</td>
+<td>使用 <code>启动UGENE-OpenCloning.bat</code> 或 Launcher 启动（<code>QT_FONT_DPI=96</code>）。</td>
+<td>Start via <code>启动UGENE-OpenCloning.bat</code> or the launcher (<code>QT_FONT_DPI=96</code>).</td>
+</tr>
+<tr>
+<td>工作流报错“tool not found”或 <code>%UCUST_OPENCLONING_BRIDGE%</code></td>
+<td>运行 <code>sanitize_ugene_ini.py</code> 清理配置后重启 UGENE；确认 <code>UGENE\opencloning\bridge\oc-bridge.exe</code> 存在。</td>
+<td>Run <code>sanitize_ugene_ini.py</code> and restart UGENE; verify <code>oc-bridge.exe</code> exists.</td>
+</tr>
+<tr>
+<td>Gibson 报 <code>No assembly with at least N bps of homology</code></td>
+<td>降低 <code>--min-homology</code>；检查片段末端是否真有同源；确认片段顺序/正反向；用 <code>info</code> 检查文件。</td>
+<td>Lower <code>--min-homology</code>; verify terminal homology, fragment order/orientation; inspect with <code>info</code>.</td>
+</tr>
+<tr>
+<td><code>These enzymes do not cut</code></td>
+<td>酶名拼写错误或输入确实无该位点；检查序列/拓扑；确认酶识别序列在输入中存在。</td>
+<td>Misspelled enzyme or no site; check sequence/topology and site presence.</td>
+</tr>
+<tr>
+<td>Golden Gate 报 <code>No ligations were found</code> / <code>Too many possible paths</code></td>
+<td>检查酶切位点与粘性末端兼容性；使用未消化片段；必要时调整末端设计，谨慎使用 <code>--allow-partial-overlap</code> 或 <code>--blunt</code>。</td>
+<td>Check enzyme sites/overhangs; use uncut fragments; adjust end design; use <code>--allow-partial-overlap</code>/<code>--blunt</code> only when intended.</td>
+</tr>
+<tr>
+<td>引物设计报 <code>No pair of annealing primers was found</code></td>
+<td>降低 <code>--min-hybridization</code> 或调整区域/Tm；检查 <code>--region</code> 的 1-based 坐标与方向；确认模板方向。</td>
+<td>Lower <code>--min-hybridization</code> or adjust region/Tm; check 1-based region and orientation.</td>
+</tr>
+<tr>
+<td><code>Could not determine molecule_type</code></td>
+<td>输入可能是非标准 LOCUS；bridge 会尝试归一化，若仍失败，用 UGENE/工具修复 LOCUS 或提供 FASTA/标准 GenBank。</td>
+<td>Input may have an unusual LOCUS; bridge tries normalization; if it still fails, fix the LOCUS in UGENE/another tool or provide FASTA/standard GenBank.</td>
+</tr>
+<tr>
+<td>本地 OpenCloning 网页打不开</td>
+<td>保持 <code>启动OpenCloningWeb.bat</code> 控制台窗口运行，查看控制台显示的实际端口；访问 <code>http://127.0.0.1:&lt;port&gt;/</code>；检查端口占用或 <code>OPENCLONING_NO_BROWSER</code>。</td>
+<td>Keep the <code>启动OpenCloningWeb.bat</code> console open and use the printed port; check <code>OPENCLONING_NO_BROWSER</code>/port conflicts.</td>
+</tr>
+<tr>
+<td>网页版特征颜色不是 Geneious</td>
+<td>确认 <code>UGENE\opencloning\web\frontend\geneious-theme.js</code> 存在且 <code>index.html</code> 在模块脚本前加载它；清除浏览器缓存/强制刷新；显式 <code>/color</code> 注释会覆盖默认映射。</td>
+<td>Verify <code>geneious-theme.js</code> exists and is loaded before the module script in <code>index.html</code>; hard-refresh/clear cache; explicit <code>/color</code> notes override defaults.</td>
+</tr>
+<tr>
+<td>OpenCloning Circular Map 无法导出图片</td>
+<td>上游 3.5.0 网页版没有直接图片导出；用 UGENE Circular View 或 <code>vd.py map</code>。</td>
+<td>Upstream 3.5.0 has no direct image export; use UGENE Circular View or <code>vd.py map</code>.</td>
+</tr>
+<tr>
+<td><code>vd.py map</code> 报找不到 UGENE 或 UGENE 已运行</td>
+<td>确认 Windows、便携包内 <code>UGENE\ugeneui.exe</code> 存在；关闭已打开的 UGENE 窗口后再试；线性序列不支持环状视图，会自动回退 <code>plasmid-map</code>。</td>
+<td>Verify Windows and bundled <code>ugeneui.exe</code>; close any running UGENE window; linear inputs fall back to <code>plasmid-map</code>.</td>
+</tr>
+<tr>
+<td><code>vd.py map</code> PNG 被裁剪/缺标签</td>
+<td>调整 <code>--rotation</code>（例如 315）；确认输入是环状且注释含 <code>/label</code>；增大 <code>--scale</code> 或指定 <code>--width/--height</code> 保持宽高比。</td>
+<td>Adjust <code>--rotation</code> (e.g. 315); ensure circular input with <code>/label</code>; increase <code>--scale</code> or set <code>--width/--height</code> with same aspect ratio.</td>
+</tr>
+<tr>
+<td>MCP 客户端连接失败</td>
+<td>先运行 <code>启动OpenCloningMCP.bat</code>；使用 <code>http://localhost:8002/mcp</code>（不是 127.0.0.1）；检查端口/防火墙；重启客户端。</td>
+<td>Start <code>启动OpenCloningMCP.bat</code> first; use <code>http://localhost:8002/mcp</code> (not 127.0.0.1); check port/firewall; restart client.</td>
+</tr>
+<tr>
+<td>UGENE 与网页/CLI 同时运行异常</td>
+<td>不要同时运行 <code>ugeneui.exe</code> 和 <code>ugenecl.exe</code>；网页版与 bridge 可共享运行时但避免同时写入相同输出文件。</td>
+<td>Never run <code>ugeneui.exe</code> and <code>ugenecl.exe</code> together; web app and bridge share the runtime but avoid writing the same outputs concurrently.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-limitations-cautions-and-disclaimers">11. 限制、注意事项与免责声明 / Limitations, Cautions, and Disclaimers</h2>
+<p><strong>中文：</strong>
+1. <strong>In-silico only / 仅计算模拟：</strong> 本工具用于设计、模拟与验证；结果需通过实际 PCR、酶切、连接/组装、转化和测序确认。
+2. <strong>GenBank 不保存粘末端元数据：</strong> OpenCloning 的 sticky-end overhang 信息不会写入 GenBank；因此不要先把 <code>digest</code> 产生的 GenBank 文件串联到粘末端 <code>ligation</code>，限制性组装请使用 Golden Gate 工作流（原始未切片段 + 酶），或使用导出/策略 JSON 保留完整信息。
+3. <strong>CRISPR / Gateway 等高级流程：</strong> CRISPR 仅提供 OpenCloning HDR 模拟（需用户提供 guide）；Gateway 需正确的 att 位点结构；结果依赖输入序列与参数。
+4. <strong>离线限制：</strong> pLannotate 自动注释、Assembler、Addgene/NCBI 在线导入需要网络或外部服务，默认禁用；本地网页版仅提供离线功能。
+5. <strong>MCP 实验性：</strong> <code>opencloning-mcp 0.1.0</code> 是上游 proof-of-concept，工具接口/行为可能变化；技能 + CLI 不依赖 MCP。
+6. <strong>外部工具与数据库：</strong> UGENE 的比对/NGS 外部工具需单独安装；本包只内置 OpenCloning/Python 相关依赖。
+7. <strong>非官方项目：</strong> 本包为社区构建，与 UniPro/UGENE、Geneious、OpenCloning 官方无隶属或背书关系；UGENE 为 GPL-2.0，OpenCloning 为 MIT，Geneious 为权利人商标（配色主题仅为迁移便利的近似设置）。</p>
+<p><strong>English:</strong>
+1. <strong>In-silico only:</strong> this tool is for design, simulation, and verification; confirm results by real PCR, digestion, ligation/assembly, transformation, and sequencing.
+2. <strong>GenBank does not preserve sticky-end metadata:</strong> OpenCloning overhang metadata is not written to GenBank, so do not chain <code>digest</code> GenBank outputs into sticky-end <code>ligation</code>; use the Golden Gate workflow (original uncut fragments + enzyme) or retain strategy JSON for full metadata.
+3. <strong>Advanced methods (CRISPR/Gateway/etc.):</strong> CRISPR provides OpenCloning HDR simulation only (user-supplied guides); Gateway requires correct att-site architecture; results depend on input sequences and parameters.
+4. <strong>Offline limits:</strong> pLannotate automatic annotation, Assembler, and Addgene/NCBI online imports require network/external services and are disabled by default; the local web app offers offline features only.
+5. <strong>Experimental MCP:</strong> <code>opencloning-mcp 0.1.0</code> is an upstream proof-of-concept; tool interfaces/behavior may change. Skill + CLI does not depend on MCP.
+6. <strong>External tools/databases:</strong> UGENE alignment/NGS external tools must be installed separately; this package bundles only OpenCloning/Python dependencies.
+7. <strong>Unofficial project:</strong> community build, not affiliated with or endorsed by UniPro/UGENE, Geneious, or OpenCloning. UGENE is GPL-2.0, OpenCloning is MIT, and Geneious is a trademark of its owner (the color theme is a convenience approximation).</p>
+<hr />
+<h2 id="12-appendices">12. 附录 / Appendices</h2>
+<h3 id="a-appendix-a-common-paths-and-shortcuts">附录 A：常用路径与快捷方式 / Appendix A: Common Paths and Shortcuts</h3>
+<table>
+<thead>
+<tr>
+<th>中文</th>
+<th>English</th>
+<th>路径 Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动器</td>
+<td>Launcher</td>
+<td><code>UGENE-OpenCloning-Launcher.exe</code></td>
+</tr>
+<tr>
+<td>启动 UGENE</td>
+<td>Launch UGENE</td>
+<td><code>启动UGENE-OpenCloning.bat</code></td>
+</tr>
+<tr>
+<td>启动本地 OpenCloning 网页</td>
+<td>Launch OpenCloning web app</td>
+<td><code>启动OpenCloningWeb.bat</code> / <code>OpenCloning Web.lnk</code></td>
+</tr>
+<tr>
+<td>启动 MCP</td>
+<td>Start MCP</td>
+<td><code>启动OpenCloningMCP.bat</code></td>
+</tr>
+<tr>
+<td>安装技能</td>
+<td>Install skills</td>
+<td><code>安装vector-design技能.bat</code></td>
+</tr>
+<tr>
+<td>创建快捷方式</td>
+<td>Create shortcuts</td>
+<td><code>创建快捷方式.bat</code></td>
+</tr>
+<tr>
+<td>CLI bridge</td>
+<td>CLI bridge</td>
+<td><code>UGENE\opencloning\bridge\oc-bridge.exe</code></td>
+</tr>
+<tr>
+<td>内置 Python</td>
+<td>Bundled Python</td>
+<td><code>UGENE\opencloning\runtime\python\python.exe</code></td>
+</tr>
+<tr>
+<td>示例输入</td>
+<td>Example inputs</td>
+<td><code>UGENE\opencloning\examples\</code></td>
+</tr>
+<tr>
+<td>工作流模板</td>
+<td>Workflow templates</td>
+<td><code>UGENE\opencloning\workflows\</code> / <code>UGENE\data\workflow_samples\OpenCloning\</code></td>
+</tr>
+<tr>
+<td>离线手册</td>
+<td>Offline manual</td>
+<td><code>manual\index.html</code></td>
+</tr>
+<tr>
+<td>工作流输出</td>
+<td>Workflow output</td>
+<td><code>workflow_output\&lt;timestamp&gt;\</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="b-geneious-appendix-b-common-geneious-colors-excerpt">附录 B：常用 Geneious 配色（节选）/ Appendix B: Common Geneious Colors (Excerpt)</h3>
+<table>
+<thead>
+<tr>
+<th>特征类型 Feature type</th>
+<th>颜色 Color</th>
+<th>说明 Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CDS</td>
+<td><code>#FFFF00</code></td>
+<td>黄色 / yellow</td>
+</tr>
+<tr>
+<td>promoter</td>
+<td><code>#BAFF00</code></td>
+<td>黄绿色 / yellow-green</td>
+</tr>
+<tr>
+<td>terminator</td>
+<td><code>#FF5300</code></td>
+<td>橙色 / orange</td>
+</tr>
+<tr>
+<td>RBS</td>
+<td><code>#50B3FF</code></td>
+<td>蓝色（借用 rep_origin）/ blue (borrowed from rep_origin)</td>
+</tr>
+<tr>
+<td>rep_origin / oriT</td>
+<td><code>#50B3FF</code></td>
+<td>蓝色 / blue</td>
+</tr>
+<tr>
+<td>protein_bind / misc_binding</td>
+<td><code>#B46400</code></td>
+<td>棕色 / brown</td>
+</tr>
+<tr>
+<td>misc_feature / Region</td>
+<td><code>#AAAAAA</code></td>
+<td>灰色 / gray</td>
+</tr>
+<tr>
+<td>source</td>
+<td><code>#0000FF</code></td>
+<td>蓝色，默认可见 / blue, visible by default</td>
+</tr>
+<tr>
+<td>gene</td>
+<td><code>#00B200</code></td>
+<td>绿色 / green</td>
+</tr>
+<tr>
+<td>regulatory / enhancer / operon</td>
+<td><code>#0EA089</code></td>
+<td>蓝绿 / teal</td>
+</tr>
+<tr>
+<td>primer / primer_bind</td>
+<td><code>#007C00</code></td>
+<td>深绿 / dark green</td>
+</tr>
+<tr>
+<td>misc_RNA</td>
+<td><code>#FF0064</code></td>
+<td>粉红 / magenta</td>
+</tr>
+<tr>
+<td>rRNA</td>
+<td><code>#FF0000</code></td>
+<td>红色 / red</td>
+</tr>
+<tr>
+<td>TATA_signal / CAAT_signal / GC_signal</td>
+<td><code>#00CCCC</code></td>
+<td>青色 / cyan</td>
+</tr>
+<tr>
+<td>repeat_region / LTR / mobile_element / transposon</td>
+<td><code>#E7960A</code></td>
+<td>琥珀色 / amber</td>
+</tr>
+</tbody>
+</table>
+<p>完整映射见 <code>skill/plasmid-map/scripts/apply_geneious_theme.py</code> 与 <code>UGENE.ini</code>。 / Full mapping: <code>apply_geneious_theme.py</code> and <code>UGENE.ini</code>.</p>
+<h3 id="c-appendix-c-glossary">附录 C：术语表 / Appendix C: Glossary</h3>
+<table>
+<thead>
+<tr>
+<th>术语 Term</th>
+<th>中文解释</th>
+<th>English Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GenBank</td>
+<td>NCBI 序列记录格式，保存序列、拓扑与特征注释</td>
+<td>NCBI sequence format with sequence, topology, and feature annotations</td>
+</tr>
+<tr>
+<td>in-silico</td>
+<td>计算机模拟（干实验）</td>
+<td>Computer simulation</td>
+</tr>
+<tr>
+<td>Gibson assembly</td>
+<td>利用末端同源序列将多个 DNA 片段等温组装的方法</td>
+<td>Isothermal assembly of fragments sharing terminal homology</td>
+</tr>
+<tr>
+<td>Golden Gate</td>
+<td>利用 IIS 型限制性酶产生粘性末端并进行定向连接</td>
+<td>Type IIS restriction enzyme digestion with directional ligation</td>
+</tr>
+<tr>
+<td>In-Fusion</td>
+<td>基于末端同源的设计/连接方法</td>
+<td>Homology-based fragment assembly method</td>
+</tr>
+<tr>
+<td>Gateway</td>
+<td>基于 att 位点重组的克隆体系（BP/LR）</td>
+<td>att-site recombination cloning system (BP/LR)</td>
+</tr>
+<tr>
+<td>CRISPR HDR</td>
+<td>CRISPR 引导的同源定向修复模拟</td>
+<td>CRISPR guide-directed homology-directed repair simulation</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>Model Context Protocol，供 AI 客户端调用工具的协议</td>
+<td>Model Context Protocol for AI tool calling</td>
+</tr>
+<tr>
+<td>bridge / 桥接层</td>
+<td>本包把 UGENE 外部工具与 OpenCloning 后端连接的命令行层</td>
+<td>Command-line layer connecting UGENE external tools to OpenCloning</td>
+</tr>
+<tr>
+<td>Workflow Designer</td>
+<td>UGENE 的可视化流程编辑器</td>
+<td>UGENE visual workflow editor</td>
+</tr>
+<tr>
+<td>Circular View</td>
+<td>UGENE 的环状 DNA 视图</td>
+<td>UGENE circular DNA view</td>
+</tr>
+<tr>
+<td>.lnk</td>
+<td>Windows 快捷方式</td>
+<td>Windows shortcut</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d-appendix-d-provenance-and-licenses">附录 D：相关法规、来源与许可证 / Appendix D: Provenance and Licenses</h3>
+<ul>
+<li><strong>UGENE 53.1</strong> — GPL-2.0；上游：<a href="https://github.com/ugeneunipro/ugene">https://github.com/ugeneunipro/ugene</a>；fork：<a href="https://github.com/firewelly/ugene">https://github.com/firewelly/ugene</a>。</li>
+<li><strong>OpenCloning 3.5.0</strong> — MIT；上游：<a href="https://github.com/OpenCloning/OpenCloning">https://github.com/OpenCloning/OpenCloning</a>；fork：<a href="https://github.com/firewelly/OpenCloning">https://github.com/firewelly/OpenCloning</a>。</li>
+<li><strong>本项目统一仓库 / Unified project repository:</strong> <a href="https://github.com/firewelly/ugene-opencloning">https://github.com/firewelly/ugene-opencloning</a>。</li>
+<li><strong>上游功能提案 / Upstream feature proposal:</strong> <a href="https://github.com/ugeneunipro/ugene/issues/2054">https://github.com/ugeneunipro/ugene/issues/2054</a>。</li>
+<li><strong>文献复现报告 / Literature reproduction report:</strong> 项目仓库 <code>repro/report/UGENE_OpenCloning_St4CL1_Report.pdf</code>（英文）。</li>
+<li>本手册仅作为便携包的使用说明；如与官方文档冲突，以对应版本官方文档和许可证为准。 / This manual is a usage guide for the portable package; where it conflicts with official docs, the corresponding official docs and licenses govern.</li>
+</ul>
+<hr />
+<p><em>文档结束 / End of document.</em></p>
+</div></body></html>
