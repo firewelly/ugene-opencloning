@@ -7,6 +7,8 @@ skills + optional OpenCloning MCP server; bundled with a Geneious-style color th
 Both builds contain the same `UGENE/` tree (UGENE binaries, `opencloning/` runtime, workflows, skills, web app, docs);
 only the launcher and helper scripts differ per platform (`*.exe`/`*.bat` on Windows, `*.sh` + Tkinter on Linux).
 
+> - **Detailed single-file HTML manual (Chinese, screenshots, step-by-step, embedded manuals):** `UGENE-OpenCloning-Portable-Manual.html`
+
 ## What's in the folder
 
 ```

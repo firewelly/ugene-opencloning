@@ -109,6 +109,9 @@ def main() -> int:
         shutil.copy2(launcher_exe, DIST / "UGENE-OpenCloning-Launcher.exe")
     if (ROOT / "manual").is_dir():
         copy_tree(ROOT / "manual", DIST / "manual", ignore=ignore_pyc)
+    single_manual = ROOT / "docs" / "UGENE-OpenCloning-Portable-Manual.html"
+    if single_manual.is_file():
+        shutil.copy2(single_manual, DIST / "UGENE-OpenCloning-Portable-Manual.html")
     (DIST / "创建快捷方式.bat").write_text(
         "@echo off\n"
         "setlocal\n"

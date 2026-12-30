@@ -34,6 +34,10 @@ through "external tool elements" to accomplish vector design tasks. All common w
 
 ## Documentation
 
+- **Detailed single-file HTML manual (Chinese, screenshots + step-by-step + embedded manuals, 2026-12-30):**
+  [UGENE-OpenCloning-Portable-Manual.html](UGENE-OpenCloning-Portable-Manual.html) — self-contained
+  (inline CSS/JS, embedded screenshots, embedded UGENE/OpenCloning Chinese manuals, portable docs,
+  and full text of the official English manuals); searchable, offline-ready.
 - **Bilingual User Manual (Chinese–English, 2026-12-30):**
   [PDF](docs/USER_MANUAL_BILINGUAL.pdf) · [HTML](docs/USER_MANUAL_BILINGUAL.html) ·
   [Markdown](docs/USER_MANUAL_BILINGUAL.md) — a detailed guide to UGENE, OpenCloning, their
