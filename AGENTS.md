@@ -115,7 +115,7 @@ able to send directly to the local OpenCloning web app from UGENE, including:
 - send a selected feature/annotation (e.g. ``St4CL1``) to OpenCloning;
 - optionally preserve annotations / circular topology / source names.
 
-### 4.1 OpenCloning-side receiving interface (not implemented yet)
+### 4.1 OpenCloning-side receiving interface (implemented 2026-12-30)
 
 Local web app (`UGENE/opencloning/web/opencloning_web.py`, bundled FastAPI +
 built React frontend) needs a receiver API, for example:
@@ -138,7 +138,7 @@ built React frontend) needs a receiver API, for example:
 - Security: bind only to `127.0.0.1`; use one-time tokens; never expose an
   arbitrary local-file-read endpoint.
 
-### 4.2 Bridge / CLI helper (not implemented yet)
+### 4.2 Bridge / CLI helper (implemented 2026-12-30)
 
 Add to `bridge/opencloning_bridge.py` (exposed through `oc-bridge.exe` and
 optionally `vd.py`), e.g.:
@@ -158,6 +158,22 @@ oc-bridge.exe send-web --input FILE.gb --circular true --no-browser
   auto-next port); POST to `/api/ugene/import` or seed URL; open browser;
   print JSON `{ok, url, file, length, circular}`.
 - Input validation + clear errors; supports GenBank/FASTA.
+
+**Implementation status (2026-12-30):** implemented in
+  `config/web/ugene_receiver.py` (router mounted by `config/web/opencloning_web.py`),
+  rebuilt frontend `config/web/frontend`, and source changes in
+  `sources/OpenCloning/js` (`useUrlParamsLoader.js`, `useUgeneInbox.js`,
+  `apps/opencloning/src/App.jsx`). Endpoints: `POST /api/ugene/import`,
+  `GET /api/ugene/inbox`, `GET /api/ugene/job/{token}.json`,
+  `GET /api/ugene/ping`, `GET /api/ugene/status`. Frontend loads seeded URL
+  `/?ugene_import=<token>` and open tabs auto-import via inbox polling every 2s.
+  Implemented in `bridge/send_web.py` wired into `bridge/opencloning_bridge.py`
+  (`oc-bridge.exe send-web --input FILE [--feature LABEL | --region START..END]
+  [--circular true|false] [--source-name NAME] [--port 8000] [--url ...]
+  [--no-browser]`). Auto-starts hidden local web server on first use; tested with
+  whole plasmid (6862 bp), feature St4CL1 (1626 bp), feature KanR (816 bp,
+  reverse-complemented), region 188..1813, error handling, URL seed load and live
+  inbox polling in headless Edge. E2E receiver check added to `tests/e2e_test.py`.
 
 ### 4.3 UGENE-side triggers
 

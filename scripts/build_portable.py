@@ -52,7 +52,7 @@ def main() -> int:
     print("copying bundled runtime and bridge")
     copy_tree(ROOT / "runtime" / "python", oc / "runtime" / "python")
     (oc / "bridge").mkdir(parents=True, exist_ok=True)
-    for name in ("oc-bridge.exe", "oc-bridge.cmd", "opencloning_bridge.py", "OcBridgeLauncher.cs"):
+    for name in ("oc-bridge.exe", "oc-bridge.cmd", "opencloning_bridge.py", "send_web.py", "OcBridgeLauncher.cs"):
         shutil.copy2(ROOT / "bridge" / name, oc / "bridge" / name)
 
     print("installing UGENE configs and sample workflow")

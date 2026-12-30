@@ -88,9 +88,21 @@ def main() -> int:
     threading.Thread(target=_open_when_ready, args=(url,), daemon=True).start()
 
     import uvicorn
+    from fastapi import FastAPI
+    from opencloning.main import app as opencloning_app
+
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    from ugene_receiver import router as ugene_router
+
+    # Wrapper app: local UGENE receiver endpoints are matched before the
+    # bundled OpenCloning FastAPI app (which serves API + built frontend).
+    app = FastAPI(title="OpenCloning local (with UGENE receiver)")
+    app.include_router(ugene_router)
+    app.mount("/", opencloning_app)
 
     uvicorn.run(
-        "opencloning.main:app",
+        app,
         host="127.0.0.1",
         port=port,
         log_level="info",

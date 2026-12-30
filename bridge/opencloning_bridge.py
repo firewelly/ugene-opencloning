@@ -825,6 +825,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--output", help="Write primers JSON to this file")
     p.set_defaults(func=cmd_primers)
 
+    from send_web import add_send_web_parser
+
+    add_send_web_parser(sub)
+
     return parser
 
 

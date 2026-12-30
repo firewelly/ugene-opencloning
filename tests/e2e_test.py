@@ -579,6 +579,8 @@ def test_portable() -> None:
         DIST / "UGENE" / "CustomExternalToolConfig" / "opencloning_bridge.xml",
         DIST / "UGENE" / "opencloning" / "bridge" / "oc-bridge.exe",
         DIST / "UGENE" / "opencloning" / "bridge" / "opencloning_bridge.py",
+        DIST / "UGENE" / "opencloning" / "bridge" / "send_web.py",
+        DIST / "UGENE" / "opencloning" / "web" / "ugene_receiver.py",
         DIST / "UGENE" / "opencloning" / "runtime" / "python" / "python.exe",
         DIST / "UGENE" / "opencloning" / "runtime" / "python" / "Lib" / "site-packages" / "opencloning" / "main.py",
         DIST / "UGENE" / "opencloning" / "web" / "opencloning_web.py",
@@ -768,12 +770,32 @@ def test_web(tmp: Path) -> None:
             enzymes = urllib.request.urlopen(base + "/restriction_enzyme_list", timeout=15).read().decode("utf-8")
             ver = json.loads(urllib.request.urlopen(base + "/version", timeout=5).read().decode("utf-8"))
             asset_bytes = urllib.request.urlopen(base + asset_match.group(1), timeout=15).read() if asset_match else b""
+            ping = json.loads(urllib.request.urlopen(base + "/api/ugene/ping", timeout=5).read().decode("utf-8"))
+            demo = (FIXTURES / "demo_vector.gb").read_bytes()
+            boundary = "----e2ereceiver"
+            NL = chr(13) + chr(10)
+            mp = (
+                f'--{boundary}{NL}Content-Disposition: form-data; name="source_name"{NL}{NL}E2E_Receiver{NL}'
+                f'--{boundary}{NL}Content-Disposition: form-data; name="file"; filename="demo_vector.gb"{NL}'
+                f'Content-Type: application/octet-stream{NL}{NL}'
+            ).encode("utf-8") + demo + f'{NL}--{boundary}--{NL}'.encode("utf-8")
+            req = urllib.request.Request(
+                base + "/api/ugene/import", data=mp,
+                headers={"Content-Type": f"multipart/form-data; boundary={boundary}"}, method="POST"
+            )
+            imported = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))
+            job = json.loads(urllib.request.urlopen(base + f"/api/ugene/job/{imported['token']}.json", timeout=15).read().decode("utf-8"))
+            receiver_ok = (
+                ping.get("ugene_receiver") is True and imported.get("ok") is True
+                and imported.get("sequences") == 1 and bool(job.get("sequences")) and bool(job.get("sources"))
+            )
             ok = (
                 '<div id="root">' in body and asset_match and len(asset_bytes) > 1_000_000
                 and cfg.get("backendUrl") == "/" and cfg.get("enablePlannotate") is False
                 and "BsaI" in enzymes and ver.get("backend_version") == "3.5.0"
+                and receiver_ok
             )
-            detail = f"asset={asset_match.group(1) if asset_match else None} cfg={cfg} enzymes_has_BsaI={'BsaI' in enzymes} ver={ver}"
+            detail = f"asset={asset_match.group(1) if asset_match else None} cfg={cfg} enzymes_has_BsaI={'BsaI' in enzymes} ver={ver} receiver={receiver_ok}"
     finally:
         if proc.poll() is None:
             proc.terminate()
