@@ -2,9 +2,8 @@
 """send-web: send a vector, feature or region to the local OpenCloning web app.
 
 Used by ``oc-bridge.exe send-web ...`` (wired from ``opencloning_bridge.py``)
-and by Workflow Designer / AGENTS integrations. The receiver API lives in
-``UGENE/opencloning/web/ugene_receiver.py`` and is served by the bundled local
-OpenCloning web app.
+and by desktop-tool / workflow integrations. It uses the generic OpenCloning
+local import API served by the bundled local web app under ``/local_import``.
 """
 
 from __future__ import annotations
@@ -191,11 +190,11 @@ def _send_payload(args):
 
 def _probe_receiver(base_url: str, timeout: float = 1.0) -> bool:
     try:
-        with urllib.request.urlopen(base_url.rstrip("/") + "/api/ugene/ping", timeout=timeout) as resp:
+        with urllib.request.urlopen(base_url.rstrip("/") + "/local_import/ping", timeout=timeout) as resp:
             if resp.status != 200:
                 return False
             payload = json.loads(resp.read().decode("utf-8"))
-            return bool(payload.get("ok") and payload.get("ugene_receiver"))
+            return bool(payload.get("ok") and payload.get("local_import"))
     except Exception:  # noqa: BLE001
         return False
 
@@ -282,7 +281,7 @@ def _post_multipart_import(base_url: str, fields: dict, filename: str, data: byt
     parts.append(f"\r\n--{boundary}--\r\n".encode("utf-8"))
     body = b"".join(parts)
     req = urllib.request.Request(
-        base_url.rstrip("/") + "/api/ugene/import",
+        base_url.rstrip("/") + "/local_import/import",
         data=body,
         headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
         method="POST",

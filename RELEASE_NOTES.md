@@ -1,8 +1,8 @@
-# UGENE 53.1 + OpenCloning 3.5.0 + Geneious-style Portable — Release Notes v1.0.0
+# UGENE 53.1 + OpenCloning 3.5.0 + Geneious-style Portable — Release Notes v1.1.0
 
-Release date: 2026-12-28
+Release date: 2026-12-30
 Baseline: UGENE 53.1 official portable (GPL-2.0) + OpenCloning 3.5.0 (MIT)
-Platforms: Windows x64 (.zip) and Linux x86_64 (.tar.gz), no installation required
+Platform: Windows x64 (.zip), no installation required. The Linux x86_64 asset from v1.0.0 remains available on the v1.0.0 release.
 
 ## What this package is
 
@@ -13,6 +13,19 @@ plasmid construction, together with a Geneious Prime-style annotation theme and 
   Gibson Assembly (2 / 3 fragments), Golden Gate / restriction-ligation (2 / 3 fragments), PCR,
   Restriction Digest, In-Fusion Assembly (2 fragments), Homologous Recombination, Gateway (BP/LR),
   and CRISPR HDR.
+- **Native UGENE → OpenCloning send actions** (`UGENE/plugins/opencloning.dll`):
+  the **OpenCloning** submenu in the UGENE **Actions** menu and in the right-click
+  menus of sequence views, circular views and the annotations tree sends the whole
+  vector (with annotations + topology), selected sequence region(s), or selected
+  feature(s) directly to the local OpenCloning web app. Minus-strand features are
+  reverse-complemented and feature types/qualifiers are preserved. The first send
+  starts the bundled local web server automatically if needed; the original UGENE
+  document is never modified.
+- **Generic OpenCloning local-import API** (`/local_import/import`, `/inbox`,
+  `/job/{token}.json`, `/ack`, `/ping`, `/status`; opt-in via
+  `ENABLE_LOCAL_IMPORT=1` in upstream OpenCloning, enabled by the portable local
+  web app). Open tabs poll the inbox every 2 seconds and import automatically;
+  `oc-bridge send-web` uses the same API for scripts and automation.
 - **`oc-bridge.exe` (Windows) / `oc-bridge` (Linux) / `vd.py bridge` CLI** (offline, in-process OpenCloning calls):
   `doctor`, `info`, `digest`, `gibson`, `restriction-ligation`, `in-fusion`, `in-vivo`,
   `homologous-recombination`, `gateway`, `crispr`, `cre-lox`, `ligation`, `pcr`, `primers`
@@ -38,10 +51,40 @@ plasmid construction, together with a Geneious Prime-style annotation theme and 
 - **Offline manual**: rebuilt from the English documentation set (UGENE User Manual, OpenCloning docs,
   customization manual, portable guide, release notes, and skills).
 
+## What's new in v1.1.0 (2026-12-30)
+
+1. **Native UGENE 53.1 plugin**: `Actions ▸ OpenCloning` and right-click context menu
+   actions in sequence views, circular views and the annotations tree:
+   - **Send vector '<name>' to OpenCloning** — whole sequence, all annotations and
+     circular/linear topology preserved;
+   - **Send region START..END to OpenCloning** — selected sequence region(s), linear,
+     with overlapping annotations clipped to local coordinates;
+   - **Send feature '<label>' to OpenCloning** (or **Send N features...**) — selected
+     annotation(s), feature key and qualifiers preserved, minus-strand features
+     reverse-complemented.
+   The plugin writes a temporary GenBank file and invokes the bundled
+   `ugene/opencloning/bridge/oc-bridge.exe send-web`, auto-starting the local
+   OpenCloning web server if it is not already running.
+2. **Generic local import API in OpenCloning** (also submitted upstream as
+   https://github.com/OpenCloning/OpenCloning/pull/359): `/local_import/ping`,
+   `/local_import/import`, `/local_import/inbox`, `/local_import/job/{token}.json`,
+   `/local_import/ack/{token}`, `/local_import/status`; frontend inbox polling and
+   `/?local_import=<token>` seed URL. Disabled by default upstream, enabled in the
+   portable local web app.
+3. **Generic bridge command**: `oc-bridge send-web --input FILE [--feature LABEL |
+   --region START..END] [--circular true|false] [--source-name NAME] [--port ...]
+   [--url ...] [--no-browser]`.
+4. **Bug fix**: multi-record GenBank parsing no longer forces records after a
+   circular record to be circular; per-record topology is preserved
+   (`opencloning.dna_functions.custom_file_parser`, with regression test).
+5. **Verification**: `tests/e2e_test.py` 166/166 checks (including plugin artifact
+   and local-import checks); OpenCloning local-import unit tests 11 passed; UGENE UI
+   verified with vector, region and negative-strand feature sends.
+
 ## Package contents
 
 ```
-UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0/
+UGENE-53.1-OpenCloning-Geneious-Portable-v1.1.0/
 ├── UGENE-OpenCloning-Launcher.exe   Graphical launcher (10 workflows, local web app, tools; 8 languages)
 ├── 启动UGENE-OpenCloning.bat        Launch UGENE (QT_FONT_DPI=96, non-tabbed windows, workflow_output)
 ├── 启动OpenCloningWeb.bat           Launch the local OpenCloning web app
@@ -60,6 +103,7 @@ UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0/
     ├── UGENE.ini                    Geneious colors, non-tabbed windows, feature-label settings
     ├── ExternalToolConfig/oc_*.etc  10 OpenCloning external-tool elements
     ├── data/workflow_samples/OpenCloning/*.uwl  10 wizard workflow templates
+    ├── plugins/opencloning.dll + opencloning.plugin  Native UGENE OpenCloning plugin (Actions / right-click)
     └── opencloning/
         ├── bridge/                  oc-bridge.exe + opencloning_bridge.py
         ├── runtime/python/          Bundled Python 3.12 + opencloning 3.5.0 + opencloning-mcp
@@ -102,9 +146,10 @@ Python runtime (`UGENE/opencloning/runtime/python/bin/python3`) and Tkinter laun
 4. **English documentation throughout**: README-Portable, CUSTOMIZATION_MANUAL, RELEASE_NOTES,
    offline manual, skills, design documents, and the reproduction report/PDF in the project repository.
 5. **Verified end-to-end**:
-   - Windows (previous Windows build verification): `tests/e2e_test.py` 163/163 checks passed (bridge CLI,
-     workflows, runtime, relocation, web app, MCP, release ZIP CRC/key files); `tests/e2e_gui_test.py`
-     24/24 GUI checks passed (8 languages, 10 workflow wizards, local OpenCloning web button).
+   - Windows (v1.1.0 rebuild): `tests/e2e_test.py` 166/166 checks passed (bridge CLI,
+     workflows, runtime, relocation, web app, MCP, release ZIP CRC/key files, plugin
+     artifacts); `tests/e2e_gui_test.py` 24/24 GUI checks passed (8 languages, 10 workflow
+     wizards, local OpenCloning web button).
    - Linux: `tests/e2e_linux_test.py` 178/178 checks passed (bridge CLI, `.etc` end-to-end, workflow
      templates, portable integrity/permissions, relocation, `ugenecl` headless, local web app, MCP
      server, release `.tar.gz`).
@@ -148,5 +193,5 @@ Python runtime (`UGENE/opencloning/runtime/python/bin/python3`) and Tkinter laun
 
 ## Release artifacts
 
-- Windows: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0.zip`
-- Linux: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64.tar.gz`
+- Windows v1.1.0: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.1.0.zip`
+- Linux v1.0.0: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64.tar.gz` (available on the v1.0.0 release)

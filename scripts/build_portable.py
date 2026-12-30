@@ -28,6 +28,28 @@ def copy_tree(src: Path, dst: Path, *, ignore=None) -> None:
     shutil.copytree(src, dst, ignore=ignore, dirs_exist_ok=True)
 
 
+
+def clear_directory(path: Path) -> None:
+    """Remove a directory tree, tolerating folders held as cwd by a browser.
+
+    A browser opened from the local OpenCloning web app may keep
+    ``UGENE/opencloning/web`` as its current working directory, which prevents
+    removing/renaming that single folder on Windows. Clear everything we can
+    and leave such an empty locked folder so the build can repopulate it.
+    """
+    for child in list(path.iterdir()):
+        if child.is_dir():
+            try:
+                shutil.rmtree(child)
+            except PermissionError:
+                clear_directory(child)
+        else:
+            try:
+                child.unlink()
+            except PermissionError:
+                pass
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--force", action="store_true", help="Delete existing dist/UGENE-OpenCloning-Portable first")
@@ -42,7 +64,11 @@ def main() -> int:
         if not args.force:
             print(f"{DIST} exists; pass --force to rebuild it", file=sys.stderr)
             return 2
-        shutil.rmtree(DIST)
+        try:
+            shutil.rmtree(DIST)
+        except PermissionError:
+            print(f"{DIST} has a locked subfolder; clearing contents in place")
+            clear_directory(DIST)
 
     print(f"copying UGENE app from {ugene_app} -> {DIST / 'UGENE'}")
     copy_tree(ugene_app, DIST / "UGENE")
@@ -64,6 +90,14 @@ def main() -> int:
     (ug / "ExternalToolConfig").mkdir(parents=True, exist_ok=True)
     for etc in (ROOT / "config" / "ExternalToolConfig").glob("*.etc"):
         shutil.copy2(etc, ug / "ExternalToolConfig" / etc.name)
+    print("installing UGENE OpenCloning plugin")
+    plugin_source = ROOT / "config" / "ugene_plugins"
+    if plugin_source.is_dir():
+        (ug / "plugins").mkdir(parents=True, exist_ok=True)
+        for plugin_file in sorted(plugin_source.iterdir()):
+            if plugin_file.is_file() and plugin_file.suffix.lower() in (".dll", ".plugin", ".license"):
+                shutil.copy2(plugin_file, ug / "plugins" / plugin_file.name)
+
     (oc / "workflows").mkdir(parents=True, exist_ok=True)
     samples_dir = ug / "data" / "workflow_samples" / "OpenCloning"
     samples_dir.mkdir(parents=True, exist_ok=True)

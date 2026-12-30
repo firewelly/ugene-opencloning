@@ -71,6 +71,7 @@ def main() -> int:
     os.environ.setdefault("SHOW_APP_BAR", "true")
     os.environ.setdefault("ENABLE_PLANNOTATE", "false")
     os.environ.setdefault("ENABLE_ASSEMBLER", "false")
+    os.environ.setdefault("ENABLE_LOCAL_IMPORT", "1")
 
     try:
         start_port = int(os.environ.get("OPENCLONING_WEB_PORT", "8000"))
@@ -88,21 +89,9 @@ def main() -> int:
     threading.Thread(target=_open_when_ready, args=(url,), daemon=True).start()
 
     import uvicorn
-    from fastapi import FastAPI
-    from opencloning.main import app as opencloning_app
-
-    if str(HERE) not in sys.path:
-        sys.path.insert(0, str(HERE))
-    from ugene_receiver import router as ugene_router
-
-    # Wrapper app: local UGENE receiver endpoints are matched before the
-    # bundled OpenCloning FastAPI app (which serves API + built frontend).
-    app = FastAPI(title="OpenCloning local (with UGENE receiver)")
-    app.include_router(ugene_router)
-    app.mount("/", opencloning_app)
 
     uvicorn.run(
-        app,
+        "opencloning.main:app",
         host="127.0.0.1",
         port=port,
         log_level="info",

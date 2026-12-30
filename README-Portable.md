@@ -7,6 +7,8 @@ skills + optional OpenCloning MCP server; bundled with a Geneious-style color th
 Both builds contain the same `UGENE/` tree (UGENE binaries, `opencloning/` runtime, workflows, skills, web app, docs);
 only the launcher and helper scripts differ per platform (`*.exe`/`*.bat` on Windows, `*.sh` + Tkinter on Linux).
 
+> - **Detailed single-file HTML manual (Chinese, screenshots, step-by-step, embedded manuals):** `UGENE-OpenCloning-Portable-Manual.html`
+
 ## What's in the folder
 
 ```
@@ -31,6 +33,7 @@ UGENE-OpenCloning-Portable\
     ├── CustomExternalToolConfig\opencloning_bridge.xml
     ├── ExternalToolConfig\oc_*.etc  ← 10 OpenCloning external tool elements
     ├── data\workflow_samples\OpenCloning\*.uwl  ← 10 wizard-style workflow templates
+    ├── plugins\opencloning.dll + opencloning.plugin  ← native UGENE → OpenCloning context-menu actions
     └── opencloning\
         ├── bridge\oc-bridge.exe + opencloning_bridge.py   ← CLI bridge (no server)
         ├── runtime\python\          ← Standalone Python 3.12 + bundled full opencloning 3.5.0 + opencloning-mcp
@@ -134,6 +137,43 @@ Behavior:
 - The OpenCloning Circular Map view and feature colors have been changed to the Geneious color scheme via the built-in `geneious-theme.js`; the upstream UI has no button to export PNG/SVG directly, so for final vector/high-resolution images use UGENE (`vd.py map`);
 - Can run at the same time as UGENE (does not interfere with the in-process bridge of `oc-bridge.exe`);
 - Available environment variables: `OPENCLONING_WEB_PORT` (starting port), `OPENCLONING_NO_BROWSER=1` (do not open the browser automatically).
+
+### Send a vector, region or feature directly from UGENE (right-click menu)
+
+The bundled UGENE 53.1 includes the **OpenCloning integration** plugin
+(`UGENE/plugins/opencloning.dll`). Open any nucleotide sequence in UGENE, then
+right-click in the sequence view, circular view or annotations tree and choose
+the **OpenCloning** submenu (the same submenu is also available under
+**Actions > OpenCloning**):
+
+- **Send vector '<name>' to OpenCloning** – sends the whole sequence with its
+  annotations and circular/linear topology.
+- **Send region START..END to OpenCloning** – select a region in the sequence
+  view first (or use **Select sequence region...**) and send the selected
+  region(s). Annotations overlapping the region are clipped to the extracted
+  fragment; the extracted fragment is linear unless the selection covers the
+  whole circular sequence.
+- **Send feature '<label>' to OpenCloning** – select one or more features in the
+  annotations tree (or click a feature in the sequence view) and send them as
+  feature records. Minus-strand features are reverse-complemented and feature
+  type/qualifiers are preserved.
+
+The first send starts the bundled local OpenCloning web app automatically in the
+background if it is not already running (default `127.0.0.1:8000`, next free port),
+then opens the OpenCloning page. If an OpenCloning tab is already open, the new
+sequence is added to its canvas automatically within about two seconds. The
+plugin needs the bundled bridge at `UGENE/opencloning/bridge/oc-bridge.exe`;
+the original UGENE document is never modified.
+
+For scripted tests, the plugin honors `OPENCLONING_NO_BROWSER=1` (do not open a
+browser) and `OPENCLONING_WEB_PORT=<port>` (preferred local port). The underlying
+command is also usable directly:
+
+```text
+UGENE\opencloningridge\oc-bridge.exe send-web --input vector.gb
+UGENE\opencloningridge\oc-bridge.exe send-web --input vector.gb --feature St4CL1
+UGENE\opencloningridge\oc-bridge.exe send-web --input vector.gb --region 188..1813
+```
 
 ## 3. vector-design / plasmid-map skills (for AI assistants)
 

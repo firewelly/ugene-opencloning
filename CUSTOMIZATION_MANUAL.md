@@ -1,6 +1,6 @@
 # UGENE × OpenCloning + Geneious Color Scheme — Complete Customization Manual
 
-Version: v1.0.0 (2026-12-28)  
+Version: v1.1.0 (2026-12-30)  
 Baseline: UGENE 53.1 official portable (GPL-2.0) + OpenCloning 3.5.0 (MIT)  
 Platforms: Windows x64 portable + Linux x86_64 portable (same Geneious theme and OpenCloning integration; Linux details in §9)  
 Nature: Unofficial community-enhanced portable package; UGENE C++ source code is not modified; everything is implemented through configuration, external tools,
@@ -15,7 +15,7 @@ This release package combines the results of two earlier projects:
 | Source | Content | Location in this package |
 |---|---|---|
 | `geneious-compat` project | Geneious Prime color theme, multi-document windows, small-font launcher, plasmid map renderer, restriction enzyme analysis | `UGENE/UGENE.ini`, `UGENE/launcher_smallfont.bat`, `skill/plasmid-map/` |
-| `ugene-opencloning` project | OpenCloning 3.5.0 integration, bridge CLI, 10 wizard-style workflows, standalone Python runtime, vector-design skill, OpenCloning MCP, local OpenCloning web app, multilingual launcher and shortcuts | `UGENE/opencloning/`, `UGENE/ExternalToolConfig/`, `UGENE/data/workflow_samples/OpenCloning/`, `skill/vector-design/`, `UGENE-OpenCloning-Launcher.exe` |
+| `ugene-opencloning` project | OpenCloning 3.5.0 integration, native UGENE OpenCloning plugin (Actions/right-click send vector/region/feature), generic local-import API, bridge CLI, 10 wizard-style workflows, standalone Python runtime, vector-design skill, OpenCloning MCP, local OpenCloning web app, multilingual launcher and shortcuts | `UGENE/plugins/opencloning.*`, `UGENE/opencloning/`, `UGENE/ExternalToolConfig/`, `UGENE/data/workflow_samples/OpenCloning/`, `skill/vector-design/`, `UGENE-OpenCloning-Launcher.exe` |
 | Official upstream | UGENE 53.1 portable, OpenCloning 3.5.0, UGENE User Manual (ugeneunipro/docs), OpenCloning documentation | `UGENE/`, `manual/UGENE/`, `manual/OpenCloning/` |
 
 All paths are relative: the entire folder can be renamed, moved to another drive, or copied to other Windows machines
@@ -231,7 +231,9 @@ UGENE Workflow Designer external tool (.etc)
 
 - Public source repository (merged unified project):
   https://github.com/firewelly/ugene-opencloning
-- Release v1.0.0:
+- Release v1.1.0:
+  https://github.com/firewelly/ugene-opencloning/releases/tag/v1.1.0
+- Previous release v1.0.0:
   https://github.com/firewelly/ugene-opencloning/releases/tag/v1.0.0
 - **Upstream forks and source attribution** (GitHub does not support a single repository forking two upstreams at once, so the forks are created under `firewelly` separately,
   then merged and integrated in the unified repository; each fork's default branch has a `PORTABLE_FORK.md` added to mark its source):

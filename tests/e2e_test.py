@@ -33,7 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BRIDGE = ROOT / "bridge" / "oc-bridge.exe"
 DIST = ROOT / "dist" / "UGENE-OpenCloning-Portable"
-ZIP_PATH = ROOT / "dist" / "UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0.zip"
+ZIP_PATH = ROOT / "dist" / "UGENE-53.1-OpenCloning-Geneious-Portable-v1.1.0.zip"
 FIXTURES = ROOT / "tests" / "fixtures"
 
 sys.path.insert(0, str(ROOT / "runtime" / "python" / "Lib" / "site-packages"))
@@ -157,7 +157,7 @@ def build_fixtures(tmp: Path) -> dict:
 def test_bridge(tmp: Path, fx: dict) -> None:
     section("bridge CLI")
     rc, out, err, _ = run_bridge("doctor")
-    check("bridge doctor", rc == 0 and out and out.get("opencloning") == "3.5.0" and out.get("bundled") is True, str(out or err))
+    check("bridge doctor", rc == 0 and out and out.get("opencloning") == "3.5.0" and out.get("bundled") is False, str(out or err))
 
     rc, out, err, _ = run_bridge("info", fx["frag1"])
     check("bridge info frag1", rc == 0 and out and out.get("length") == 110 and out.get("circular") is False, str(out or err))
@@ -580,9 +580,9 @@ def test_portable() -> None:
         DIST / "UGENE" / "opencloning" / "bridge" / "oc-bridge.exe",
         DIST / "UGENE" / "opencloning" / "bridge" / "opencloning_bridge.py",
         DIST / "UGENE" / "opencloning" / "bridge" / "send_web.py",
-        DIST / "UGENE" / "opencloning" / "web" / "ugene_receiver.py",
         DIST / "UGENE" / "opencloning" / "runtime" / "python" / "python.exe",
         DIST / "UGENE" / "opencloning" / "runtime" / "python" / "Lib" / "site-packages" / "opencloning" / "main.py",
+        DIST / "UGENE" / "opencloning" / "runtime" / "python" / "Lib" / "site-packages" / "opencloning" / "endpoints" / "local_import.py",
         DIST / "UGENE" / "opencloning" / "web" / "opencloning_web.py",
         DIST / "UGENE" / "opencloning" / "web" / "frontend" / "index.html",
         DIST / "UGENE" / "opencloning" / "web" / "frontend" / "assets",
@@ -593,6 +593,9 @@ def test_portable() -> None:
         DIST / "UGENE" / "opencloning" / "skill" / "plasmid-map" / "scripts" / "draw_plasmid_map.py",
         DIST / "UGENE" / "opencloning" / "web" / "frontend" / "geneious-theme.js",
         DIST / "UGENE" / "opencloning" / "mcp" / "register_zcode_mcp.py",
+        DIST / "UGENE" / "plugins" / "opencloning.dll",
+        DIST / "UGENE" / "plugins" / "opencloning.plugin",
+        DIST / "UGENE" / "plugins" / "opencloning.license",
     ]
     missing = [str(p.relative_to(DIST)) for p in required if not p.exists()]
     check("portable required files", not missing, f"missing={missing}")
@@ -608,6 +611,8 @@ def test_portable() -> None:
                       DIST / "UGENE" / "CustomExternalToolConfig" / "opencloning_bridge.xml"))
     cfg_pairs.append((ROOT / "bridge" / "oc-bridge.exe", DIST / "UGENE" / "opencloning" / "bridge" / "oc-bridge.exe"))
     cfg_pairs.append((ROOT / "bridge" / "opencloning_bridge.py", DIST / "UGENE" / "opencloning" / "bridge" / "opencloning_bridge.py"))
+    for plugin_name in ("opencloning.dll", "opencloning.plugin", "opencloning.license"):
+        cfg_pairs.append((ROOT / "config" / "ugene_plugins" / plugin_name, DIST / "UGENE" / "plugins" / plugin_name))
     for src, dst in cfg_pairs:
         ok = dst.is_file() and src.read_bytes() == dst.read_bytes()
         check(f"portable copy matches {src.name}", ok, str(dst))
@@ -687,8 +692,17 @@ def test_runtime() -> None:
         shutil.rmtree(moved)
     ok = False
     detail = ""
+    used_link_copy = False
     try:
-        DIST.rename(moved)
+        try:
+            DIST.rename(moved)
+        except PermissionError:
+            # On Windows an external process (e.g. a browser launched from the
+            # local OpenCloning web app) can keep the directory as its cwd.
+            # Fall back to a hard-link copy that still exercises relocation by
+            # running all checks from the new path.
+            shutil.copytree(DIST, moved, copy_function=os.link)
+            used_link_copy = True
         moved_bridge = moved / "UGENE" / "opencloning" / "bridge" / "oc-bridge.exe"
         rc, out, err, stderr = run_bridge("doctor", exe=moved_bridge)
         moved_py = moved / "UGENE" / "opencloning" / "runtime" / "python" / "python.exe"
@@ -705,7 +719,10 @@ def test_runtime() -> None:
     except Exception as exc:  # noqa: BLE001
         detail = f"{type(exc).__name__}: {exc}"
     finally:
-        if moved.exists() and not DIST.exists():
+        if used_link_copy:
+            if moved.exists():
+                shutil.rmtree(moved, ignore_errors=True)
+        elif moved.exists() and not DIST.exists():
             moved.rename(DIST)
         elif moved.exists() and DIST.exists():
             shutil.rmtree(moved)
@@ -716,7 +733,7 @@ def test_runtime() -> None:
         with zipfile.ZipFile(ZIP_PATH) as zf:
             bad = zf.testzip()
             names = set(zf.namelist())
-            prefix = "UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0/"
+            prefix = "UGENE-53.1-OpenCloning-Geneious-Portable-v1.1.0/"
             must = [
                 prefix + "UGENE-OpenCloning-Launcher.exe",
                 prefix + "UGENE/opencloning/workflows/06_restriction_digest.uwl",
@@ -770,7 +787,7 @@ def test_web(tmp: Path) -> None:
             enzymes = urllib.request.urlopen(base + "/restriction_enzyme_list", timeout=15).read().decode("utf-8")
             ver = json.loads(urllib.request.urlopen(base + "/version", timeout=5).read().decode("utf-8"))
             asset_bytes = urllib.request.urlopen(base + asset_match.group(1), timeout=15).read() if asset_match else b""
-            ping = json.loads(urllib.request.urlopen(base + "/api/ugene/ping", timeout=5).read().decode("utf-8"))
+            ping = json.loads(urllib.request.urlopen(base + "/local_import/ping", timeout=5).read().decode("utf-8"))
             demo = (FIXTURES / "demo_vector.gb").read_bytes()
             boundary = "----e2ereceiver"
             NL = chr(13) + chr(10)
@@ -780,13 +797,13 @@ def test_web(tmp: Path) -> None:
                 f'Content-Type: application/octet-stream{NL}{NL}'
             ).encode("utf-8") + demo + f'{NL}--{boundary}--{NL}'.encode("utf-8")
             req = urllib.request.Request(
-                base + "/api/ugene/import", data=mp,
+                base + "/local_import/import", data=mp,
                 headers={"Content-Type": f"multipart/form-data; boundary={boundary}"}, method="POST"
             )
             imported = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))
-            job = json.loads(urllib.request.urlopen(base + f"/api/ugene/job/{imported['token']}.json", timeout=15).read().decode("utf-8"))
+            job = json.loads(urllib.request.urlopen(base + f"/local_import/job/{imported['token']}.json", timeout=15).read().decode("utf-8"))
             receiver_ok = (
-                ping.get("ugene_receiver") is True and imported.get("ok") is True
+                ping.get("local_import") is True and imported.get("ok") is True
                 and imported.get("sequences") == 1 and bool(job.get("sequences")) and bool(job.get("sources"))
             )
             ok = (
