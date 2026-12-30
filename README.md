@@ -39,6 +39,9 @@ through "external tool elements" to accomplish vector design tasks. All common w
   [Markdown](docs/USER_MANUAL_BILINGUAL.md) — a detailed guide to UGENE, OpenCloning, their
   integration, all 10 wizard workflows, the CLI bridge, local web app, skills, MCP, Geneious
   palette, UGENE vector-map rendering, tutorials, and troubleshooting.
+- **Chinese project manuals (中文项目手册):**
+  - **UGENE 53.1 中文用户手册:** [PDF](docs/UGENE_Manual_zh-CN.pdf) · [HTML](docs/UGENE_Manual_zh-CN.html) · [Markdown](docs/UGENE_Manual_zh-CN.md)
+  - **OpenCloning 3.5.0 中文用户手册:** [PDF](docs/OpenCloning_Manual_zh-CN.pdf) · [HTML](docs/OpenCloning_Manual_zh-CN.html) · [Markdown](docs/OpenCloning_Manual_zh-CN.md)
 - **Reproduction report:** `repro/report/report.html` · `UGENE_OpenCloning_St4CL1_Report.pdf`
 
 ---

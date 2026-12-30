@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>UGENE 53.1 中文用户手册</title><style>
+@page { size: A4; margin: 16mm 14mm 18mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; color: #1f2937; line-height: 1.7; font-size: 10pt; margin: 0; padding: 0; }
+.content { max-width: 980px; margin: 0 auto; padding: 22px 26px 48px; }
+h1 { font-size: 22pt; color: #0f2d52; border-bottom: 2px solid #2563eb; padding-bottom: 4mm; margin: 0 0 5mm; line-height: 1.3; }
+h2 { font-size: 15pt; color: #0b4f8a; border-left: 4px solid #2563eb; padding-left: 3mm; margin: 8mm 0 3mm; page-break-after: avoid; }
+h3 { font-size: 11.8pt; color: #123f6d; margin: 5mm 0 2mm; page-break-after: avoid; }
+h4 { font-size: 10.6pt; color: #1e3a5f; margin: 4mm 0 1.5mm; page-break-after: avoid; }
+p { margin: 1.5mm 0; text-align: justify; }
+ul, ol { margin: 1.5mm 0 2.5mm; padding-left: 5.5mm; }
+li { margin: 0.8mm 0; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.8pt; background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+pre { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 6px; padding: 3mm 3.5mm; overflow: auto; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 2.5mm 0 4mm; font-size: 8.8pt; }
+th { background: #eaf2ff; color: #123f6d; text-align: left; padding: 2mm; border: 1px solid #cbd5e1; font-weight: 600; }
+td { padding: 1.7mm 2mm; border: 1px solid #dbe2ea; vertical-align: top; }
+tr { page-break-inside: avoid; }
+blockquote { margin: 3mm 0; padding: 2mm 4mm; border-left: 4px solid #93c5fd; background: #f8fafc; color: #374151; page-break-inside: avoid; }
+a { color: #1d4ed8; text-decoration: none; word-break: break-word; }
+hr { border: none; border-top: 1px solid #e5e7eb; margin: 6mm 0; }
+</style></head>
+<body><div class="content"><h1 id="ugene-531">UGENE 53.1 中文用户手册</h1>
+<blockquote>
+<p><strong>适用版本：</strong> UGENE 53.1（Windows 便携版；同时适用于官方其它平台版本的基本操作）<br />
+<strong>文档性质：</strong> 非官方中文使用指南，基于 UGENE 官方英文用户手册与当前便携包的实际配置整理<br />
+<strong>更新日期：</strong> 2026-12-30</p>
+</blockquote>
+<hr />
+<h2 id="_1">目录</h2>
+<ol>
+<li><a href="#1-文档说明">文档说明</a></li>
+<li><a href="#2-ugene-概述">UGENE 概述</a></li>
+<li><a href="#3-安装启动与便携包配置">安装、启动与便携包配置</a></li>
+<li><a href="#4-主界面项目与文档">主界面、项目与文档</a></li>
+<li><a href="#5-序列视图sequence-view">序列视图（Sequence View）</a></li>
+<li><a href="#6-注释编辑与-geneious-配色">注释编辑与 Geneious 配色</a></li>
+<li><a href="#7-环状视图circular-viewer与载体图导出">环状视图（Circular Viewer）与载体图导出</a></li>
+<li><a href="#8-序列操作与常用分析工具">序列操作与常用分析工具</a></li>
+<li><a href="#9-序列比对系统发育与测序数据分析">序列比对、系统发育与测序数据分析</a></li>
+<li><a href="#10-workflow-designer-与-opencloning-工作流">Workflow Designer 与 OpenCloning 工作流</a></li>
+<li><a href="#11-命令行界面与外部工具">命令行界面与外部工具</a></li>
+<li><a href="#12-设置文件管理与便携性">设置、文件管理与便携性</a></li>
+<li><a href="#13-常见问题与故障排查">常见问题与故障排查</a></li>
+<li><a href="#14-附录">附录</a></li>
+</ol>
+<hr />
+<h2 id="1">1. 文档说明</h2>
+<h3 id="11">1.1 关于本手册</h3>
+<p>UGENE（Unipro UGENE）是开源、跨平台的基因组与序列分析套件，覆盖序列查看与编辑、注释管理、限制性酶分析、PCR 模拟、分子克隆、比对、系统发育、NGS 数据浏览和 Workflow Designer 流程自动化。本手册面向中文用户，按实际使用顺序介绍 UGENE 53.1 的主要功能，并特别说明当前 <strong>UGENE × OpenCloning 便携包</strong>中与 UGENE 相关的设置和增强功能。</p>
+<blockquote>
+<p><strong>官方中文手册情况：</strong> UGENE 官方目前只提供英文用户手册（本项目离线手册已镜像官方英文版：<code>manual\UGENE\</code>），没有官方中文版。本手册是项目自行整理的非官方中文指南，专有名词在首次出现时保留英文，便于与软件界面和官方文档对照。</p>
+</blockquote>
+<h3 id="12">1.2 本手册覆盖范围</h3>
+<ul>
+<li>UGENE 的启动、项目、文档、序列视图和注释编辑；</li>
+<li>Circular Viewer 环状图显示、设置和图片导出；</li>
+<li>UGENE 自带的限制性酶分析、分子克隆、电子 PCR、比对、系统发育、NGS/Sanger 查看等模块；</li>
+<li>Workflow Designer 的基本概念，以及本便携包提供的 10 个 OpenCloning 向导工作流；</li>
+<li>与 OpenCloning 的集成关系、命令行工具和常见问题。</li>
+</ul>
+<p>UGENE 的功能非常多，本手册属于实用导向的完整入门与常用功能参考，不是官方手册的逐字翻译；更细的每个按钮/参数说明可查阅便携包内的官方英文离线手册 <code>manual\UGENE\</code>。</p>
+<h3 id="13">1.3 排版约定</h3>
+<ul>
+<li><code>菜单 → 项目</code> 表示依次点击的菜单路径；</li>
+<li><code>code</code> 表示文件名、命令、参数或界面控件名；</li>
+<li>涉及本便携包特有的功能会明确标注“便携包”；</li>
+<li>仅做计算模拟的结果不能替代湿实验验证。</li>
+</ul>
+<hr />
+<h2 id="2-ugene">2. UGENE 概述</h2>
+<h3 id="21-ugene">2.1 UGENE 是什么</h3>
+<p>UGENE 是一款免费、开源的生物信息学桌面软件（GPL-2.0），可在 Windows、macOS 和 Linux 上运行。它将序列查看、注释编辑、数据库检索、分析工具和流程设计集成在同一个工作区中。主要模块包括：</p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequence View（序列视图）</td>
+<td>查看/编辑 DNA、RNA、蛋白质序列及注释；缩放、搜索、选择、翻译、反向互补</td>
+</tr>
+<tr>
+<td>Circular Viewer（环状视图）</td>
+<td>环状 DNA 的环状图谱显示、旋转、缩放、导出图片</td>
+</tr>
+<tr>
+<td>Annotations Editor（注释编辑器）</td>
+<td>新建、编辑、删除、筛选、导入/导出特征注释</td>
+</tr>
+<tr>
+<td>Restriction Analysis（限制性酶分析）</td>
+<td>查找限制性酶切位点、显示酶切位点图、模拟酶切</td>
+</tr>
+<tr>
+<td>Molecular Cloning in silico（计算机模拟分子克隆）</td>
+<td>酶切片段、从序列区段创建片段、片段连接（UGENE 内置的小型克隆工具）</td>
+</tr>
+<tr>
+<td>In Silico PCR（电子 PCR）</td>
+<td>用引物在序列中预测 PCR 产物</td>
+</tr>
+<tr>
+<td>Alignment Editor（比对编辑器）</td>
+<td>多序列比对查看、编辑、统计与系统发育树构建</td>
+</tr>
+<tr>
+<td>Phylogenetic Tree Viewer（系统发育树查看器）</td>
+<td>查看/编辑/导出系统发育树</td>
+</tr>
+<tr>
+<td>Assembly Browser / Sanger Reads Editor</td>
+<td>NGS 组装结果浏览、Sanger 测序峰图查看</td>
+</tr>
+<tr>
+<td>Workflow Designer（流程设计器）</td>
+<td>可视化创建、运行、调试和保存生物信息分析工作流</td>
+</tr>
+<tr>
+<td>Query Designer（查询设计器）</td>
+<td>针对基因组数据库的查询设计与可视化</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-ugene">2.2 本便携包对 UGENE 的定制</h3>
+<p>在不修改 UGENE 源码的前提下，本便携包通过配置文件提供以下改动：</p>
+<ol>
+<li><strong>Geneious 风格配色</strong>：<code>UGENE.ini</code> 的 <code>[annotation_settings]</code> 为 78 组 / 84 个特征类型写入 Geneious Prime 常用颜色，同时覆盖原始 GenBank key（如 <code>promoter</code>、<code>terminator</code>）和 UGENE 内部显示名（如 <code>Promoter Eukaryotic</code>、<code>TATA Signal</code>），<code>source</code> 默认可见。</li>
+<li><strong>非标签页多文档窗口</strong>：<code>tabbed_windows=false</code>，每个序列视图独立窗口，方便“环状图 + 序列 + 注释”并排查看。可在 <code>Window → Window layout → Tabbed documents</code> 恢复标签页。</li>
+<li><strong>96 DPI 小字体启动</strong>：<code>启动UGENE-OpenCloning.bat</code> 设置 <code>QT_FONT_DPI=96</code>，适配 150% Windows 缩放下的界面。</li>
+<li><strong>环状图标签显示</strong>：<code>CDS/promoter/protein_bind/RBS/terminator</code> 的 <code>show_quals=true</code> 与 <code>quals=label...</code>，使环状图显示 <code>St4CL1</code>、<code>KanR</code>、<code>T7 promoter</code> 等真实特征名。</li>
+<li><strong>OpenCloning 集成</strong>：新增 10 个外部工具元素和 10 个向导模板（见第 10 章），并内置 <code>oc-bridge.exe</code> 桥接层。</li>
+</ol>
+<hr />
+<h2 id="3">3. 安装、启动与便携包配置</h2>
+<h3 id="31">3.1 系统要求与安装方式</h3>
+<ul>
+<li><strong>操作系统：</strong> Windows 10/11 x64（本便携包目标平台）；UGENE 官方版也支持 macOS/Linux。</li>
+<li><strong>安装：</strong> 便携包无需安装，解压 ZIP 到任意可写目录（避免只读目录）即可使用。官方安装版则按安装向导正常安装。</li>
+<li><strong>依赖：</strong> 序列查看、注释、环状图、Workflow Designer 等核心功能不需要额外依赖；部分分析功能（如 BLAST、MAFFT、primer3 等外部工具）需要另行安装并配置路径。</li>
+</ul>
+<h3 id="32">3.2 启动方式</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>操作</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动器</td>
+<td>运行 <code>UGENE-OpenCloning-Launcher.exe</code></td>
+<td>可选择 10 个工作流向导、空白 UGENE 工作台、本地 OpenCloning 网页等</td>
+</tr>
+<tr>
+<td>批处理</td>
+<td>双击 <code>启动UGENE-OpenCloning.bat</code></td>
+<td>自动设置 <code>QT_FONT_DPI=96</code> 和 <code>-workflow-output-dir</code>，适合图形界面日常使用</td>
+</tr>
+<tr>
+<td>直接启动</td>
+<td>运行 <code>UGENE\ugeneui.exe</code></td>
+<td>直接启动；若手动启动且首次运行向导，可能弹出输出目录选择框</td>
+</tr>
+<tr>
+<td>命令行版</td>
+<td><code>UGENE\ugenecl.exe</code> 或 <code>ugene</code> 命令</td>
+<td>无图形界面的任务执行；<strong>不要与 <code>ugeneui.exe</code> 同时运行</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="33">3.3 启动后的初始界面</h3>
+<p>首次启动会显示 Start Page，包括 Open File(s)、Create Sequence、Run or Create Workflow、Quick Start Guide、最近文件等入口。Start Page 可通过关闭标签或打开文件后自动隐藏；也可在设置中调整。</p>
+<h3 id="34">3.4 便携包目录与配置文件</h3>
+<ul>
+<li>便携配置在 <code>UGENE\UGENE.ini</code>；整个便携包目录可整体移动/复制。</li>
+<li>不要只移动 <code>UGENE\UGENE.ini</code> 或只复制部分子目录，否则外部工具路径和模板可能失效。</li>
+<li>如果 UGENE 配置被修改导致外部工具异常，可运行：
+  <code>UGENE\opencloning\runtime\python\python.exe UGENE\opencloning\bridge\sanitize_ugene_ini.py UGENE\UGENE.ini</code>
+  然后重启 UGENE。</li>
+</ul>
+<hr />
+<h2 id="4">4. 主界面、项目与文档</h2>
+<h3 id="41">4.1 主窗口组成</h3>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>菜单栏</td>
+<td><code>File</code>、<code>Actions</code>、<code>Settings</code>、<code>Tools</code>、<code>Window</code>、<code>Help</code> 等</td>
+</tr>
+<tr>
+<td>主工具栏</td>
+<td>新建/打开/保存项目、打开文件、视图缩放、工作流等快捷按钮</td>
+</tr>
+<tr>
+<td>Project View（项目视图）</td>
+<td>显示当前项目中的文档、序列对象、注释表等；可右键执行操作</td>
+</tr>
+<tr>
+<td>序列视图区</td>
+<td>打开序列后显示的 Overview / Zoom / Details / Annotations / Sequence 等区域</td>
+</tr>
+<tr>
+<td>Task View / Log View</td>
+<td>后台任务队列和日志信息（窗口底部）</td>
+</tr>
+<tr>
+<td>Notifications</td>
+<td>提示消息与错误通知</td>
+</tr>
+<tr>
+<td>Options / 插件面板</td>
+<td>右侧可显示限制性位点、Circular View Settings 等选项面板</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-projectdocument">4.2 项目（Project）与文档（Document）</h3>
+<ul>
+<li><strong>文档（Document）</strong> 是打开的文件（序列文件、比对文件、项目文件等）；打开后即记录在当前 <strong>项目（Project）</strong> 中。</li>
+<li><code>File → New Project</code> 创建新项目；<code>File → Open</code> / <code>Open Project</code> 打开文件或已有项目；<code>File → Save Project</code> 保存当前项目（通常为 <code>.uprj</code> 文件）。</li>
+<li>项目文件保存了文档列表、对象状态和部分视图设置；原始序列文件仍需保留，除非导出或另存。</li>
+<li><code>File → Open from Clipboard</code> 可直接从剪贴板粘贴序列。</li>
+<li>多文档窗口模式下，每个打开的序列视图是独立子窗口，可在 <code>Window</code> 菜单中切换/排列。</li>
+</ul>
+<h3 id="43">4.3 支持的常见文件格式</h3>
+<p>UGENE 支持大量格式，常用包括：</p>
+<ul>
+<li>序列/注释：GenBank (<code>.gb</code>, <code>.gbk</code>)、FASTA (<code>.fa</code>, <code>.fasta</code>, <code>.fna</code>, <code>.faa</code>)、EMBL、GFF/GTF、BED、Clustal/ Stockholm/ MSF 等比对格式；</li>
+<li>测序数据：Sanger (<code>.ab1</code>/<code>.scf</code> 等)、SAM/BAM、FASTQ 等；</li>
+<li>项目/工作流：<code>.uprj</code>、<code>.uwl</code>（Workflow Designer 模板）；</li>
+<li>参考数据库/外部工具输入输出格式。</li>
+</ul>
+<p>可通过 <code>File → Open</code> 或直接拖拽文件到窗口打开。具体格式支持见官方文档附录 A（离线手册 <code>manual\UGENE\appendixes\appendix-a-supported-file-formats\</code>）。</p>
+<h3 id="44">4.4 导出序列与对象</h3>
+<ul>
+<li><code>File → Export → Export Sequences</code>（或项目视图右键导出）可导出为 FASTA、GenBank、EMBL 等格式。</li>
+<li>可导出当前选区、注释关联序列、翻译后的氨基酸序列、比对为序列格式等。</li>
+<li>图形/图表（如 Circular View、比对图等）可通过各自面板的导出功能保存为 PNG/SVG/PDF 等。</li>
+</ul>
+<hr />
+<h2 id="5-sequence-view">5. 序列视图（Sequence View）</h2>
+<h3 id="51">5.1 视图结构</h3>
+<p>打开一个 DNA/RNA/蛋白序列后，Sequence View 通常包含：</p>
+<ul>
+<li><strong>Sequence Overview（概览）</strong>：整条序列的缩略图与当前可见范围；</li>
+<li><strong>Sequence Zoom View（缩放视图）</strong>：可滚动的详细序列/翻译区域；</li>
+<li><strong>Sequence Details View（细节视图）</strong>：碱基级或氨基酸级信息；</li>
+<li><strong>Annotations Editor / Annotations 面板</strong>：注释列表与编辑；</li>
+<li><strong>Options 面板</strong>：限制性位点图、Circular View Settings 等（可切换）。</li>
+</ul>
+<h3 id="52">5.2 浏览与选择</h3>
+<ul>
+<li>使用鼠标滚轮、水平滚动条或 <code>Zoom In</code> / <code>Zoom Out</code> 调整缩放级别；</li>
+<li>在序列上拖动可选择区域；按住 <code>Ctrl</code> 再选择可追加/反转选区（具体取决于操作）；</li>
+<li>可使用 <code>Ctrl+F</code> 打开查找栏搜索序列或注释中的文本/模式；</li>
+<li>右键序列或选区可打开上下文菜单（复制、翻译、反向互补、提取子序列、转换为 RNA/DNA、创建注释等）。</li>
+</ul>
+<h3 id="53">5.3 序列编辑</h3>
+<ul>
+<li><strong>直接编辑：</strong> 在 Sequence 区双击碱基可直接修改（若文档可编辑且格式支持）；编辑后保存或导出。</li>
+<li><strong>反向互补 / 互补：</strong> 右键或对应操作菜单可生成反向互补/互补序列。</li>
+<li><strong>翻译：</strong> 可切换显示密码子翻译/氨基酸轨道，选择阅读框（+1/+2/+3 或 -1/-2/-3）。</li>
+<li><strong>提取子序列：</strong> 选择区域后右键或 <code>Actions</code> 菜单提取为新的序列对象。</li>
+<li><strong>修改序列名称/属性：</strong> 在 Project 或序列标题处右键重命名；可设置序列为环状（<code>Mark as circular</code>）或线性。</li>
+<li><strong>撤销/重做：</strong> <code>Edit → Undo/Redo</code> 支持序列和注释编辑历史（受文档状态限制）。</li>
+</ul>
+<h3 id="54">5.4 序列信息与统计</h3>
+<ul>
+<li>在状态栏或 <code>Actions → Statistics</code> / 上下文菜单查看长度、GC 含量、碱基组成、翻译、分子量等（具体菜单随版本/格式略有差异）。</li>
+<li>蛋白质序列支持查看氨基酸组成、理化性质等（部分统计可在 Alignment/Sequence 菜单中找到）。</li>
+</ul>
+<hr />
+<h2 id="6-geneious">6. 注释编辑与 Geneious 配色</h2>
+<h3 id="61-annotation">6.1 注释（Annotation）的概念</h3>
+<p>注释是附加在序列位置上的特征记录，包括类型（如 <code>CDS</code>、<code>promoter</code>）、位置（<code>start..end</code>，可跨原点、互补链）、名称、限定词（<code>/label</code>、<code>/gene</code>、<code>/note</code>、<code>/product</code> 等）。GenBank 文件中常见：</p>
+<pre><code class="language-text">     CDS             188..1813
+                     /label=&quot;St4CL1&quot;
+                     /gene=&quot;St4CL1&quot;
+</code></pre>
+<h3 id="62">6.2 创建、编辑与删除注释</h3>
+<p><strong>创建：</strong>
+1. 在 Sequence View 中选中目标区域；
+2. 右键选择创建注释/<code>Create annotation</code>（或点击 Annotations 面板的 <code>+</code>）；
+3. 选择注释类型，填写名称、位置、链方向、限定词；
+4. 保存后可在 Annotations 面板和环状图中看到。</p>
+<p><strong>编辑：</strong>
+- 在序列或注释列表中双击注释，打开编辑对话框；可修改类型、起止位置、链方向、label/gene/note 等；
+- 拖动注释边界可调整位置（视视图模式支持情况）；
+- 可对注释分组/筛选/按类型显示或隐藏。</p>
+<p><strong>删除/复制：</strong>
+- 选中注释后右键删除或复制；支持多选批量操作。</p>
+<h3 id="63">6.3 导入/导出注释</h3>
+<ul>
+<li>GenBank/EMBL/GFF 等文件导入时自动加载注释；</li>
+<li>可导出为 GenBank/EMBL、GFF、BED 等格式（<code>File → Export</code> 或在项目对象右键导出）；</li>
+<li>注释颜色/可见性由 <code>[annotation_settings]</code> 控制。</li>
+</ul>
+<h3 id="64-geneious">6.4 本便携包的 Geneious 配色</h3>
+<p>UGENE 默认注释配色与 Geneious 不同。本便携包已在 <code>UGENE.ini</code> 写入 Geneious Prime 风格颜色表（78 组 / 84 个类型）：</p>
+<table>
+<thead>
+<tr>
+<th>特征类型</th>
+<th>颜色</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CDS</code></td>
+<td>黄 <code>#FFFF00</code></td>
+<td>编码区</td>
+</tr>
+<tr>
+<td><code>promoter</code></td>
+<td>黄绿 <code>#BAFF00</code></td>
+<td>启动子</td>
+</tr>
+<tr>
+<td><code>terminator</code></td>
+<td>橙 <code>#FF5300</code></td>
+<td>终止子</td>
+</tr>
+<tr>
+<td><code>RBS</code></td>
+<td>蓝 <code>#50B3FF</code></td>
+<td>借用 rep_origin 蓝</td>
+</tr>
+<tr>
+<td><code>rep_origin</code> / <code>oriT</code></td>
+<td>蓝 <code>#50B3FF</code></td>
+<td>复制起点</td>
+</tr>
+<tr>
+<td><code>protein_bind</code> / <code>misc_binding</code></td>
+<td>棕 <code>#B46400</code></td>
+<td>蛋白结合位点</td>
+</tr>
+<tr>
+<td><code>misc_feature</code> / <code>Region</code></td>
+<td>灰 <code>#AAAAAA</code></td>
+<td>其它特征</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>蓝 <code>#0000FF</code></td>
+<td>默认可见</td>
+</tr>
+<tr>
+<td><code>gene</code></td>
+<td>绿 <code>#00B200</code></td>
+<td>基因</td>
+</tr>
+<tr>
+<td><code>regulatory</code> / <code>enhancer</code> / <code>operon</code></td>
+<td>蓝绿 <code>#0EA089</code></td>
+<td>调控区</td>
+</tr>
+<tr>
+<td><code>primer</code> / <code>primer_bind</code></td>
+<td>深绿 <code>#007C00</code></td>
+<td>引物</td>
+</tr>
+<tr>
+<td><code>rRNA</code></td>
+<td>红 <code>#FF0000</code></td>
+<td>rRNA</td>
+</tr>
+<tr>
+<td><code>TATA_signal</code> / <code>CAAT_signal</code> / <code>GC_signal</code></td>
+<td>青 <code>#00CCCC</code></td>
+<td>信号序列</td>
+</tr>
+</tbody>
+</table>
+<p>完整映射见 <code>skill\plasmid-map\scripts\apply_geneious_theme.py</code> 与 <code>UGENE.ini</code>。如果需要在官方 UGENE 中使用该主题，可参考该脚本生成的 <code>[annotation_settings]</code> 配置（注意 QSettings 对空格/引号转义，且需重启 UGENE 生效）。</p>
+<h3 id="65">6.5 注释标签在环状图中的显示</h3>
+<p>默认情况下，环状图标签可能只显示注释类型（<code>CDS</code>、<code>terminator</code>），导致多个 CDS 无法区分。本便携包设置了：</p>
+<ul>
+<li><code>CDS\show_quals=true</code>、<code>CDS\quals=label,gene</code></li>
+<li><code>promoter\show_quals=true</code>、<code>promoter\quals=label</code></li>
+<li><code>protein_bind\show_quals=true</code>、<code>protein_bind\quals=label</code></li>
+<li><code>RBS\show_quals=true</code>、<code>RBS\quals=label</code></li>
+<li><code>terminator\show_quals=true</code>、<code>terminator\quals=label</code></li>
+</ul>
+<p>因此环状图会优先显示 <code>/label</code> 或 <code>/gene</code>（例如 <code>St4CL1</code>、<code>KanR</code>、<code>T7 promoter</code>）。如需自定义，可在 UGENE 设置或 <code>UGENE.ini</code> 中添加对应类型的 <code>show_quals</code>/<code>quals</code>。</p>
+<hr />
+<h2 id="7-circular-viewer">7. 环状视图（Circular Viewer）与载体图导出</h2>
+<h3 id="71">7.1 打开环状视图</h3>
+<ul>
+<li>对 <strong>circular</strong> 拓扑的 DNA 序列，打开 Sequence View 时会自动显示 Circular View；</li>
+<li>也可点击序列视图工具栏的 <strong>Show circular view</strong> 按钮；</li>
+<li>若序列是 linear 但实际为环状质粒，可在序列/Project 右键选择 <strong>Mark as circular</strong>，随后环状视图可用；</li>
+<li>环状视图右侧会自动显示 <strong>Restriction Sites Map</strong>（限制性位点图）面板，可勾选要显示的酶或隐藏面板。</li>
+</ul>
+<h3 id="72">7.2 环状图显示规则</h3>
+<ul>
+<li>内圈表示序列（顺时针），刻度显示碱基位置；</li>
+<li>注释显示为环外侧（或内侧，取决于标签设置）的彩色弧形/箭头区域；</li>
+<li>点击环状图中的注释会同步高亮 Sequence View 中的对应区域；在环上选择区域也会同步到序列视图；</li>
+<li>支持 Ctrl 选择反向/追加选区；</li>
+<li>调整 Circular View 面板大小会自动缩放环；<code>Zoom In/Out</code>、<code>Fit To Full View</code> 控制显示大小；</li>
+<li>鼠标滚轮在环上可旋转视图；<code>Ctrl + 滚轮</code> 缩放；</li>
+<li><strong>Set new sequence origin...</strong> 可更改环状序列的起始原点（注意：这会修改序列原点/坐标表示，报告中需谨慎使用；仅旋转显示请用底部旋转滑条）。</li>
+</ul>
+<h3 id="73-circular-view-settings">7.3 Circular View Settings 设置</h3>
+<p>打开右侧 <strong>Circular View Settings</strong> 选项面板（可在右侧竖向标签栏选择圆形图标），可设置：</p>
+<table>
+<thead>
+<tr>
+<th>设置项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title → Show title</td>
+<td>在环中心显示序列名称</td>
+</tr>
+<tr>
+<td>Show length</td>
+<td>在中心显示序列长度</td>
+</tr>
+<tr>
+<td>Font / Size / Bold</td>
+<td>标题字体、字号（7–48）与加粗</td>
+</tr>
+<tr>
+<td>Ruler → Show ruler line</td>
+<td>显示刻度环线</td>
+</tr>
+<tr>
+<td>Show coordinates</td>
+<td>显示刻度数字</td>
+</tr>
+<tr>
+<td>Ruler label font size</td>
+<td>刻度数字字号（7–24）</td>
+</tr>
+<tr>
+<td>Annotations → Label position</td>
+<td><code>Inside</code> / <code>Outside</code> / <code>Inside/Outside</code> / <code>None</code></td>
+</tr>
+<tr>
+<td>Annotation font size</td>
+<td>注释标签字号（7–24）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>实用建议：</strong>
+- 载体图报告推荐 <code>Label position = Outside</code>、注释字号 15、标题字号 20、标尺字号 16；
+- 当小特征（例如 26–30 bp 的 His6 tag/terminator）位于 3 点钟方向而标签丢失时，旋转环状图到其它角度（例如 315°）通常可让全部标签显示；
+- 若标签太多，可适当减小注释字号、增加旋转角度，或使用 <code>Inside/Outside</code> 混合模式。</p>
+<h3 id="74">7.4 导出环状图图片</h3>
+<p><strong>方式一（手动）：</strong>
+1. 点击环状视图本地工具栏的相机图标 <strong>Save circular view as image...</strong>（或 <code>Actions</code> 菜单、右键 <code>Export → Save circular view as image</code>）；
+2. 在 <code>Export Image</code> 对话框选择文件名、格式（SVG/BMP/JPG/PNG/PDF/PS/TIFF）、尺寸（Width/Height）以及是否包含位置标记/选区；
+3. 设置完成后点击 <code>Export</code>。</p>
+<p><strong>方式二（自动）：</strong>
+- 本便携包的 <code>vd.py map</code> 脚本默认调用 UGENE 自动完成打开文件、设置标签字体/位置/旋转、导出与 PNG 白边裁剪：
+  <code>bat
+  python UGENE\opencloning\runtime\python\python.exe ^
+    UGENE\opencloning\skill\vector-design\scripts\vd.py map ^
+    plasmid.gb -o plasmid_map.png --rotation 315 --scale 2</code>
+- 更多参数（<code>--label-font</code>、<code>--ruler-font</code>、<code>--title-font</code>、<code>--label-position</code>、<code>--width</code>、<code>--height</code>、<code>--no-crop</code> 等）见 <code>vd.py map --help</code>；
+- 需要在关闭其它 UGENE 窗口后运行脚本（脚本启动自己的 UGENE 进程）；
+- 线性序列不会显示环状视图；没有 OpenCloning/UGENE 标签时仍可查看原始注释。</p>
+<hr />
+<h2 id="8">8. 序列操作与常用分析工具</h2>
+<h3 id="81">8.1 限制性酶分析</h3>
+<ul>
+<li>右侧 <code>Restriction Sites Map</code> 面板列出常用限制性酶及识别位点，可勾选/取消；</li>
+<li><code>Tools</code> 菜单中的 Restriction Analysis 相关功能可查找酶切位点、显示位点、计算片段长度；</li>
+<li>可在序列/环状图上查看位点分布；部分功能支持按酶筛选和导出；</li>
+<li><strong>注意：</strong> UGENE 的限制性分析用于查看/分析，和 OpenCloning 的模拟酶切/连接不同；需要组装/克隆模拟请使用 OpenCloning（见《OpenCloning 3.5.0 中文用户手册》）。</li>
+</ul>
+<h3 id="82-molecular-cloning-in-silico">8.2 计算机模拟分子克隆（Molecular Cloning in silico）</h3>
+<p>UGENE 自带一个轻量级的分子克隆工具集（<code>Tools → Molecular Cloning</code> 相关）：
+- <strong>Digest</strong>：按限制性酶将序列切成片段；
+- <strong>Create fragment</strong>：从序列区域创建新片段；
+- <strong>Ligate</strong>：将片段连接为新分子。</p>
+<p>它适合简单的酶切/连接演示。复杂的多片段组装、同源重组、Gateway、CRISPR 等请使用本便携包集成的 <strong>OpenCloning</strong> 工作流或本地网页版。</p>
+<h3 id="83-pcrin-silico-pcr">8.3 电子 PCR（In Silico PCR）</h3>
+<p>UGENE 提供 In Silico PCR 扩展（<code>Tools → In Silico PCR</code> 或相关菜单）：
+- 输入模板序列、正向/反向引物，设置错配/退火参数；
+- 预测 PCR 产物位置、长度与序列；
+- 适用于引物验证和 PCR 产物模拟。OpenCloning 网页版/CLI 也提供 <code>pcr</code> 命令，二者可按场景选择。</p>
+<h3 id="84-orf">8.4 ORF、翻译与序列转换</h3>
+<ul>
+<li>在 Sequence View 中可显示/隐藏翻译轨道，选择阅读框；</li>
+<li>右键选区可翻译为氨基酸、反向互补、提取子序列、生成新序列对象；</li>
+<li>可改变大小写、转为 RNA/DNA、去 gap 等（视格式和操作菜单）。</li>
+</ul>
+<h3 id="85">8.5 外部工具集成</h3>
+<p>UGENE 的许多分析功能通过 <strong>External Tools</strong> 插件调用外部程序（BLAST、BWA、Bowtie、MAFFT、Clustal、HMMER、spades 等）。安装外部工具后在 <code>Settings → Preferences → External Tools</code> 配置可执行文件路径；便携包默认不包含这些外部分析程序（只内置 OpenCloning/Python 相关依赖）。</p>
+<hr />
+<h2 id="9">9. 序列比对、系统发育与测序数据分析</h2>
+<p>以下模块在 UGENE 中可用，具体操作可查阅官方离线手册对应章节：</p>
+<h3 id="91">9.1 多序列比对</h3>
+<ul>
+<li>打开/创建比对文件（ClustalW、Stockholm、FASTA 多序列等）；</li>
+<li>Alignment Editor 支持查看、编辑、着色、统计（一致性、保守性等）；</li>
+<li>可调用外部比对工具（ClustalO/ClustalW/MUSCLE/MAFFT 等，需安装并配置）。</li>
+</ul>
+<h3 id="92">9.2 系统发育树</h3>
+<ul>
+<li>从比对结果或距离矩阵构建系统发育树；</li>
+<li>Phylogenetic Tree Viewer 支持树形布局、分支颜色、标签编辑、统计、导出图片/SVG/Newick 等；</li>
+<li>可调用外部建树工具（PhyML、MrBayes 等，需配置）。</li>
+</ul>
+<h3 id="93-ngs-assembly-browser">9.3 NGS 数据与 Assembly Browser</h3>
+<ul>
+<li>打开 SAM/BAM/FASTQ/参考序列，使用 Assembly Browser 查看比对覆盖度、变异、读段；</li>
+<li>支持与外部比对/组装工具协同（BWA、Bowtie2、spades 等，需安装）；</li>
+<li>适合查看和验证测序结果，不直接参与 OpenCloning 的克隆模拟。</li>
+</ul>
+<h3 id="94-sanger">9.4 Sanger 测序读段</h3>
+<ul>
+<li>Sanger Reads Editor 可查看 <code>.ab1</code> 等色谱峰图、质量值与碱基调用；</li>
+<li>可用于验证克隆构建后的 Sanger 测序结果（例如检查拼接位点）。</li>
+</ul>
+<hr />
+<h2 id="10-workflow-designer-opencloning">10. Workflow Designer 与 OpenCloning 工作流</h2>
+<h3 id="101-workflow-designer">10.1 Workflow Designer 基础</h3>
+<p>Workflow Designer 是 UGENE 的可视化流程编辑器：
+- 左侧 <code>Elements</code> 面板包含内置元素、外部工具元素、脚本元素等；
+- 中间画布通过连线连接元素，构成有向工作流；
+- 每个元素可配置输入/输出/参数；<code>Run workflow</code> 可运行，<code>Dashboard</code> 查看结果/输出；
+- 可保存为 <code>.uwl</code> 文件并在 <code>Samples</code> 中复用；
+- 支持命令行、外部工具和自定义脚本元素。</p>
+<h3 id="102-10">10.2 本便携包提供的 10 个向导工作流</h3>
+<p>打开方式：启动器选择流程，或 UGENE → <code>Tools → Workflow Designer → Samples → OpenCloning</code>。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>模板文件</th>
+<th>流程</th>
+<th>主要参数（默认值）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><code>01_gibson_2frag.uwl</code></td>
+<td>Gibson 组装（2 片段）</td>
+<td>最小同源 40 bp；仅环状产物（true）；产物名称</td>
+</tr>
+<tr>
+<td>02</td>
+<td><code>02_gibson_3frag.uwl</code></td>
+<td>Gibson 组装（3 片段）</td>
+<td>同上；按 Fragment 1→2→3 顺序</td>
+</tr>
+<tr>
+<td>03</td>
+<td><code>03_golden_gate_2frag.uwl</code></td>
+<td>Golden Gate（2 片段）</td>
+<td>酶 <code>BsaI</code>；仅环状产物（true）；优先无可切酶位点产物；产物名称</td>
+</tr>
+<tr>
+<td>04</td>
+<td><code>04_golden_gate_3frag.uwl</code></td>
+<td>Golden Gate（3 片段）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>05</td>
+<td><code>05_pcr.uwl</code></td>
+<td>PCR</td>
+<td>正向/反向引物；最小退火长度 14 bp；产物名称</td>
+</tr>
+<tr>
+<td>06</td>
+<td><code>06_restriction_digest.uwl</code></td>
+<td>限制性酶切</td>
+<td>酶（默认 <code>EcoRI</code>）；输出文件夹</td>
+</tr>
+<tr>
+<td>07</td>
+<td><code>07_in_fusion_2frag.uwl</code></td>
+<td>In-Fusion（2 片段）</td>
+<td>最小同源 15 bp；仅环状产物（true）；产物名称</td>
+</tr>
+<tr>
+<td>08</td>
+<td><code>08_homologous_recombination.uwl</code></td>
+<td>同源重组</td>
+<td>最小同源 40 bp；产物名称</td>
+</tr>
+<tr>
+<td>09</td>
+<td><code>09_gateway.uwl</code></td>
+<td>Gateway（BP/LR）</td>
+<td>反应类型 BP/LR（默认 BP）；greedy；仅环状（false）；仅多位点（false）；产物名称</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>10_crispr_hdr.uwl</code></td>
+<td>CRISPR HDR</td>
+<td>guide RNA spacer（必填）；最小同源 40 bp；产物名称</td>
+</tr>
+</tbody>
+</table>
+<p><strong>运行说明：</strong>
+- 每个向导按页面提示选择 1–3 个 GenBank 输入文件并填写参数，点击 <code>Run workflow</code>；
+- 结果写入 <code>&lt;便携包&gt;\workflow_output\&lt;时间戳&gt;\</code>；若一次产生多个产物，后续文件会带 <code>_2</code> 等后缀；
+- 向导底层通过 <code>oc-bridge.exe</code> 调用 OpenCloning 3.5.0，输入输出均为 GenBank，并保留可保留的注释；
+- 更详细的方法说明和 CLI 参数见《OpenCloning 3.5.0 中文用户手册》和《UGENE × OpenCloning 便携包用户手册（中英对照）》。</p>
+<h3 id="103">10.3 外部工具元素</h3>
+<p><code>Elements</code> 过滤 <code>Custom Elements with External Tools</code> 可见 10 个 <code>oc_*</code> 外部工具元素（<code>oc_gibson</code>、<code>oc_gibson3</code>、<code>oc_golden_gate</code>、<code>oc_golden_gate3</code>、<code>oc_pcr</code>、<code>oc_digest</code>、<code>oc_infusion</code>、<code>oc_hr</code>、<code>oc_gateway</code>、<code>oc_crispr</code>）。这些元素可直接拖入自定义工作流，与 UGENE 自带元素组合使用（例如先酶切再交给 OpenCloning 分析）。</p>
+<h3 id="104">10.4 命令行运行工作流</h3>
+<p>UGENE 支持在安装目录使用 <code>ugenecl.exe</code>（或 <code>ugene</code>）执行工作流/任务，例如：</p>
+<pre><code class="language-text">ugene --task=... --in=&lt;输入文件&gt; --out=&lt;输出文件&gt;
+</code></pre>
+<p>具体任务参数可用 <code>ugenecl.exe --help</code> 查看官方 CLI 文档（离线手册 <code>manual\UGENE\ugene-command-line-interface\</code>）。<strong>注意：</strong> 运行命令行任务前请关闭 UGENE 图形界面，避免共用 <code>UGENE.ini</code> 冲突。</p>
+<hr />
+<h2 id="11_1">11. 命令行界面与外部工具</h2>
+<h3 id="111-ugene-ugenecl">11.1 UGENE 命令行（ugenecl）</h3>
+<ul>
+<li>可执行文件：<code>UGENE\ugenecl.exe</code>（Windows 便携版）或安装目录中的 <code>ugene</code>/<code>ugenecl</code>；</li>
+<li>支持预定义任务（转换格式、比对、PCR、统计等）和自定义工作流/脚本；</li>
+<li>基本形式：
+  <code>text
+  ugenecl --help
+  ugenecl --task=&lt;task_name&gt; --in=&lt;file&gt; --out=&lt;file&gt; [其他参数]</code></li>
+<li>常用任务包括序列格式转换、比对、系统发育、Restriction 等；不同版本的参数名可能略有差异，请以 <code>ugenecl --help</code> 和离线手册为准。</li>
+</ul>
+<h3 id="112">11.2 外部工具配置</h3>
+<ul>
+<li><code>Settings → Preferences → External Tools</code> 可添加/检查外部程序路径（如 BLAST、MAFFT、primers）；</li>
+<li>在便携包中路径应尽量使用相对路径或确保迁移后重新配置，否则移动目录后可能失效；</li>
+<li>本便携包的外部工具元素（OpenCloning）由 <code>UGENE\ExternalToolConfig\oc_*.etc</code> 定义，通过 <code>%UCUST_OPENCLONING_BRIDGE%</code> 指向内置 <code>oc-bridge.exe</code>，不需要用户单独安装 OpenCloning。</li>
+</ul>
+<hr />
+<h2 id="12_1">12. 设置、文件管理与便携性</h2>
+<h3 id="121-preferences">12.1 设置（Preferences）</h3>
+<p><code>Settings → Preferences</code> 包含：
+- General（常规）；
+- Visualization（序列/注释显示、颜色等）；
+- Directories（数据库、临时文件等）；
+- External Tools（外部工具）；
+- Workflow Designer（工作流输出目录、设置等）；
+- Network、Logging、Resources 等。</p>
+<p>便携包的 <code>UGENE.ini</code> 已包含便携设置；直接编辑 ini 前请先关闭 UGENE。常见可选配置：
+- <code>Window → Window layout → Tabbed documents</code> 可切换标签页/多窗口；
+- 外部工具异常时运行 <code>sanitize_ugene_ini.py</code> 清理机器相关路径。</p>
+<h3 id="122">12.2 项目与文件保存建议</h3>
+<ul>
+<li>经常 <code>Save Project</code>；项目文件与源序列文件分开保存；</li>
+<li>输出的 GenBank/图片等写入单独目录，例如便携包 <code>workflow_output\&lt;时间戳&gt;\</code>；</li>
+<li>关闭前确认所有修改已保存；不要把整个便携包放在只读位置运行。</li>
+</ul>
+<h3 id="123">12.3 迁移/复制便携包</h3>
+<ul>
+<li>将整个 <code>UGENE-OpenCloning-Portable</code>（或官方 UGENE 便携目录）作为整体复制/移动；</li>
+<li>若在 UGENE 中修改过 <code>UGENE.ini</code> 的绝对路径，迁移后运行 <code>sanitize_ugene_ini.py</code> 或改为相对路径/重新设置；</li>
+<li>便携包在其它机器上使用不需要安装 Python（内置 OpenCloning 运行时只用于 OpenCloning 相关功能）。</li>
+</ul>
+<hr />
+<h2 id="13_1">13. 常见问题与故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>原因与解决办法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>打开向导弹出 <code>Choose Output Directory</code></td>
+<td>使用启动器或 <code>启动UGENE-OpenCloning.bat</code> 启动（会自动传入 <code>-workflow-output-dir</code>）；或在弹窗选择目录；或在 <code>Settings → Preferences → Workflow Designer</code> 设置默认输出目录</td>
+</tr>
+<tr>
+<td>点击启动器工作流无反应/报找不到模板</td>
+<td>检查 <code>UGENE\data\workflow_samples\OpenCloning\*.uwl</code> 是否存在、便携包路径是否完整；启动器需要相对路径完整</td>
+</tr>
+<tr>
+<td>界面字体太大/重叠</td>
+<td>用 <code>启动UGENE-OpenCloning.bat</code> 或启动器（<code>QT_FONT_DPI=96</code>）；在 Windows 显示缩放 150% 时尤其明显</td>
+</tr>
+<tr>
+<td>环状图不显示</td>
+<td>确认序列拓扑为 circular；若是 linear 可在序列对象右键 <code>Mark as circular</code>；或点击序列工具栏 <code>Show circular view</code>；确认不是线性片段</td>
+</tr>
+<tr>
+<td>环状图标签不显示/只显示类型</td>
+<td>检查 <code>UGENE.ini</code> 中对应特征类型的 <code>show_quals</code>/<code>quals</code> 设置；标签可能在 3 点钟方向因碰撞被省略，尝试旋转视图（例如 315°）或减小字号</td>
+</tr>
+<tr>
+<td>环状图导出图片被截断</td>
+<td>导出对话框的 Width/Height 需与当前环状视图画布比例协调；增加尺寸保持一致比例；或使用 <code>vd.py map</code> 自动裁剪</td>
+</tr>
+<tr>
+<td>外部工具找不到/<code>%UCUST_OPENCLONING_BRIDGE%</code> 错误</td>
+<td>关闭 UGENE，运行 <code>sanitize_ugene_ini.py UGENE\UGENE.ini</code>，检查 <code>UGENE\opencloning\bridge\oc-bridge.exe</code> 是否存在，重启 UGENE</td>
+</tr>
+<tr>
+<td>打开一个序列后另一个序列被替换</td>
+<td>检查 <code>Window</code> 菜单、是否处于标签页模式；本便携默认多文档窗口；可用 <code>Window → Window layout → Tabbed documents</code> 切换</td>
+</tr>
+<tr>
+<td>UGENE 启动很慢/卡顿</td>
+<td>关闭不必要的项目、NGS 大文件；确认磁盘 I/O；不要在 D 盘慢速存储上同时运行大型分析；关闭其它占用 Python/外置工具的进程</td>
+</tr>
+<tr>
+<td>命令行任务报错或与 GUI 配置冲突</td>
+<td>先关闭 <code>ugeneui.exe</code> 再运行 <code>ugenecl.exe</code>；检查 <code>--help</code> 参数格式；确认输入路径存在</td>
+</tr>
+<tr>
+<td>想恢复默认设置</td>
+<td>重命名/备份 <code>UGENE\UGENE.ini</code> 后重启，UGENE 会重建默认配置；注意会丢失 Geneious 主题和自定义外部工具设置（可从便携包原版复制恢复）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="14">14. 附录</h2>
+<h3 id="a">附录 A：常用菜单/功能速查</h3>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>菜单/位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>打开文件</td>
+<td><code>File → Open</code> 或拖拽文件到窗口</td>
+</tr>
+<tr>
+<td>保存项目</td>
+<td><code>File → Save Project</code></td>
+</tr>
+<tr>
+<td>序列查找</td>
+<td>Sequence View 中 <code>Ctrl+F</code> 或 <code>Actions → Find</code></td>
+</tr>
+<tr>
+<td>新建注释</td>
+<td>选中区域右键 → 创建注释 / Annotations 面板 <code>+</code></td>
+</tr>
+<tr>
+<td>编辑注释</td>
+<td>双击注释或 Annotations 面板编辑</td>
+</tr>
+<tr>
+<td>设置环状图</td>
+<td>右侧 <code>Circular View Settings</code> 面板（圆形图标）</td>
+</tr>
+<tr>
+<td>环状图导出</td>
+<td>相机图标 <code>Save circular view as image...</code></td>
+</tr>
+<tr>
+<td>限制性位点图</td>
+<td>右侧 <code>Restriction Sites Map</code> 面板</td>
+</tr>
+<tr>
+<td>Workflow Designer</td>
+<td><code>Tools → Workflow Designer</code> 或 Start Page</td>
+</tr>
+<tr>
+<td>外部工具设置</td>
+<td><code>Settings → Preferences → External Tools</code></td>
+</tr>
+<tr>
+<td>显示/切换窗口布局</td>
+<td><code>Window → Window layout</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="b">附录 B：常用文件格式速查</h3>
+<table>
+<thead>
+<tr>
+<th>格式</th>
+<th>扩展名</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GenBank</td>
+<td><code>.gb</code> / <code>.gbk</code></td>
+<td>序列 + 注释（OpenCloning 桥接输入/输出标准）</td>
+</tr>
+<tr>
+<td>FASTA</td>
+<td><code>.fa</code> / <code>.fasta</code> / <code>.fna</code> / <code>.faa</code></td>
+<td>序列（无注释）</td>
+</tr>
+<tr>
+<td>EMBL</td>
+<td><code>.embl</code> / <code>.dat</code></td>
+<td>序列 + 注释</td>
+</tr>
+<tr>
+<td>GFF/GTF</td>
+<td><code>.gff</code> / <code>.gtf</code></td>
+<td>基因组注释</td>
+</tr>
+<tr>
+<td>Clustal/FASTA 比对</td>
+<td><code>.aln</code> / <code>.fasta</code> 等</td>
+<td>多序列比对</td>
+</tr>
+<tr>
+<td>AB1</td>
+<td><code>.ab1</code></td>
+<td>Sanger 测序峰图</td>
+</tr>
+<tr>
+<td>SAM/BAM/FASTQ</td>
+<td><code>.sam</code> / <code>.bam</code> / <code>.fq</code> / <code>.fastq</code></td>
+<td>NGS 比对/原始读段</td>
+</tr>
+<tr>
+<td>Workflow</td>
+<td><code>.uwl</code></td>
+<td>Workflow Designer 模板</td>
+</tr>
+<tr>
+<td>Project</td>
+<td><code>.uprj</code></td>
+<td>UGENE 项目</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c">附录 C：术语表</h3>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Document / Project</td>
+<td>UGENE 中的打开文件与当前项目集合（<code>.uprj</code>）</td>
+</tr>
+<tr>
+<td>Annotation</td>
+<td>附在序列上的特征注释（类型、位置、链、qualifier）</td>
+</tr>
+<tr>
+<td>Circular View / Circular Viewer</td>
+<td>环状 DNA 的环形图谱视图</td>
+</tr>
+<tr>
+<td>Workflow Designer</td>
+<td>UGENE 可视化流程设计工具</td>
+</tr>
+<tr>
+<td>External Tool</td>
+<td>通过 Workflow Designer 调用的外部命令行工具</td>
+</tr>
+<tr>
+<td>ORF</td>
+<td>开放阅读框</td>
+</tr>
+<tr>
+<td>CDS</td>
+<td>编码序列</td>
+</tr>
+<tr>
+<td>MSA</td>
+<td>多序列比对</td>
+</tr>
+<tr>
+<td>Sanger Reads Editor</td>
+<td>查看 Sanger 测序峰图的编辑器</td>
+</tr>
+<tr>
+<td>Assembly Browser</td>
+<td>查看 NGS reads 比对/组装的浏览器</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d-opencloning">附录 D：与 OpenCloning 的关系</h3>
+<p>本便携包将 UGENE 与 OpenCloning 3.5.0 连接起来：
+- <strong>UGENE 负责：</strong> 序列与注释查看/编辑、环状图显示与导出、工作流向导界面、项目与文件管理；
+- <strong>OpenCloning 负责：</strong> 克隆方法模拟（Gibson、Golden Gate、PCR、In-Fusion、同源重组、Gateway、CRISPR HDR、Cre/Lox 等）、多步克隆策略、引物设计与分析；
+- <strong>桥接层：</strong> <code>oc-bridge.exe</code> 把 UGENE 工作流外部工具参数转成 OpenCloning API 调用；本地 OpenCloning 网页版提供独立完整 GUI；
+- 需要 OpenCloning 的详细中文说明，请阅读同目录的《OpenCloning 3.5.0 中文用户手册》；需要合并操作指南请阅读《UGENE × OpenCloning 便携包用户手册（中英对照）》。</p>
+<h3 id="e">附录 E：相关资源</h3>
+<ul>
+<li>官方 UGENE 网站：<a href="https://ugene.net/">https://ugene.net/</a></li>
+<li>官方 UGENE 文档：<a href="https://ugene.net/docs/">https://ugene.net/docs/</a></li>
+<li>官方 UGENE 源码：<a href="https://github.com/ugeneunipro/ugene">https://github.com/ugeneunipro/ugene</a></li>
+<li>本便携包离线官方手册镜像：<code>manual\UGENE\index.html</code></li>
+<li>本项目的 UGENE fork：<a href="https://github.com/firewelly/ugene">https://github.com/firewelly/ugene</a></li>
+<li>统一项目仓库：<a href="https://github.com/firewelly/ugene-opencloning">https://github.com/firewelly/ugene-opencloning</a></li>
+</ul>
+<hr />
+<p><em>本手册为非官方中文使用指南；UGENE 软件及官方文档版权归 UniPro 及其贡献者所有（GPL-2.0）。</em></p></div></body></html>

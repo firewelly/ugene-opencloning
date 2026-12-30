@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>OpenCloning 3.5.0 中文用户手册</title><style>
+@page { size: A4; margin: 16mm 14mm 18mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; color: #1f2937; line-height: 1.7; font-size: 10pt; margin: 0; padding: 0; }
+.content { max-width: 980px; margin: 0 auto; padding: 22px 26px 48px; }
+h1 { font-size: 22pt; color: #0f2d52; border-bottom: 2px solid #2563eb; padding-bottom: 4mm; margin: 0 0 5mm; line-height: 1.3; }
+h2 { font-size: 15pt; color: #0b4f8a; border-left: 4px solid #2563eb; padding-left: 3mm; margin: 8mm 0 3mm; page-break-after: avoid; }
+h3 { font-size: 11.8pt; color: #123f6d; margin: 5mm 0 2mm; page-break-after: avoid; }
+h4 { font-size: 10.6pt; color: #1e3a5f; margin: 4mm 0 1.5mm; page-break-after: avoid; }
+p { margin: 1.5mm 0; text-align: justify; }
+ul, ol { margin: 1.5mm 0 2.5mm; padding-left: 5.5mm; }
+li { margin: 0.8mm 0; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.8pt; background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+pre { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 6px; padding: 3mm 3.5mm; overflow: auto; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 2.5mm 0 4mm; font-size: 8.8pt; }
+th { background: #eaf2ff; color: #123f6d; text-align: left; padding: 2mm; border: 1px solid #cbd5e1; font-weight: 600; }
+td { padding: 1.7mm 2mm; border: 1px solid #dbe2ea; vertical-align: top; }
+tr { page-break-inside: avoid; }
+blockquote { margin: 3mm 0; padding: 2mm 4mm; border-left: 4px solid #93c5fd; background: #f8fafc; color: #374151; page-break-inside: avoid; }
+a { color: #1d4ed8; text-decoration: none; word-break: break-word; }
+hr { border: none; border-top: 1px solid #e5e7eb; margin: 6mm 0; }
+</style></head>
+<body><div class="content"><h1 id="opencloning-350">OpenCloning 3.5.0 中文用户手册</h1>
+<blockquote>
+<p><strong>适用版本：</strong> OpenCloning 3.5.0（官方网页版及本项目本地便携网页版）<br />
+<strong>文档性质：</strong> 非官方中文使用指南，基于 OpenCloning 官方英文文档与本项目 OpenCloning 3.5.0 便携版整理<br />
+<strong>更新日期：</strong> 2026-12-30</p>
+</blockquote>
+<hr />
+<h2 id="_1">目录</h2>
+<ol>
+<li><a href="#1-文档说明">文档说明</a></li>
+<li><a href="#2-opencloning-概述">OpenCloning 概述</a></li>
+<li><a href="#3-启动与访问">启动与访问</a></li>
+<li><a href="#4-界面导览">界面导览</a></li>
+<li><a href="#5-导入序列与策略">导入序列与策略</a></li>
+<li><a href="#6-通用克隆操作流程">通用克隆操作流程</a></li>
+<li><a href="#7-支持的构建方法详解">支持的构建方法详解</a></li>
+<li><a href="#8-引物管理与引物设计">引物管理与引物设计</a></li>
+<li><a href="#9-序列注释与-plannotate">序列注释与 pLannotate</a></li>
+<li><a href="#10-序列编辑器与图谱视图">序列编辑器与图谱视图</a></li>
+<li><a href="#11-导出保存与分享">导出、保存与分享</a></li>
+<li><a href="#12-设置与模板">设置与模板</a></li>
+<li><a href="#13-便携包中的-opencloning-增强功能">便携包中的 OpenCloning 增强功能</a></li>
+<li><a href="#14-常见问题与故障排查">常见问题与故障排查</a></li>
+<li><a href="#15-附录">附录</a></li>
+</ol>
+<hr />
+<h2 id="1">1. 文档说明</h2>
+<h3 id="11">1.1 关于本手册</h3>
+<p>OpenCloning 是一个开源的分子克隆实验设计与记录网页应用，支持从序列导入、引物设计、多种克隆方法模拟到策略树记录和导出。官方文档为英文（Doc MkDocs，在线地址 <a href="https://opencloning.org">https://opencloning.org</a>），目前<strong>没有官方中文手册</strong>。本手册是为中文用户整理的非官方中文使用指南，适用于 OpenCloning 3.5.0 以及本项目的本地便携网页版。</p>
+<blockquote>
+<p>英文界面按钮/字段在中文说明中以 <code>code</code> 或括号保留，便于在软件中对应。</p>
+</blockquote>
+<h3 id="12">1.2 覆盖内容</h3>
+<ul>
+<li>本地与在线 OpenCloning 的启动/访问方式；</li>
+<li>六个标签页界面、导入序列/策略；</li>
+<li>15 类构建方法（Gibson、Golden Gate、PCR、In-Fusion、同源重组、Gateway、CRISPR HDR、Cre/Lox 等）；</li>
+<li>引物表、引物设计、注释编辑、序列/环状图查看；</li>
+<li>导出 GenBank/FASTA、克隆历史 JSON/ZIP、策略图 SVG；</li>
+<li>本项目便携包附加的 Geneious 配色、命令行桥接、MCP 与离线限制。</li>
+</ul>
+<h3 id="13">1.3 重要前提</h3>
+<p>OpenCloning 是 <strong>in-silico（计算机模拟）</strong> 设计工具，不能替代实际 PCR、酶切、连接、转化和测序验证。模拟结果依赖输入序列、酶/引物/同源臂和参数设置，设计完成后仍需湿实验确认。</p>
+<hr />
+<h2 id="2-opencloning">2. OpenCloning 概述</h2>
+<h3 id="21">2.1 它解决什么问题</h3>
+<p>OpenCloning 用节点式流程把分子克隆策略可视化并记录：
+- 导入质粒、基因、片段等序列（支持 GenBank/FASTA/SnapGene/ApE 等）；
+- 选择克隆方法，自动计算可行组装路径并生成产物序列；
+- 保留从输入到每一步产物的克隆谱系，便于复现和记录；
+- 导出产物序列和克隆历史，分享给合作者或在浏览器中重新打开。</p>
+<h3 id="22">2.2 技术架构</h3>
+<ul>
+<li><strong>前端：</strong> React + Redux；序列查看/编辑底层使用 OVE（Open Vector Editor / <code>@opencloning/tg-oss-ove</code>）。</li>
+<li><strong>后端：</strong> Python FastAPI，底层依赖 <code>pydna</code>、<code>primer3-py</code>、Biopython 等实现克隆模拟和引物计算。</li>
+<li><strong>策略模型：</strong> 节点与 source 组成的树/图，每个节点记录操作类型、输入序列、参数和结果序列。</li>
+<li><strong>本地便携版：</strong> 后端和构建好的前端一起打包在便携包 <code>UGENE\opencloning\web\</code>，由内置 Python 启动本地 Uvicorn 服务。</li>
+</ul>
+<h3 id="23-15-source-types">2.3 15 类操作/来源类型（Source types）</h3>
+<p>OpenCloning 的构建步骤包括（不同版本界面文字略有差异）：
+Gibson Assembly、Restriction + Ligation / Golden Gate、PCR、Ligation、Gateway、CRISPR、Homologous Recombination、In Vivo Assembly、In-Fusion、Cre/Lox recombination、Recombinase（噬菌体重组酶）、Polymerase extension、Reverse complement、Oligonucleotide hybridization、Overlap extension PCR ligation 等；此外导入序列本身有多种来源类型（本地文件、手动输入、Genome Region、Repository 等）。</p>
+<hr />
+<h2 id="3">3. 启动与访问</h2>
+<h3 id="31">3.1 官方在线版</h3>
+<p>在浏览器访问 <a href="https://opencloning.org">https://opencloning.org</a>（或 <code>app.opencloning.org</code>）即可使用官方托管版本。在线版支持从 Addgene/NCBI 等在线仓库加载序列、部分自动注释等联网功能；数据保存在浏览器会话/本地，不上传到服务器（以官方隐私说明为准）。</p>
+<h3 id="32">3.2 本地便携网页版（离线）</h3>
+<p>本项目的便携包内置离线 OpenCloning 网页版：</p>
+<table>
+<thead>
+<tr>
+<th>启动方式</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动器</td>
+<td>打开 <code>UGENE-OpenCloning-Launcher.exe</code> → 点击绿色 <strong>“打开本地 OpenCloning 网页”</strong> 按钮</td>
+</tr>
+<tr>
+<td>批处理/快捷方式</td>
+<td>双击 <code>启动OpenCloningWeb.bat</code> 或 <code>OpenCloning Web.lnk</code></td>
+</tr>
+<tr>
+<td>命令行/技能</td>
+<td>运行 <code>UGENE\opencloning\runtime\python\python.exe</code> 执行 <code>vd.py web [--port 8000] [--no-browser]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>默认地址：</strong> <code>http://127.0.0.1:8000/</code>；若 8000 被占用会自动尝试 8001、8002…，实际端口显示在启动它的命令行窗口中。保持该窗口开启即可使用；关闭窗口或按 <code>Ctrl+C</code> 停止服务。<br />
+<strong>环境变量：</strong> <code>OPENCLONING_WEB_PORT</code>（起始端口）、<code>OPENCLONING_NO_BROWSER=1</code>（不自动打开浏览器）。<br />
+<strong>离线限制：</strong> pLannotate 自动注释和实验性 Assembler 默认关闭；Addgene/NCBI 在线导入、在线服务（如 pLannotate）需要联网；本地网页版只提供离线可用的功能。</p>
+<h3 id="33">3.3 浏览器与数据保存</h3>
+<ul>
+<li>推荐最新版 Chrome / Edge / Firefox；本地版由 Edge/Playwright 测试通过。</li>
+<li>当前克隆策略保存在浏览器内存/本地存储中；刷新或关闭浏览器不一定永久保存。<strong>重要策略请及时下载克隆历史 JSON/ZIP 和 GenBank，避免丢失。</strong></li>
+</ul>
+<hr />
+<h2 id="4">4. 界面导览</h2>
+<h3 id="41-tabs">4.1 顶部标签页（Tabs）</h3>
+<table>
+<thead>
+<tr>
+<th>标签页</th>
+<th>主要功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Cloning</code></td>
+<td>主画布：导入序列、序列卡片、克隆步骤节点、策略树</td>
+</tr>
+<tr>
+<td><code>Primers</code></td>
+<td>引物列表、添加/导入/导出引物、查看 Tm/GC/二聚体/发夹等信息</td>
+</tr>
+<tr>
+<td><code>Description</code></td>
+<td>编写/保存当前克隆策略的实验描述（纯文本）</td>
+</tr>
+<tr>
+<td><code>Sequence</code></td>
+<td>序列查看器：显示已打开序列、注释；提供 Linear Map / Sequence Map / Circular Map / Properties</td>
+</tr>
+<tr>
+<td><code>Data model</code></td>
+<td>查看/下载策略数据模型的 JSON 片段</td>
+</tr>
+<tr>
+<td><code>Settings</code></td>
+<td>全局设置（引物 Tm 计算参数等）</td>
+</tr>
+</tbody>
+</table>
+<p>顶部左侧还有 <code>File</code> 菜单；右侧有 <code>About</code>、<code>Documentation</code>、<code>Examples</code>、<code>Templates</code>、<code>Feedback</code> 等链接。示例（Examples）和模板（Templates）会替换当前策略，请先保存已有工作。</p>
+<h3 id="42-cloning">4.2 Cloning 画布与节点图标</h3>
+<ul>
+<li>每个导入/构建步骤占据一个节点或卡片，通过连线表示来源关系；</li>
+<li>序列卡片右上角图标通常包括：</li>
+<li><strong>See sequence in main editor（眼睛图标）</strong>：在 <code>Sequence</code> 标签页打开序列；</li>
+<li><strong>Change name（铅笔）</strong>：重命名；</li>
+<li><strong>Annotate sequence（魔棒）</strong>：注释工具；</li>
+<li><strong>Verification files</strong>：验证文件（测序等）；</li>
+<li><strong>Download sequence（下载）</strong>：导出 GenBank/FASTA 或克隆历史；</li>
+<li><strong>Delete source and children（垃圾桶）</strong>：删除该来源及其下游节点（若被引用会先确认）。</li>
+<li>节点顶部/侧边有 <strong>隐藏祖先（眼睛带斜线）</strong>，用于在复杂策略中收起上游节点；</li>
+<li>序列卡片底部/侧边有 <strong>+</strong> 或 <strong>Use this sequence in a new step</strong>，用于把当前序列作为下一步输入。</li>
+</ul>
+<h3 id="43-sequence">4.3 Sequence 标签页</h3>
+<p>打开序列后，编辑器提供多个子标签：
+- <strong>Linear Map</strong>：线性注释图；
+- <strong>Sequence Map</strong>：带碱基序列与注释的序列视图；
+- <strong>Circular Map</strong>：环状图（环状序列可用）；
+- <strong>Properties</strong>：序列属性、酶切位点列表、特征列表等。</p>
+<blockquote>
+<p>官方文档提示：序列编辑器主要用于<strong>查看序列和编辑注释</strong>，不能直接改动碱基序列（<code>Sequence</code> 不是任意文本编辑器）。自动注释/手动注释产生的特征更新会保存回该序列。</p>
+</blockquote>
+<h3 id="44-file">4.4 文件菜单（File）</h3>
+<p>常见菜单项：
+- <strong>Load cloning history from file</strong>：载入 <code>.json</code> / <code>.zip</code> 克隆历史（可替换或追加到当前策略）；
+- <strong>Save Cloning History to file</strong>：保存当前全部序列/克隆历史（JSON/ZIP）；
+- <strong>Print cloning history to svg</strong>：把整个策略树（克隆流程图）导出为 SVG；
+- 其它导入/导出相关项。</p>
+<hr />
+<h2 id="5">5. 导入序列与策略</h2>
+<h3 id="51">5.1 直接拖拽文件</h3>
+<p>将文件拖到 Cloning 页面即可：
+- <strong>多序列文件：</strong> FASTA（<code>.fasta</code>、<code>.fa</code>）、GenBank（<code>.gb</code>、<code>.gbk</code>）、SnapGene（<code>.dna</code>）、ApE（<code>.ape</code>）；FASTA/GenBank 含多条序列时会全部导入；
+- <strong>克隆历史文件：</strong> 单个 <code>.json</code> 或 <code>.zip</code>（含策略/测序数据）。如果已有策略，会询问替换（Replace existing）或追加（Add to existing）；从 Examples/Templates 打开会替换当前策略；
+- <strong>SnapGene <code>.dna</code>：</strong> 尝试解析 SnapGene 克隆历史（若无手工编辑可还原流程）。</p>
+<h3 id="52-submit-file">5.2 使用 Submit file 导入</h3>
+<ol>
+<li>在 “Import a sequence” 卡片的 <code>Source type</code> 选择 <strong>Submit file</strong>；</li>
+<li>在 <code>File format</code> 中选择格式或 <code>Guess from extension</code>；</li>
+<li>可选：
+   - <strong>Circularize</strong>：强制将序列设为环状（FASTA 无拓扑时很有用，或 GenBank 拓扑元数据错误时修正）；
+   - <strong>Extract subsequence</strong>：按起止位置截取序列子区（适合从基因组/染色体文件提取片段）；</li>
+<li>点击 <strong>SELECT FILE</strong> 选择文件；若文件含多条序列，选择要载入的一条；</li>
+<li>等待生成 “Read from file …” 节点和序列卡片。</li>
+</ol>
+<h3 id="53">5.3 其它导入方式</h3>
+<ul>
+<li><strong>Enter manually</strong>：手动输入序列名称/序列/拓扑；</li>
+<li><strong>Genome region</strong>：按物种/参考基因组、组装 accession 或位点（Locus）从 NCBI 获取基因组区域（需要联网）；</li>
+<li><strong>Repository</strong>：从 Addgene（输入 plasmid id，如页面 URL 中的数字）、SEVA 等仓库加载（需要联网，部分仓库有下拉选择）；</li>
+<li><strong>Oligonucleotide hybridization</strong>：输入两条互补寡核苷酸生成双链片段，常用于短接头/双链 DNA；</li>
+<li><strong>Use an existing sequence</strong>：在新增的导入行中复制已有序列；</li>
+<li><strong>File → Load cloning history from file</strong>：载入完整策略 JSON/ZIP。</li>
+</ul>
+<h3 id="54">5.4 多序列/多步策略</h3>
+<ul>
+<li>可在导入表单点击 <strong>+</strong> 增加多个输入行，一次导入多条序列；</li>
+<li>导入后序列卡片会显示名称（默认常为 <code>name</code>，可点击铅笔重命名）、长度、拓扑和特征缩略图；</li>
+<li>拓扑显示 <code>circular</code> 或 <code>linear</code>，可在 <code>Properties</code> 或导入时确认。</li>
+</ul>
+<hr />
+<h2 id="6">6. 通用克隆操作流程</h2>
+<ol>
+<li>导入所需输入序列（骨架/片段/模板/供体等）；</li>
+<li>点击某个序列下方的 <strong>+</strong> 或 <strong>Use this sequence in a new step</strong>；</li>
+<li>在 <strong>Source type</strong> 选择构建方法（如 Gibson Assembly）；</li>
+<li>在表单中：
+   - 选择输入序列（Assembly inputs / Template Sequence / Insert Sequence 等）；
+   - 填写参数（最小同源长度、酶、引物、guide、是否仅环状产物等）；
+   - 按需要命名产物；</li>
+<li>点击 <strong>SUBMIT</strong>（某些步骤是 Design primers/Choose product/Annotate 等按钮）；</li>
+<li>页面生成新节点和产物序列；若存在多个可行产物/路径，会出现选择界面，请按需要选择；</li>
+<li>核对产物长度/拓扑/序列/注释；点击下载图标导出 GenBank 或继续下一步；</li>
+<li>重复以上步骤可构建多步克隆策略（如 PCR → Gibson → 酶切 → 连接等）；</li>
+<li>最后保存克隆历史（JSON/ZIP）、导出产物 GenBank 和策略 SVG 图。</li>
+</ol>
+<p><strong>通用排错提示：</strong> 出现“无结果”通常是同源长度/参数过严、片段方向/顺序不对或缺少同源臂；出现“结果太多”通常是同源长度过小、序列重复/存在多处同源，可提高最小同源长度或检查输入。</p>
+<hr />
+<h2 id="7">7. 支持的构建方法详解</h2>
+<blockquote>
+<p>以下“最小同源长度”默认值以 OpenCloning 3.5.0 界面/本地命令为准；不同版本的默认值可能略有差异，可在表单中修改。</p>
+</blockquote>
+<h3 id="71-gibson-assembly">7.1 Gibson Assembly（吉布森组装）</h3>
+<p><strong>原理：</strong> 利用外切酶在片段末端产生单链突出、同源序列退火、聚合酶补平、连接酶封口，将带有末端同源序列的多个 DNA 片段（或单个片段自环化）组装。</p>
+<p><strong>操作：</strong>
+- 在 Cloning 画布选择一个序列 → <strong>Use this sequence in a new step</strong> → <strong>Gibson Assembly</strong>；
+- 在 <code>Assembly inputs</code> 选择要拼接的片段（顺序可调整；OpenCloning 会检查相邻片段末端同源）；
+- 设置 <code>Minimal homology length</code>（常用 20–40 bp，界面默认可能为 40）；
+- 需要环状产物时勾选 <code>Circular assemblies only</code>；
+- <strong>单片段环化：</strong> 不选其它输入片段，直接 Submit（并确保片段两端有同源）；
+- 需要先通过 PCR 加同源臂：使用 Primer design → Gibson Assembly（见第 8 章）。</p>
+<p><strong>提示：</strong> 若片段之间没有足够末端同源，Gibson 会报无可行组装；检查序列方向（反向互补）与同源长度。</p>
+<h3 id="72-restriction-ligation-golden-gate">7.2 Restriction / Ligation 与 Golden Gate</h3>
+<p><strong>限制性酶切 + 连接（分步）：</strong>
+- 选择 <strong>Restriction</strong>，勾选输入序列与一种或多种酶；
+- 若产生多个片段，会显示选择界面：可切换产物、查看亲本/子片段预览，点击 <strong>Choose product</strong> 选定片段；
+- 连接步骤：选择 <strong>Ligation</strong>，输入带兼容末端的片段（粘末端/平末端可设置），生成连接产物。</p>
+<p><strong>一步法 Restriction + Ligation / Golden Gate：</strong>
+- 选择一个序列 → <strong>Restriction + Ligation / Golden Gate</strong>；
+- 在 <code>Assembly inputs</code> 选输入序列，并选择酶（可多种）；
+- 勾选 <code>Circular assemblies only</code> 可排除线性组装；
+- OpenCloning 会枚举可行组装路径并返回候选产物；对于 Golden Gate/MoClo，输入通常应带匹配的 IIS 型酶位点与指定粘性末端；
+- 若使用 MoClo/GoldenPiCS 等试剂盒，可从 Templates 载入对应模板（需联网模板或本地 JSON）。</p>
+<p><strong>提示：</strong>
+- 若报无连接产物，检查酶是否切割输入、粘性末端是否互补、片段顺序与方向；
+- Golden Gate 通常期望产物丢失酶识别位点，可用“仅环状产物”缩小候选；
+- GenBank 不保存粘末端 overhang 元数据：若需分步酶切/连接，建议使用 OpenCloning 的策略/JSON 保留完整信息，或直接采用一步法 Golden Gate。</p>
+<h3 id="73-pcr">7.3 PCR</h3>
+<p><strong>原理：</strong> 用 DNA 聚合酶和一对引物扩增模板上的目标区段；引物 5' 端可带尾序列（同源臂、限制性位点等）。</p>
+<p><strong>操作：</strong>
+- 选择模板序列 → <strong>PCR</strong>；
+- 选择已有引物或点击 <strong>Design primers</strong> 使用引物设计器；
+- 填写正向/反向引物（5'→3'）；引物可包含与模板不配对的 5' 尾序列；
+- 在序列编辑器中可查看引物结合位置（模板与产物中显示）；
+- 结果产物为扩增后的序列；引物尾序列会进入产物两端。</p>
+<p><strong>提示：</strong> 若找不到结合位点，检查引物方向（反向引物应为目标区段 3' 端的反向互补）、模板链方向、退火长度；必要时降低最小结合长度或允许错配（视界面选项）。引物 Tm/GC 与二聚体信息见 <code>Primers</code> 表。</p>
+<h3 id="74-in-fusion-assembly">7.4 In-Fusion Assembly</h3>
+<p><strong>原理：</strong> 与 Gibson 类似的同源末端组装，通常需要 ≥15 bp 末端同源；常用于商品化 In-Fusion 试剂盒模拟。</p>
+<p><strong>操作：</strong>
+- 选择一个片段 → <strong>In-Fusion</strong>；
+- 在 <code>Assembly inputs</code> 选择片段；
+- 设置 <code>Minimal homology length</code>：默认通常为 20 bp，若同源臂只有 15 bp 请手动降低到 15；
+- 勾选 <code>Circular assemblies only</code> 可限制为环状产物；
+- Submit 获得产物。需要加同源臂时用 Gibson 引物设计器（末端同源设计类似）。</p>
+<h3 id="75-in-vivo-assemblyiva">7.5 In Vivo Assembly（IVA，体内组装）</h3>
+<p><strong>原理：</strong> 利用宿主细胞（酵母/细菌）的同源重组机制将带末端同源的多个片段在体内拼接；酵母常用 20–60 bp 同源。</p>
+<p><strong>操作：</strong>
+- 选择片段 → <strong>In Vivo Assembly</strong>；
+- 选择 <code>Assembly inputs</code>，设置最小同源长度（常用 40–60 bp，按宿主体系调整）；
+- Submit。OpenCloning 会按相邻片段末端同源性推断可行组装；
+- 若结果太多，提高最小同源长度；若没有结果，降低最小同源长度并检查末端方向/同源性。</p>
+<h3 id="76-homologous-recombination">7.6 Homologous Recombination（同源重组 / 基因组整合）</h3>
+<p><strong>原理：</strong> 供体 DNA（质粒或线性 DNA）通过同源臂整合到模板（基因组）中，用于基因组整合/编辑模拟。</p>
+<p><strong>操作：</strong>
+- 选择模板/基因组序列 → <strong>Homologous recombination</strong>；
+- 选择 <code>Template Sequence</code>（基因组/宿主模板）与 <code>Insert Sequence</code>（供体/插入序列）；
+- 设置 <code>Minimal homology length</code>（默认通常 40 bp；根据同源臂长度调整）；
+- Submit；若产生多个结果，通常是同源臂内部存在错配/多处小同源，可提高同源长度；
+- 需要设计同源臂引物：Primer design → Homologous Recombination。</p>
+<h3 id="77-gatewaybp-lr">7.7 Gateway（BP / LR）</h3>
+<p><strong>原理：</strong> 基于噬菌体 att 位点重组的模块化克隆：BP 反应将带 attB 的 PCR 产物/序列整合到含 attP 的供体载体形成 Entry Clone（attL/attR 侧翼）；LR 反应将 Entry Clone 与含 attR 的目的载体（Destination Vector）重组成 Expression Clone。</p>
+<p><strong>操作：</strong>
+- 选择一个输入 → <strong>Gateway</strong>；
+- 选择两个输入序列（第一个通常为 attB PCR 产物 / attL Entry Clone；第二个为 attP 供体 / attR 目的载体）；
+- 选择 <code>Reaction type</code>：<strong>BP</strong> 或 <strong>LR</strong>；
+- 按需勾选 <code>Circular only</code> / <code>Only multi-site</code>（多位点 Gateway）；
+- Submit；若返回多个产物，按产物长度/拓扑和 att 位点方向选择正确克隆；
+- 引物设计：Primer design → Gateway（BP）可为序列添加 attB 位点。</p>
+<p><strong>提示：</strong> att 位点编号需匹配（attB1 ↔ attP1 等）；输入序列方向与位点完整性决定反应是否成立。</p>
+<h3 id="78-crispr-hdrcrispr">7.8 CRISPR-HDR（CRISPR 同源定向修复）</h3>
+<p><strong>原理：</strong> Cas9 在 guide RNA（protospacer）引导下切割基因组，供体 DNA 通过同源臂修复并替换目标区域。</p>
+<p><strong>操作：</strong>
+1. <strong>先设计 gRNA：</strong> OpenCloning <strong>不提供 gRNA 设计</strong>，请用其它工具设计；将 <strong>protospacer 序列</strong>作为 primer 添加到 <code>Primers</code>（不要输入完整 gRNA 序列）；
+2. 选择模板/基因组序列 → <strong>CRISPR</strong>；
+3. 选择 <code>Template Sequence</code>（基因组）与 <code>Insert Sequence</code>（供体/插入）；
+4. 选择至少一条 gRNA（可多选）；
+5. 设置 <code>Minimal homology length</code>（默认通常 40 bp）；Submit；
+6. 需要给供体加同源臂时，可用 Primer design → CRISPR-HDR（同源重组风格引物设计）。</p>
+<p><strong>提示：</strong> OpenCloning 只检查 gRNA 是否切割位于“将被供体替换的基因组区域内”，不检查脱靶；gRNA/PAM 设计与效率需用专门工具评估。</p>
+<h3 id="79-crelox-recombination">7.9 Cre/Lox Recombination</h3>
+<p><strong>原理：</strong> Cre 重组酶识别 LoxP 位点，介导 DNA 切除（同向位点）、倒位（反向位点）或整合/染色体易位。</p>
+<p><strong>操作：</strong>
+- 选择含 LoxP 位点的序列 → <strong>Cre/Lox recombination</strong>；
+- 在 <code>Assembly inputs</code> 选择参与重组的序列（环状/线性，线性序列在 OpenCloning 中按基因组模板处理，用于整合/切除）；
+- Submit 查看产物。</p>
+<p><strong>提示：</strong> 线性输入通常不能像质粒那样被合并成环；LoxP 位点方向/位置决定产物。</p>
+<h3 id="710">7.10 其它方法</h3>
+<ul>
+<li><strong>Oligonucleotide hybridization（寡核苷酸杂交）：</strong> 输入两条互补 oligo 生成双链 DNA 片段，用于接头/短片段；</li>
+<li><strong>Overlap Extension PCR Ligation：</strong> 将带重叠的 PCR 片段通过重叠延伸 PCR 连接（引物设计可先用 Gibson 引物设计，再在步骤类型里改为 overlap extension）；具体操作以当前版本表单为准；</li>
+<li><strong>Polymerase Extension：</strong> 在粘性末端补平/延伸（如 5' 突出经聚合酶补平）；</li>
+<li><strong>Reverse Complement：</strong> 将序列反向互补为新的序列对象；</li>
+<li><strong>Phage Recombinases / Recombinase：</strong> 模拟噬菌体重组酶介导的重组（如 Bxb1/phiC31 等，视版本支持）；</li>
+<li><strong>Templateless PCR：</strong> 无模板 PCR/引物二聚体等情况下的产物的模拟（如引物自带完整序列）；</li>
+<li><strong>Assembler / Syntax Builder：</strong> 上游实验性模块，用于自动选择 MoClo 部件/组装方案；便携包默认禁用，需在线或自行配置；</li>
+<li><strong>Domesticate（实验性）：</strong> 在序列编辑器中对特征右键可 Domesticate，用于去除内部 MoClo 位点的辅助流程（实验性）；</li>
+<li><strong>测序数据（Sequencing data）：</strong> 可关联测序文件/色谱图验证构建（见官方文档 sequencing_data）；本地离线版可用基本查看功能。</li>
+</ul>
+<hr />
+<h2 id="8">8. 引物管理与引物设计</h2>
+<h3 id="81-primers">8.1 引物表（Primers 标签页）</h3>
+<ul>
+<li><strong>创建：</strong> 点击 <code>Add Primer</code>，输入唯一名称和合法 DNA 序列；</li>
+<li><strong>批量导入：</strong> <code>Import from file</code> 上传 <code>.csv</code> / <code>.tsv</code>，必须包含 <code>name</code> 和 <code>sequence</code> 列；</li>
+<li><strong>导出：</strong> <code>Download Primers</code> 导出 CSV/TSV；</li>
+<li><strong>属性：</strong> 表格显示长度（结合部分/总长度）、Tm、GC 含量、二聚体/发夹/异二聚体警示；</li>
+<li><strong>编辑/删除：</strong> 左侧铅笔/垃圾桶；如果引物已用于 PCR/杂交，只能改名字，需先删除使用步骤才能改序列或删除引物；</li>
+<li><strong>从序列编辑器创建：</strong> 在序列编辑器中选中区域 → 右键 <code>Create</code> → primer。</li>
+</ul>
+<h3 id="82-primer-designer">8.2 引物设计（Primer designer）</h3>
+<p>在 PCR/Gibson/In-Fusion/In vivo/HR/CRISPR 等表单中点击 <strong>Design primers</strong>，或在引物设计入口选择设计类型：</p>
+<table>
+<thead>
+<tr>
+<th>设计类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple pair</td>
+<td>简单引物对，可为两端添加限制性酶位点/尾序列/填充碱基</td>
+</tr>
+<tr>
+<td>Gibson Assembly</td>
+<td>设计带末端同源臂的引物；可选择多个片段/区域；支持单片段环化（不选其它片段，circular assembly 默认勾选）</td>
+</tr>
+<tr>
+<td>In-Fusion</td>
+<td>与 Gibson 类似的同源臂引物设计</td>
+</tr>
+<tr>
+<td>In vivo Assembly</td>
+<td>与 Gibson 类似，选择 In vivo Assembly 设计类型</td>
+</tr>
+<tr>
+<td>Homologous Recombination</td>
+<td>为插入/替换设计带同源臂的引物，指定模板区段/靶标区段</td>
+</tr>
+<tr>
+<td>CRISPR-HDR</td>
+<td>为供体扩增设计同源臂引物（与 HR 类似）</td>
+</tr>
+<tr>
+<td>Gateway</td>
+<td>设计带 attB 位点的引物（BP 反应）</td>
+</tr>
+<tr>
+<td>Overlap Extension PCR</td>
+<td>使用 Gibson 引物设计（不勾选环状），再在 Cloning 中把步骤类型改为 overlap extension PCR</td>
+</tr>
+<tr>
+<td>Golden Gate</td>
+<td>官方标记为即将推出（Coming soon），可按 MoClo 语法手动设计</td>
+</tr>
+</tbody>
+</table>
+<p><strong>热力学参数：</strong> 在 <code>Settings</code> 中可设置引物浓度（默认 50 nM）、一价阳离子浓度（默认 50 mM）、二价阳离子浓度（默认 1.5 mM）；用于 Tm 和引物设计计算。</p>
+<hr />
+<h2 id="9-plannotate">9. 序列注释与 pLannotate</h2>
+<h3 id="91">9.1 手动注释</h3>
+<ol>
+<li>在 Cloning 页点击序列的 <strong>See sequence in main editor</strong>（眼睛图标）进入 Sequence 标签页；</li>
+<li>选择序列区域，右键 <code>Create</code> / <code>New Feature</code>；</li>
+<li>填写名称、描述、类型等，点击 Save；</li>
+<li>可右键已有特征进行编辑/删除；支持 Undo/Redo；</li>
+<li>创建 primer 时也会同时进入 Primers 标签页。</li>
+</ol>
+<h3 id="92-plannotate">9.2 自动注释 pLannotate</h3>
+<ul>
+<li>在 Cloning 页点击序列的魔棒图标 <strong>Annotate sequence</strong>；</li>
+<li>在 <code>Annotation tool</code> 选择 <code>pLannotate</code>；</li>
+<li>选择替换或保留当前特征，点击 <strong>Annotate</strong>；</li>
+<li>注释会写回当前序列（不产生新序列），并显示摘要；</li>
+<li><strong>便携包离线版默认禁用 pLannotate</strong>（它依赖外部 pLannotate 服务/程序）；联网官方版或自行配置服务后可使用。</li>
+</ul>
+<h3 id="93">9.3 注释颜色</h3>
+<ul>
+<li>特征颜色来自特征自身的 <code>color</code> 属性（GenBank 中可带 <code>/color</code> note 或解析器默认按类型着色）；</li>
+<li>本项目的便携版通过 <code>geneious-theme.js</code> 将默认类型颜色映射为 Geneious 调色板（CDS 黄、promoter 黄绿、RBS 蓝、terminator 橙、protein_bind 棕等）；如特征有显式颜色则优先使用显式颜色。</li>
+</ul>
+<hr />
+<h2 id="10">10. 序列编辑器与图谱视图</h2>
+<h3 id="101">10.1 打开序列</h3>
+<p>在 Cloning 页点击序列右上角眼睛图标（See sequence in main editor），进入 <code>Sequence</code> 标签页查看该序列。</p>
+<h3 id="102">10.2 视图</h3>
+<ul>
+<li><strong>Linear Map：</strong> 线性显示特征注释与刻度；适用于线性片段或质粒线性视图；</li>
+<li><strong>Sequence Map：</strong> 碱基序列与注释/翻译轨道；可缩放、查找；</li>
+<li><strong>Circular Map：</strong> 环状图谱（环状 DNA 默认激活/可选）；显示环状骨架、刻度、特征箭头和标签；可旋转/缩放/选择特征；</li>
+<li><strong>Properties：</strong> 显示序列长度/拓扑、酶切位点列表（cutsites）、特征列表等属性。</li>
+</ul>
+<h3 id="103-circular-map">10.3 Circular Map 说明与配色</h3>
+<ul>
+<li>环状图由 OVE 编辑器提供，默认按特征 <code>color</code> 着色；</li>
+<li>本便携包的 <code>geneious-theme.js</code> 通过 <code>window.tg_featureTypeOverrides</code> 让默认特征颜色使用 Geneious 色板；</li>
+<li>上游 OpenCloning 3.5.0 的网页界面<strong>没有直接导出圆形质粒图 PNG/SVG 的按钮</strong>；可导出整个克隆策略的 SVG（<code>File → Print cloning history to svg</code>），或用浏览器截图；</li>
+<li>需要高质量环状载体图请使用 UGENE Circular View（<code>vd.py map</code> 或 UGENE 手动导出），参见《UGENE 53.1 中文用户手册》第 7 章。</li>
+</ul>
+<h3 id="104">10.4 序列编辑器操作限制</h3>
+<ul>
+<li>可以查看序列、缩放、右键创建特征/引物、编辑已有特征；</li>
+<li>不能像文本编辑器一样任意修改碱基（官方明确提示只能查看，注释可编辑）；需要改序列/拓扑用导入时的 Circularize/Extract subsequence 或外部工具/UGENE。</li>
+</ul>
+<hr />
+<h2 id="11_1">11. 导出、保存与分享</h2>
+<h3 id="111">11.1 导出序列</h3>
+<ul>
+<li>点击某个序列卡片右上角下载图标 → 选择 <strong>GenBank</strong> 或 <strong>FASTA</strong>；</li>
+<li>可按需下载完整克隆历史：<code>File → Save Cloning History to file</code> 保存 <code>.json</code> 或包含测序数据的 <code>.zip</code>；</li>
+<li>单节点下载图标也可能提供 <code>.json</code> / <code>.zip</code>（该序列及其历史）。</li>
+</ul>
+<h3 id="112">11.2 导出策略/流程树</h3>
+<ul>
+<li><strong>克隆历史 JSON/ZIP：</strong> 可重新载入（<code>File → Load cloning history from file</code> 或拖拽）在浏览器中还原整个策略；</li>
+<li><strong>策略图 SVG：</strong> <code>File → Print cloning history to svg</code> 将整个克隆流程图（节点+连线）导出为 SVG，可用于报告/演示；</li>
+<li><strong>Data model 标签页：</strong> 查看当前数据模型 JSON 结构，方便开发者/集成使用。</li>
+</ul>
+<h3 id="113">11.3 描述与引物</h3>
+<ul>
+<li><code>Description</code> 标签页可编写并保存实验描述（Save description）；</li>
+<li><code>Primers</code> 标签页可导出 CSV/TSV 引物表。</li>
+</ul>
+<h3 id="114">11.4 注意</h3>
+<ul>
+<li>OpenCloning 不在服务器保存你的策略（在线官方版数据在本地浏览器；以官方隐私文档为准）；</li>
+<li>下载 GenBank 时，特征注释会尽量保留，但<strong>不会保存 OpenCloning 的粘末端 overhang 等克隆历史元数据</strong>；要保留完整可复现信息请同时保存策略 JSON/ZIP；</li>
+<li><strong>本便携版的克隆历史文件</strong>（JSON/ZIP）与官方 3.5.0 格式兼容；具体字段以版本更新为准。</li>
+</ul>
+<hr />
+<h2 id="12_1">12. 设置与模板</h2>
+<h3 id="121-settings">12.1 Settings 标签页</h3>
+<ul>
+<li><strong>引物热力学参数：</strong> 引物浓度（50 nM）、一价离子（50 mM）、二价离子（1.5 mM）；影响 Tm 计算和引物设计；</li>
+<li>设置会用于 Primer 表显示和 Primer designer。</li>
+</ul>
+<h3 id="122-examples-templates">12.2 Examples 与 Templates</h3>
+<ul>
+<li><code>Examples</code>：载入官方示例策略，快速熟悉界面；</li>
+<li><code>Templates</code>：载入试剂盒/语法模板（如 MoClo/GoldenPiCS/语法构建模板）；会替换当前策略，请先保存当前工作；</li>
+<li>部分模板/示例在 <code>apps/opencloning/public</code> 或模板 JSON 中提供，离线版可用的模板以内置资源为准。</li>
+</ul>
+<h3 id="123">12.3 上游实验功能</h3>
+<ul>
+<li><strong>Assembler：</strong> 实验性自动组装选择/语法解析工具；便携包默认禁用；</li>
+<li><strong>Syntax Builder：</strong> 语法构建/登记工具（如 MoClo syntax）；需要在线或额外配置；</li>
+<li><strong>OpenCloningDB / eLabFTW 集成：</strong> 上游项目另有实验记录/数据库部署方式（PostgreSQL/OIDC 等），本便携版不包含。</li>
+</ul>
+<hr />
+<h2 id="13-opencloning">13. 便携包中的 OpenCloning 增强功能</h2>
+<p>本项目的便携版不仅提供本地网页版，还集成了多项 OpenCloning 增强功能：</p>
+<h3 id="131-geneious">13.1 Geneious 配色</h3>
+<ul>
+<li>前端 <code>config/web/frontend/geneious-theme.js</code> 加载 <code>window.tg_featureTypeOverrides</code>（映射表来自 <code>apply_geneious_theme.py</code>）；</li>
+<li>Circular Map、线性图、特征颜色自动使用 Geneious 调色板；</li>
+<li>显式 <code>/color</code> 注释优先于默认类型色。</li>
+</ul>
+<h3 id="132">13.2 离线可用性</h3>
+<ul>
+<li>本地 FastAPI 后端 + 构建好的 React 前端全部在包内，无需 Node/Python 安装；</li>
+<li>默认禁用 pLannotate/Assembler（无外部服务）；Addgene/NCBI 导入需联网；</li>
+<li>与 UGENE 可同时运行，互不干扰。</li>
+</ul>
+<h3 id="133-oc-bridgeexe">13.3 命令行桥接 <code>oc-bridge.exe</code></h3>
+<p>通过便携包 <code>UGENE\opencloning\bridge\oc-bridge.exe</code> 可在命令行/脚本/工作流中调用 OpenCloning 的克隆能力（进程内 FastAPI，无端口）：
+- <code>gibson</code>、<code>restriction-ligation</code>、<code>pcr</code>、<code>digest</code>、<code>ligation</code>
+- <code>in-fusion</code>、<code>in-vivo</code>、<code>homologous-recombination</code>、<code>gateway</code>、<code>crispr</code>、<code>cre-lox</code>
+- <code>primers</code>（simple-pair / gibson / homologous-recombination）
+- <code>info</code>、<code>doctor</code>
+输入输出均为 GenBank，JSON 输出产物/报告；详细参数见《UGENE × OpenCloning 便携包用户手册（中英对照）》或 <code>oc-bridge.exe &lt;command&gt; --help</code>。</p>
+<h3 id="134-opencloning-mcp-server">13.4 OpenCloning MCP Server</h3>
+<ul>
+<li><code>启动OpenCloningMCP.bat</code> 启动本地 MCP server：<code>http://localhost:8002/mcp</code>；</li>
+<li>注册到 ZCode（<code>配置ZCode-MCP.bat</code>）/VS Code（<code>配置VSCode-MCP.bat</code>）后，可在对话中调用 30+ MCP 工具进行多步策略、引物设计、Gateway/CRISPR、注释与策略 JSON 操作；</li>
+<li>上游 <code>opencloning-mcp 0.1.0</code> 为实验性 proof-of-concept，接口可能变化；MCP 未启动不影响网页版/CLI。</li>
+</ul>
+<h3 id="135-ugene">13.5 与 UGENE 的配合</h3>
+<ul>
+<li>OpenCloning 负责克隆设计与模拟，UGENE 负责序列/注释查看和高质量环状载体图渲染；</li>
+<li>桥接/工作流详见《UGENE 53.1 中文用户手册》与合并版中英对照手册。</li>
+</ul>
+<hr />
+<h2 id="14">14. 常见问题与故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>原因与处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地网页打不开</td>
+<td>确认 <code>启动OpenCloningWeb.bat</code> 控制台窗口仍打开；查看控制台显示的实际端口；尝试 <code>http://127.0.0.1:&lt;port&gt;/</code>；检查端口冲突/防火墙</td>
+</tr>
+<tr>
+<td>网页空白/样式异常</td>
+<td>使用现代 Chrome/Edge；强刷缓存（Ctrl+F5）；确认 <code>UGENE\opencloning\web\frontend\index.html</code> 和 <code>assets\</code> 完整</td>
+</tr>
+<tr>
+<td>找不到 pLannotate / Assembler</td>
+<td>便携离线版默认禁用（无外部服务）；使用联网官方版或自行配置</td>
+</tr>
+<tr>
+<td>无法从 Addgene/NCBI 导入</td>
+<td>需要联网；检查网络/代理；可先下载 GenBank/FASTA 再本地 Submit file</td>
+</tr>
+<tr>
+<td>Gibson 无产物</td>
+<td>检查片段末端同源长度、方向、顺序；降低 Minimal homology length；确认输入是线性片段或正确拓扑</td>
+</tr>
+<tr>
+<td>In-Fusion 无产物</td>
+<td>同源臂可能只有 15 bp，手动把 Minimal homology length 从 20 调到 15；检查方向</td>
+</tr>
+<tr>
+<td>Golden Gate 无产物</td>
+<td>检查酶是否切输入、末端兼容性、MoClo 语法；尝试仅环状产物；检查酶名拼写</td>
+</tr>
+<tr>
+<td>引物设计失败</td>
+<td>降低最小结合长度/调整目标区域/Tm 参数；检查区域坐标（1-based）与方向；试用 Settings 调整热力学参数</td>
+</tr>
+<tr>
+<td>序列无法编辑</td>
+<td>OpenCloning 序列编辑器只读序列碱基，注释可编辑；修改序列请导回 UGENE/其它工具或重新导入</td>
+</tr>
+<tr>
+<td>刷新页面策略丢失</td>
+<td>数据可能在浏览器会话中；完成后立即下载克隆历史 JSON/ZIP 与 GenBank</td>
+</tr>
+<tr>
+<td>CRISPR 报错</td>
+<td>确认已把 guide <strong>protospacer</strong> 作为 primer 添加，gRNA 需切割位于被供体替换区域内；检查供体同源臂</td>
+</tr>
+<tr>
+<td>圆环图颜色不对</td>
+<td>确认 <code>geneious-theme.js</code> 已加载；显式 <code>/color</code> 注释会覆盖默认色；强刷缓存</td>
+</tr>
+<tr>
+<td>想要环状质粒图 PNG/SVG</td>
+<td>OpenCloning 网页版无直接圆形质粒图导出；用 <code>File → Print cloning history to svg</code> 导出流程图，或用 UGENE Circular View / <code>vd.py map</code> 导出环状图</td>
+</tr>
+<tr>
+<td>MCP 客户端连不上</td>
+<td>启动 <code>启动OpenCloningMCP.bat</code>；地址用 <code>http://localhost:8002/mcp</code>（不要 127.0.0.1）；检查端口/客户端配置</td>
+</tr>
+<tr>
+<td>本地服务端口被占用</td>
+<td>自动尝试下一个端口；也可用 <code>--port 8010</code> 或环境变量 <code>OPENCLONING_WEB_PORT</code> 指定</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="15">15. 附录</h2>
+<h3 id="a">附录 A：术语表</h3>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>in-silico cloning</td>
+<td>计算机模拟克隆</td>
+</tr>
+<tr>
+<td>Source / Node / Step</td>
+<td>OpenCloning 中记录一次操作/来源的节点</td>
+</tr>
+<tr>
+<td>Assembly inputs</td>
+<td>组装步骤的输入序列列表</td>
+</tr>
+<tr>
+<td>Homology arm / overlap</td>
+<td>同源臂/同源重叠序列</td>
+</tr>
+<tr>
+<td>Minimal homology length</td>
+<td>最小同源长度（bp）</td>
+</tr>
+<tr>
+<td>Overhang</td>
+<td>粘性末端突出序列</td>
+</tr>
+<tr>
+<td>Protospacer / PAM</td>
+<td>CRISPR guide 对应的靶序列 / 邻近基序</td>
+</tr>
+<tr>
+<td>Entry Clone / Expression Clone</td>
+<td>Gateway BP 产物 / LR 产物</td>
+</tr>
+<tr>
+<td>Cloning history</td>
+<td>克隆策略历史（JSON/ZIP）</td>
+</tr>
+<tr>
+<td>Data model</td>
+<td>策略数据模型</td>
+</tr>
+<tr>
+<td>Tm / GC</td>
+<td>解链温度 / GC 含量</td>
+</tr>
+<tr>
+<td>pLannotate</td>
+<td>自动注释工具（离线版禁用）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b">附录 B：常见界面操作速查</h3>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>导入本地序列</td>
+<td>拖拽文件；或 Source type → Submit file → SELECT FILE</td>
+</tr>
+<tr>
+<td>一次性导入多条</td>
+<td>导入表单点 + 增加行；或拖入包含多条序列的 FASTA/GenBank</td>
+</tr>
+<tr>
+<td>导入策略 JSON/ZIP</td>
+<td>拖入文件；或 File → Load cloning history from file</td>
+</tr>
+<tr>
+<td>打开序列查看器</td>
+<td>点击序列卡片右上角眼睛图标（See sequence in main editor）</td>
+</tr>
+<tr>
+<td>新建克隆步骤</td>
+<td>序列下方 + / Use this sequence in a new step → 选 Source type</td>
+</tr>
+<tr>
+<td>重命名序列</td>
+<td>点击铅笔图标（Change name）</td>
+</tr>
+<tr>
+<td>删除序列/分支</td>
+<td>点击垃圾桶（Delete source and children）</td>
+</tr>
+<tr>
+<td>隐藏上游节点</td>
+<td>点击序列上方的带斜线眼睛图标</td>
+</tr>
+<tr>
+<td>导出序列</td>
+<td>点击下载图标 → GenBank / FASTA</td>
+</tr>
+<tr>
+<td>导出完整策略</td>
+<td>File → Save Cloning History to file（JSON/ZIP）</td>
+</tr>
+<tr>
+<td>导出策略流程图 SVG</td>
+<td>File → Print cloning history to svg</td>
+</tr>
+<tr>
+<td>管理引物</td>
+<td>Primers 标签页（Add Primer / Import from file / Download Primers）</td>
+</tr>
+<tr>
+<td>查看环状图</td>
+<td>序列编辑器 Sequence 标签页 → Circular Map</td>
+</tr>
+<tr>
+<td>设置 Tm 参数</td>
+<td>Settings 标签页</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c">附录 C：相关资源</h3>
+<ul>
+<li>OpenCloning 官网/在线版：<a href="https://opencloning.org">https://opencloning.org</a></li>
+<li>OpenCloning 官方文档：<a href="https://opencloning.org">https://opencloning.org</a>（英文）</li>
+<li>OpenCloning 源码：<a href="https://github.com/OpenCloning/OpenCloning">https://github.com/OpenCloning/OpenCloning</a></li>
+<li>本便携包离线官方文档镜像：<code>manual\OpenCloning\index.html</code></li>
+<li>本项目 OpenCloning fork：<a href="https://github.com/firewelly/OpenCloning">https://github.com/firewelly/OpenCloning</a></li>
+<li>统一项目仓库：<a href="https://github.com/firewelly/ugene-opencloning">https://github.com/firewelly/ugene-opencloning</a></li>
+</ul>
+<hr />
+<p><em>本手册为非官方中文使用指南；OpenCloning 软件及官方文档版权归 OpenCloning 项目及贡献者所有（MIT）。</em></p></div></body></html>

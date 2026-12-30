@@ -99,6 +99,8 @@ def main() -> int:
     shutil.copy2(ROOT / "config" / "portable" / "RELEASE_NOTES.md", DIST / "RELEASE_NOTES.md")
     shutil.copy2(ROOT / "config" / "portable" / "CUSTOMIZATION_MANUAL.md", DIST / "CUSTOMIZATION_MANUAL.md")
     shutil.copy2(ROOT / "config" / "portable" / "USER_MANUAL_BILINGUAL.md", DIST / "USER_MANUAL_BILINGUAL.md")
+    shutil.copy2(ROOT / "config" / "portable" / "UGENE_Manual_zh-CN.md", DIST / "UGENE_Manual_zh-CN.md")
+    shutil.copy2(ROOT / "config" / "portable" / "OpenCloning_Manual_zh-CN.md", DIST / "OpenCloning_Manual_zh-CN.md")
     copy_tree(ROOT / "config" / "portable" / "THIRD_PARTY_LICENSES", DIST / "THIRD_PARTY_LICENSES", ignore=ignore_pyc)
     copy_tree(ROOT / "config" / "portable" / "icons", DIST / "icons", ignore=ignore_pyc)
     shutil.copy2(ROOT / "config" / "portable" / "create_shortcuts.py", DIST / "create_shortcuts.py")
