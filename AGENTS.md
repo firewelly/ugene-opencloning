@@ -182,6 +182,13 @@ package itself, not a portable-only wrapper:
   - `LOCAL_IMPORT_FRONTEND_URL` (new setting) builds job links for split
     frontend/backend deployments; gunicorn forces one worker when enabled.
   - Runtime/frontend in this workspace are synced to commit `b46ec4d`.
+  - `sources/OpenCloning` worktree is on fork branch `portable-geneious-theme`
+    (`0c16119` = `feat/local-import-api` + the portable Geneious theme overlay
+    `public/geneious-theme.js` and its `index.html` script tag). The upstream PR head
+    is `feat/local-import-api` (`b46ec4d`): never push the overlay there; new PR work
+    goes on `feat/local-import-api` and is then merged/rebased into the overlay branch.
+    The fork has no named remote — push with
+    `git push https://github.com/firewelly/OpenCloning.git <branch>`.
 
 ### 4.2 Bridge / CLI helper (implemented 2026-12-30)
 

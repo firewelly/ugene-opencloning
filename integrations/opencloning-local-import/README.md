@@ -38,8 +38,9 @@ git apply 0001-local-import-api.patch
 #   (runtime/python/Lib/site-packages/opencloning) or pip install python/packages/opencloning
 
 # Frontend: production build, then replace UGENE/opencloning/web/frontend
-#   (= config/web/frontend in this repository) with build/ and keep
-#   geneious-theme.js plus its <script> tag in index.html (portable-only theme).
+#   (= config/web/frontend in this repository) with build/.
+#   The portable build adds the Geneious theme overlay: public/geneious-theme.js
+#   plus its <script> tag in index.html (fork branch portable-geneious-theme).
 cd js && yarn install
 cd apps/opencloning && npx vite build
 ```

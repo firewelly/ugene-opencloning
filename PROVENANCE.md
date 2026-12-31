@@ -23,9 +23,12 @@ work is maintained together in this repository:
   `PORTABLE_FORK.md` provenance marker. Branch `feat/local-import-api` adds the generic
   `/local_import` API and frontend inbox polling (upstream PR
   [OpenCloning/OpenCloning#359](https://github.com/OpenCloning/OpenCloning/pull/359); the same
-  commits are stored as a patch in `integrations/opencloning-local-import/`). The integration
-  consumes the patched `opencloning` Python package (vendored into the portable runtime) and
-  the built frontend.
+  commits are stored as a patch in `integrations/opencloning-local-import/`). Branch
+  [`portable-geneious-theme`](https://github.com/firewelly/OpenCloning/tree/portable-geneious-theme)
+  is that branch plus the portable-only Geneious theme overlay (`geneious-theme.js` and its
+  `index.html` script tag) used to build the bundled frontend; it is not part of the upstream
+  PR. The integration consumes the patched `opencloning` Python package (vendored into the
+  portable runtime) and the built frontend.
 - `firewelly/ugene-opencloning` (this repository) — all integration artifacts:
   - `bridge/`: `oc-bridge.exe` + `opencloning_bridge.py` (in-process OpenCloning API bridge)
   - `config/`: UGENE external tool XML/`.etc`, 10 workflow templates, portable docs, MCP scripts,
