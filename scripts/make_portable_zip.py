@@ -2,8 +2,8 @@
 """Create the release ZIP of the merged portable package (UTF-8 filenames).
 
 Source folder : dist/UGENE-OpenCloning-Portable
-Release root  : UGENE-53.1-OpenCloning-Geneious-Portable-v1.1.0/
-Output        : dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.1.0.zip
+Release root  : UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0/
+Output        : dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0.zip
 
 Usage: runtime/python/python.exe scripts/make_portable_zip.py
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIST_ROOT = ROOT / "dist"
 SRC = DIST_ROOT / "UGENE-OpenCloning-Portable"
-VERSION = "v1.1.0"
+VERSION = "v1.2.0"
 ROOT_NAME = f"UGENE-53.1-OpenCloning-Geneious-Portable-{VERSION}"
 OUT = DIST_ROOT / f"{ROOT_NAME}.zip"
 

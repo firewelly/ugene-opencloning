@@ -1,7 +1,7 @@
 # UGENE × OpenCloning 便携包用户手册（中英对照）
 # UGENE × OpenCloning Portable — User Manual (Bilingual)
 
-> **适用版本 / Applies to:** UGENE 53.1 + OpenCloning 3.5.0 Portable v1.0.0  
+> **适用版本 / Applies to:** UGENE 53.1 + OpenCloning 3.5.0 Portable v1.2.0  
 > **文档日期 / Document date:** 2026-12-30  
 > **文档性质 / Document type:** 用户手册 / User guide (Chinese–English bilingual)
 

@@ -5,9 +5,9 @@ application (Windows x64 and Linux x86_64) that can be copied/moved as a whole, 
 through "external tool elements" to accomplish vector design tasks. All common workflows are provided as
 **ready-made workflow templates**: users only need to select fragment files and parameters in the wizard.
 
-> Current status (updated 2026-12-30): **Windows x64 and Linux x86_64 portable builds + 10 wizard-style workflows + local OpenCloning web UI
+> Current status (updated 2026-12-31): **Windows x64 and Linux x86_64 portable builds + 10 wizard-style workflows + local OpenCloning web UI
 > + 8-language launcher + OpenCloning MCP + two AI skills + merged offline manual completed and verified**.
-> - Windows release: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.1.0.zip` (Windows launcher exe + `.bat` scripts; adds native UGENE → OpenCloning menu actions and generic local-import API).
+> - Windows release: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0.zip` (UGENE 53.1 fully rebuilt from source with the OpenCloning plugin in-tree; hardened generic local-import API; 8-language launcher exe + `.bat` scripts).
 > - Linux release: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64.tar.gz` (780.8 MiB / 818,729,853 bytes, 21,856 files,
 >   sha256 `aef5f4e22b83e9c9ace576fbe67e6430d4ce3977f959cbf8b7244369fb2ecd8f`; official UGENE 53.1 Linux build +
 >   python-build-standalone Linux runtime + `oc-bridge` bash wrapper + Tkinter launcher + `.sh` scripts + `.desktop` shortcuts).
@@ -15,7 +15,7 @@ through "external tool elements" to accomplish vector design tasks. All common w
 >   `vector-design` / `plasmid-map` skills, `opencloning-mcp 0.1.0`, workflow launcher (Windows WinForms
 >   `UGENE-OpenCloning-Launcher.exe`; Linux Tkinter `UGENE-OpenCloning-Launcher.sh`), 10 wizard workflow templates,
 >   Geneious-style annotation colors, the MCP `allowed_hosts` fix, and the merged offline manual.
-> - Windows verification (v1.1.0): `tests/e2e_test.py` 166/166 + `tests/e2e_gui_test.py` 24/24.
+> - Windows verification (v1.2.0): `tests/e2e_test.py` 179/179 + `tests/e2e_gui_test.py` 24/24.
 > - Linux verification: `tests/e2e_linux_test.py` 178/178 (bridge CLI, `.etc` end-to-end, workflow templates, portable
 >   integrity, relocation, `ugenecl`, local web app, MCP server, release `.tar.gz`) + `tests/e2e_gui_linux_test.py`
 >   68/68 GUI checks (Tkinter launcher 8 languages + all buttons + real X11 window; all 10 workflow wizards opened via
@@ -51,6 +51,14 @@ through "external tool elements" to accomplish vector design tasks. All common w
 ---
 
 > - **New (2026-12-30):** bundled **UGENE OpenCloning plugin** adds **Actions ▸ OpenCloning** and right-click actions in sequence / circular / annotations views to send the whole vector, a selected region or selected feature(s) directly to the local OpenCloning web app (via `oc-bridge send-web` and the generic `/local_import` API). See `README-Portable.md` §2 and `integrations/ugene-plugin/`.
+
+> - **New (2026-12-31, v1.2.0):** UGENE is **rebuilt from source** — `scripts/build_ugene_source.cmd` performs a clean
+>   rebuild of all 2,984 targets of the UGENE 53.1 source tag with the plugin in-tree (Qt 5.15.2 + MSVC 2022) and
+>   `scripts/build_portable.py --ugene-build <build>/dist` packages the built executables, libraries and plugins
+>   (`UGENE-BUILD-INFO.txt` records what was replaced). The local import API was hardened after two upstream review
+>   rounds on [OpenCloning/OpenCloning#359](https://github.com/OpenCloning/OpenCloning/pull/359): loopback `Host`/`Origin`
+>   checks (403), read-only job GET + explicit ack, retry of failed seed imports, backend-client aware requests,
+>   `LOCAL_IMPORT_FRONTEND_URL` (patch: `integrations/opencloning-local-import/`).
 
 ## 1. Key Research Finding (read this first)
 

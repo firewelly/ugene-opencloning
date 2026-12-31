@@ -2,18 +2,25 @@
 """Rebuild the UGENE + OpenCloning portable package under dist/.
 
 Usage:
-    runtime/python/python.exe scripts/build_portable.py [--force]
+    runtime/python/python.exe scripts/build_portable.py [--force] [--ugene-build DIST]
 
 Sources:
     D:/bin/ugene/app (UGENE 53.1 portable, may be overridden with --ugene-app)
     runtime/python   (bundled Python 3.12 + opencloning)
     bridge/          (oc-bridge.exe + opencloning_bridge.py)
     config/          (CustomExternalToolConfig, ExternalToolConfig, workflows)
+
+--ugene-build DIST replaces the prebuilt UGENE executables, libraries and plugins
+with a clean build from the UGENE 53.1 source tree (DIST is the "dist" directory
+of a CMake build produced by scripts/build_ugene_source.cmd). The in-tree
+OpenCloning plugin is taken from that build; config/ugene_plugins/ (the plugin
+built separately against the prebuilt binaries) is only used without this option.
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime
 import shutil
 import subprocess
 import sys
@@ -22,6 +29,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist" / "UGENE-OpenCloning-Portable"
 DEFAULT_UGENE_APP = Path(r"D:/bin/ugene/app")
+# Runtime files produced by the UGENE build (import libs, symbols and maps stay out of the package).
+UGENE_BUILD_SUFFIXES = {".exe", ".dll", ".qm"}
+UGENE_PLUGIN_SUFFIXES = (".dll", ".plugin", ".license")
+# Plugins built for the UGENE test infrastructure that the official distribution does not ship.
+UGENE_DEV_PLUGINS = {"CoreTests", "GUITestBase", "api_tests", "perf_monitor", "test_runner"}
 
 
 def copy_tree(src: Path, dst: Path, *, ignore=None) -> None:
@@ -50,15 +62,71 @@ def clear_directory(path: Path) -> None:
                 pass
 
 
+def install_source_build(ugene: Path, build_dist: Path) -> list[str]:
+    """Overlay a UGENE source build onto the copied UGENE folder.
+
+    Returns the relative paths that were replaced. Every plugin of the build is
+    installed (including the in-tree OpenCloning plugin) except the developer
+    test plugins.
+    """
+    replaced = []
+    for path in sorted(build_dist.iterdir()):
+        if path.is_file() and path.suffix.lower() in UGENE_BUILD_SUFFIXES:
+            shutil.copy2(path, ugene / path.name)
+            replaced.append(path.name)
+    (ugene / "plugins").mkdir(parents=True, exist_ok=True)
+    for dll in sorted((build_dist / "plugins").glob("*.dll")):
+        if dll.stem in UGENE_DEV_PLUGINS:
+            continue
+        for path in sorted(dll.parent.glob(f"{dll.stem}.*")):
+            if path.suffix.lower() in UGENE_PLUGIN_SUFFIXES:
+                shutil.copy2(path, ugene / "plugins" / path.name)
+                replaced.append(f"plugins/{path.name}")
+    return replaced
+
+
+def write_build_info(dist: Path, replaced: list[str]) -> None:
+    (dist / "UGENE-BUILD-INFO.txt").write_text(
+        "UGENE source build\n"
+        "==================\n"
+        "The UGENE executables, libraries and plugins in the UGENE folder of this\n"
+        "package were compiled from source instead of using the prebuilt official\n"
+        "binaries.\n"
+        "\n"
+        "  source    : https://github.com/ugeneunipro/ugene (tag 53.1) plus the\n"
+        "              OpenCloning integration plugin (src/plugins/opencloning)\n"
+        "  toolchain : Qt 5.15.2 (msvc2019_64) + MSVC x64, CMake/Ninja, Release\n"
+        "  build     : scripts/build_ugene_source.cmd (clean rebuild of every target)\n"
+        f"  built on  : {datetime.date.today().isoformat()}\n"
+        "  licence   : GNU GPL v2 or later (see UGENE/LICENSE.txt)\n"
+        "\n"
+        "Only UGENE's own binaries were replaced. Qt runtime DLLs, sample data and\n"
+        "the bundled third-party tools are unchanged from the official UGENE 53.1\n"
+        "package.\n"
+        "\n"
+        "Replaced files:\n" + "".join(f"  {name}\n" for name in replaced),
+        encoding="utf-8",
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--force", action="store_true", help="Delete existing dist/UGENE-OpenCloning-Portable first")
     ap.add_argument("--ugene-app", default=str(DEFAULT_UGENE_APP), help="UGENE 53.1 portable dir (contains UGENE.ini)")
+    ap.add_argument(
+        "--ugene-build",
+        default=None,
+        help="CMake build 'dist' dir of a UGENE 53.1 source build; replaces the prebuilt UGENE binaries",
+    )
     args = ap.parse_args()
 
     ugene_app = Path(args.ugene_app)
     if not (ugene_app / "ugeneui.exe").is_file():
         print(f"UGENE app dir not found: {ugene_app}", file=sys.stderr)
+        return 2
+    build_dist = Path(args.ugene_build) if args.ugene_build else None
+    if build_dist is not None and not (build_dist / "ugeneui.exe").is_file():
+        print(f"UGENE build dist not found (expected ugeneui.exe): {build_dist}", file=sys.stderr)
         return 2
     if DIST.exists():
         if not args.force:
@@ -75,6 +143,14 @@ def main() -> int:
 
     ug = DIST / "UGENE"
     oc = ug / "opencloning"
+    if build_dist is not None:
+        print(f"installing UGENE source build from {build_dist}")
+        replaced = install_source_build(ug, build_dist)
+        if not (ug / "plugins" / "opencloning.dll").is_file():
+            print(f"opencloning plugin missing in {build_dist / 'plugins'}", file=sys.stderr)
+            return 2
+        write_build_info(DIST, replaced)
+        print(f"  replaced {len(replaced)} built files (UGENE-BUILD-INFO.txt)")
     print("copying bundled runtime and bridge")
     copy_tree(ROOT / "runtime" / "python", oc / "runtime" / "python")
     (oc / "bridge").mkdir(parents=True, exist_ok=True)
@@ -90,9 +166,10 @@ def main() -> int:
     (ug / "ExternalToolConfig").mkdir(parents=True, exist_ok=True)
     for etc in (ROOT / "config" / "ExternalToolConfig").glob("*.etc"):
         shutil.copy2(etc, ug / "ExternalToolConfig" / etc.name)
-    print("installing UGENE OpenCloning plugin")
     plugin_source = ROOT / "config" / "ugene_plugins"
-    if plugin_source.is_dir():
+    if plugin_source.is_dir() and build_dist is None:
+        # Without a source build the plugin is the one compiled against the prebuilt UGENE DLLs.
+        print("installing UGENE OpenCloning plugin")
         (ug / "plugins").mkdir(parents=True, exist_ok=True)
         for plugin_file in sorted(plugin_source.iterdir()):
             if plugin_file.is_file() and plugin_file.suffix.lower() in (".dll", ".plugin", ".license"):

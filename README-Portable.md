@@ -25,11 +25,12 @@ UGENE-OpenCloning-Portable\
 ├── manual\                           ← Offline manual (official UGENE manual + OpenCloning docs + modification notes + skills)
 ├── README-Portable.md               ← This file
 ├── RELEASE_NOTES.md                 ← Version notes and list of changes
+├── UGENE-BUILD-INFO.txt             ← Windows: UGENE binaries compiled from the official 53.1 source tag (list of built files)
 ├── create_shortcuts.py              ← Relative-path shortcut generation script (called by 创建快捷方式.bat)
 ├── icons\                           ← ugene.ico / opencloning.ico (shortcut icons)
 ├── THIRD_PARTY_LICENSES\            ← OpenCloning MIT and other licenses
 └── UGENE\
-    ├── ugeneui.exe                  ← UGENE portable edition (with Geneious color scheme)
+    ├── ugeneui.exe                  ← UGENE 53.1 (with Geneious color scheme); Windows build compiled from source, see UGENE-BUILD-INFO.txt
     ├── CustomExternalToolConfig\opencloning_bridge.xml
     ├── ExternalToolConfig\oc_*.etc  ← 10 OpenCloning external tool elements
     ├── data\workflow_samples\OpenCloning\*.uwl  ← 10 wizard-style workflow templates
@@ -165,14 +166,20 @@ sequence is added to its canvas automatically within about two seconds. The
 plugin needs the bundled bridge at `UGENE/opencloning/bridge/oc-bridge.exe`;
 the original UGENE document is never modified.
 
+The local import API only answers requests addressed to the local machine
+(`127.0.0.1`/`localhost`) and, for browsers, only pages served from there; other
+websites cannot send sequences to it or read its queue. A sequence that fails to
+load (for example a transient download error) stays queued and is retried
+automatically.
+
 For scripted tests, the plugin honors `OPENCLONING_NO_BROWSER=1` (do not open a
 browser) and `OPENCLONING_WEB_PORT=<port>` (preferred local port). The underlying
 command is also usable directly:
 
 ```text
-UGENE\opencloningridge\oc-bridge.exe send-web --input vector.gb
-UGENE\opencloningridge\oc-bridge.exe send-web --input vector.gb --feature St4CL1
-UGENE\opencloningridge\oc-bridge.exe send-web --input vector.gb --region 188..1813
+UGENE\opencloning\bridge\oc-bridge.exe send-web --input vector.gb
+UGENE\opencloning\bridge\oc-bridge.exe send-web --input vector.gb --feature St4CL1
+UGENE\opencloning\bridge\oc-bridge.exe send-web --input vector.gb --region 188..1813
 ```
 
 ## 3. vector-design / plasmid-map skills (for AI assistants)

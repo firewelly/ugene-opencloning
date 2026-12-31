@@ -402,7 +402,7 @@ def build_index() -> None:
       <li><a href="zh/UGENE_Manual_zh-CN.html">UGENE 53.1 中文用户手册</a></li>
       <li><a href="zh/OpenCloning_Manual_zh-CN.html">OpenCloning 3.5.0 中文用户手册</a></li>
       <li><a href="customizations/index.html">全部修改说明（Customization Manual）</a></li>
-      <li><a href="release-notes/index.html">Release Notes v1.1.0</a></li>
+      <li><a href="release-notes/index.html">Release Notes v1.2.0</a></li>
       <li><a href="portable-guide/index.html">便携包使用指南（README-Portable）</a></li>
       <li><a href="skills/vector-design.html">vector-design 技能说明</a></li>
       <li><a href="skills/plasmid-map.html">plasmid-map 渲染技能说明</a></li>

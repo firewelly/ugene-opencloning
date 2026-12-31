@@ -14,10 +14,16 @@ work is maintained together in this repository:
 ## What lives where
 
 - `firewelly/ugene` — GitHub fork of UGENE (`master`), with an added `PORTABLE_FORK.md`
-  provenance marker. No UGENE C++ source changes are needed for the integration.
+  provenance marker. UGENE core sources are not modified; the integration adds a separate
+  plugin (`integrations/ugene-plugin/`, branch `feat/opencloning-plugin`, upstream PR
+  [ugeneunipro/ugene#2072](https://github.com/ugeneunipro/ugene/pull/2072)).
 - `firewelly/OpenCloning` — GitHub fork of OpenCloning (`master`), with an added
-  `PORTABLE_FORK.md` provenance marker. The integration consumes the upstream
-  `opencloning` Python package (vendored into the portable runtime) and the built frontend.
+  `PORTABLE_FORK.md` provenance marker. Branch `feat/local-import-api` adds the generic
+  `/local_import` API and frontend inbox polling (upstream PR
+  [OpenCloning/OpenCloning#359](https://github.com/OpenCloning/OpenCloning/pull/359); the same
+  commits are stored as a patch in `integrations/opencloning-local-import/`). The integration
+  consumes the patched `opencloning` Python package (vendored into the portable runtime) and
+  the built frontend.
 - `firewelly/ugene-opencloning` (this repository) — all integration artifacts:
   - `bridge/`: `oc-bridge.exe` + `opencloning_bridge.py` (in-process OpenCloning API bridge)
   - `config/`: UGENE external tool XML/`.etc`, 10 workflow templates, portable docs, MCP scripts,
@@ -37,6 +43,22 @@ work is maintained together in this repository:
   upstream and to this unified repository.
 - Upstream issue/feature proposal: [ugeneunipro/ugene#2054](https://github.com/ugeneunipro/ugene/issues/2054).
 - License texts: UGENE GPL-2.0, OpenCloning MIT (see `THIRD_PARTY_LICENSES/`).
+
+## Windows UGENE source build (v1.2.0)
+
+Since v1.2.0 the Windows package ships UGENE binaries compiled from source instead of the
+prebuilt official distribution:
+
+- Source: [ugeneunipro/ugene](https://github.com/ugeneunipro/ugene) tag `53.1` plus the
+  OpenCloning plugin (`integrations/ugene-plugin/`, copied to `src/plugins/opencloning`).
+- Toolchain: Qt 5.15.2 (msvc2019_64) + MSVC 2022 x64, CMake/Ninja, Release; clean rebuild of
+  all 2,984 targets by `scripts/build_ugene_source.cmd`.
+- Packaging: `scripts/build_portable.py --ugene-build <build>/dist` replaces every UGENE
+  executable, library and plugin (import libraries, symbol files and developer test plugins are
+  skipped) and writes `UGENE-BUILD-INFO.txt` listing the replaced files. Qt runtime DLLs, sample
+  data and bundled third-party tools still come from the official UGENE 53.1 package.
+- License: GPL-2.0 (or later); the complete corresponding source is the public `53.1` tag plus
+  the plugin source in this repository.
 
 ## Linux x86_64 portable build
 

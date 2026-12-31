@@ -1,8 +1,8 @@
-# UGENE 53.1 + OpenCloning 3.5.0 + Geneious-style Portable — Release Notes v1.0.0
+# UGENE 53.1 + OpenCloning 3.5.0 + Geneious-style Portable — Release Notes v1.2.0
 
-Release date: 2026-12-28
-Baseline: UGENE 53.1 official portable (GPL-2.0) + OpenCloning 3.5.0 (MIT)
-Platforms: Windows x64 (.zip) and Linux x86_64 (.tar.gz), no installation required
+Release date: 2026-12-31
+Baseline: UGENE 53.1 source build (GPL-2.0, compiled from the official 53.1 source tag) + OpenCloning 3.5.0 (MIT)
+Platform: Windows x64 (.zip), no installation required. The Linux x86_64 asset from v1.0.0 remains available on the v1.0.0 release.
 
 ## What this package is
 
@@ -13,6 +13,19 @@ plasmid construction, together with a Geneious Prime-style annotation theme and 
   Gibson Assembly (2 / 3 fragments), Golden Gate / restriction-ligation (2 / 3 fragments), PCR,
   Restriction Digest, In-Fusion Assembly (2 fragments), Homologous Recombination, Gateway (BP/LR),
   and CRISPR HDR.
+- **Native UGENE → OpenCloning send actions** (`UGENE/plugins/opencloning.dll`):
+  the **OpenCloning** submenu in the UGENE **Actions** menu and in the right-click
+  menus of sequence views, circular views and the annotations tree sends the whole
+  vector (with annotations + topology), selected sequence region(s), or selected
+  feature(s) directly to the local OpenCloning web app. Minus-strand features are
+  reverse-complemented and feature types/qualifiers are preserved. The first send
+  starts the bundled local web server automatically if needed; the original UGENE
+  document is never modified.
+- **Generic OpenCloning local-import API** (`/local_import/import`, `/inbox`,
+  `/job/{token}.json`, `/ack`, `/ping`, `/status`; opt-in via
+  `ENABLE_LOCAL_IMPORT=1` in upstream OpenCloning, enabled by the portable local
+  web app). Open tabs poll the inbox every 2 seconds and import automatically;
+  `oc-bridge send-web` uses the same API for scripts and automation.
 - **`oc-bridge.exe` (Windows) / `oc-bridge` (Linux) / `vd.py bridge` CLI** (offline, in-process OpenCloning calls):
   `doctor`, `info`, `digest`, `gibson`, `restriction-ligation`, `in-fusion`, `in-vivo`,
   `homologous-recombination`, `gateway`, `crispr`, `cre-lox`, `ligation`, `pcr`, `primers`
@@ -38,10 +51,72 @@ plasmid construction, together with a Geneious Prime-style annotation theme and 
 - **Offline manual**: rebuilt from the English documentation set (UGENE User Manual, OpenCloning docs,
   customization manual, portable guide, release notes, and skills).
 
+## What's new in v1.2.0 (2026-12-31)
+
+1. **UGENE fully rebuilt from source.** The UGENE executables, libraries and all
+   34 plugins in the package are compiled from the official UGENE 53.1 source tag
+   with the OpenCloning plugin built in-tree (same toolchain for every binary:
+   Qt 5.15.2 msvc2019_64 + MSVC 2022, Release). Previously the package used the
+   prebuilt official binaries plus a plugin compiled separately against them.
+   `UGENE-BUILD-INFO.txt` in the package root lists every replaced file;
+   `scripts/build_ugene_source.cmd` performs the clean rebuild and
+   `scripts/build_portable.py --ugene-build <build>\dist` packages it.
+2. **Local import API hardened** (upstream review rounds on
+   https://github.com/OpenCloning/OpenCloning/pull/359):
+   - every request must target a loopback `Host` (`localhost`, `127.0.0.1`, `::1`)
+     and, for browsers, a loopback `Origin`; anything else is rejected with HTTP 403
+     before the upload is parsed or any job state changes (blocks cross-site posts
+     and DNS-rebinding reads);
+   - `GET /local_import/job/{token}.json` is read-only; the frontend acknowledges
+     with `POST /local_import/ack/{token}` only after the strategy is applied;
+   - a failed seed import (`/?local_import=<token>`) is handed back to inbox polling
+     and retried with backoff; failed jobs raise visible alerts (max 5 retries);
+   - inbox polling, job download, seed load and ack use the configured backend
+     client (`backendUrl`), merge into an existing canvas keeps primers and the
+     description, and inbox polling is paused while an initial URL load runs;
+   - `LOCAL_IMPORT_FRONTEND_URL` sets the frontend address used in job links when
+     frontend and backend run on separate origins (default: request address);
+   - the gunicorn configuration forces a single worker when local import is enabled
+     (jobs live in process memory).
+3. **Verification** (v1.2.0): `tests/e2e_test.py` 179/179 checks,
+   `tests/e2e_gui_test.py` 24/24 GUI checks, OpenCloning backend tests 32 passed,
+   JS unit tests 344 passed, and 14 headless-browser checks of the seed retry /
+   no-duplicate import behaviour against the bundled local web app.
+
+## What was new in v1.1.0 (2026-12-30)
+
+1. **Native UGENE 53.1 plugin**: `Actions ▸ OpenCloning` and right-click context menu
+   actions in sequence views, circular views and the annotations tree:
+   - **Send vector '<name>' to OpenCloning** — whole sequence, all annotations and
+     circular/linear topology preserved;
+   - **Send region START..END to OpenCloning** — selected sequence region(s), linear,
+     with overlapping annotations clipped to local coordinates;
+   - **Send feature '<label>' to OpenCloning** (or **Send N features...**) — selected
+     annotation(s), feature key and qualifiers preserved, minus-strand features
+     reverse-complemented.
+   The plugin writes a temporary GenBank file and invokes the bundled
+   `ugene/opencloning/bridge/oc-bridge.exe send-web`, auto-starting the local
+   OpenCloning web server if it is not already running.
+2. **Generic local import API in OpenCloning** (also submitted upstream as
+   https://github.com/OpenCloning/OpenCloning/pull/359): `/local_import/ping`,
+   `/local_import/import`, `/local_import/inbox`, `/local_import/job/{token}.json`,
+   `/local_import/ack/{token}`, `/local_import/status`; frontend inbox polling and
+   `/?local_import=<token>` seed URL. Disabled by default upstream, enabled in the
+   portable local web app.
+3. **Generic bridge command**: `oc-bridge send-web --input FILE [--feature LABEL |
+   --region START..END] [--circular true|false] [--source-name NAME] [--port ...]
+   [--url ...] [--no-browser]`.
+4. **Bug fix**: multi-record GenBank parsing no longer forces records after a
+   circular record to be circular; per-record topology is preserved
+   (`opencloning.dna_functions.custom_file_parser`, with regression test).
+5. **Verification**: `tests/e2e_test.py` 166/166 checks (including plugin artifact
+   and local-import checks); OpenCloning local-import unit tests 11 passed; UGENE UI
+   verified with vector, region and negative-strand feature sends.
+
 ## Package contents
 
 ```
-UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0/
+UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0/
 ├── UGENE-OpenCloning-Launcher.exe   Graphical launcher (10 workflows, local web app, tools; 8 languages)
 ├── 启动UGENE-OpenCloning.bat        Launch UGENE (QT_FONT_DPI=96, non-tabbed windows, workflow_output)
 ├── 启动OpenCloningWeb.bat           Launch the local OpenCloning web app
@@ -53,13 +128,15 @@ UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0/
 ├── README-Portable.md               User guide (English)
 ├── CUSTOMIZATION_MANUAL.md          Complete modification/customization manual (English)
 ├── RELEASE_NOTES.md                 This file
+├── UGENE-BUILD-INFO.txt             Provenance of the UGENE source build (source tag, toolchain, replaced files)
 ├── THIRD_PARTY_LICENSES/            Third-party licenses (including OpenCloning MIT)
 ├── icons/                           ugene.ico, opencloning.ico
 ├── manual/                          Offline HTML manual (English)
-└── UGENE/                           UGENE 53.1 portable (Geneious theme)
+└── UGENE/                           UGENE 53.1 portable (Geneious theme, built from source)
     ├── UGENE.ini                    Geneious colors, non-tabbed windows, feature-label settings
     ├── ExternalToolConfig/oc_*.etc  10 OpenCloning external-tool elements
     ├── data/workflow_samples/OpenCloning/*.uwl  10 wizard workflow templates
+    ├── plugins/opencloning.dll + opencloning.plugin  Native UGENE OpenCloning plugin (Actions / right-click)
     └── opencloning/
         ├── bridge/                  oc-bridge.exe + opencloning_bridge.py
         ├── runtime/python/          Bundled Python 3.12 + opencloning 3.5.0 + opencloning-mcp
@@ -102,9 +179,10 @@ Python runtime (`UGENE/opencloning/runtime/python/bin/python3`) and Tkinter laun
 4. **English documentation throughout**: README-Portable, CUSTOMIZATION_MANUAL, RELEASE_NOTES,
    offline manual, skills, design documents, and the reproduction report/PDF in the project repository.
 5. **Verified end-to-end**:
-   - Windows (previous Windows build verification): `tests/e2e_test.py` 163/163 checks passed (bridge CLI,
-     workflows, runtime, relocation, web app, MCP, release ZIP CRC/key files); `tests/e2e_gui_test.py`
-     24/24 GUI checks passed (8 languages, 10 workflow wizards, local OpenCloning web button).
+   - Windows (v1.2.0 rebuild with the UGENE source build): `tests/e2e_test.py` 179/179 checks passed (bridge CLI,
+     workflows, runtime, relocation, web app, MCP, release ZIP CRC/key files, source-built
+     UGENE binaries and plugin artifacts); `tests/e2e_gui_test.py` 24/24 GUI checks passed
+     (8 languages, 10 workflow wizards, local OpenCloning web button).
    - Linux: `tests/e2e_linux_test.py` 178/178 checks passed (bridge CLI, `.etc` end-to-end, workflow
      templates, portable integrity/permissions, relocation, `ugenecl` headless, local web app, MCP
      server, release `.tar.gz`).
@@ -142,11 +220,16 @@ Python runtime (`UGENE/opencloning/runtime/python/bin/python3`) and Tkinter laun
 
 ## Licenses
 
-- UGENE 53.1 — GPL-2.0.
-- OpenCloning 3.5.0 — MIT.
+- UGENE 53.1 — GPL-2.0. The binaries in this package were built from the public source tag
+  `53.1` of https://github.com/ugeneunipro/ugene plus the OpenCloning plugin
+  (`integrations/ugene-plugin` in the project repository, also submitted upstream as
+  https://github.com/ugeneunipro/ugene/pull/2072); the build script is included.
+- OpenCloning 3.5.0 — MIT. The bundled copy adds the local import API
+  (https://github.com/OpenCloning/OpenCloning/pull/359; patch in `integrations/opencloning-local-import`).
 - Bundled Python runtime and dependencies — their respective open-source licenses.
 
 ## Release artifacts
 
-- Windows: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0.zip`
-- Linux: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64.tar.gz`
+- Windows v1.2.0: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0.zip`
+- Windows v1.1.0 and v1.0.0 ZIPs remain on their respective releases
+- Linux v1.0.0: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64.tar.gz` (available on the v1.0.0 release)

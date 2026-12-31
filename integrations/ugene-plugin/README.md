@@ -63,6 +63,13 @@ The plugin descriptor and DLL are produced under `<build-dir>/dist/plugins/`:
 `opencloning.plugin` and `opencloning.dll`. Copy both (and
 `opencloning.license`) into `<UGENE>/plugins/`.
 
+The release packages since v1.2.0 use this in-tree build: run
+`scripts/build_ugene_source.cmd` (clean rebuild of all 2,984 UGENE targets,
+about 25 minutes) and package with
+`scripts/build_portable.py --force --ugene-build <build-dir>/dist`, which
+installs every built executable, library and plugin and writes
+`UGENE-BUILD-INFO.txt`.
+
 ### Standalone against the prebuilt UGENE 53.1 portable
 
 The Windows portable package ships a prebuilt `config/ugene_plugins/opencloning.dll`

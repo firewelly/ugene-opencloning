@@ -1,10 +1,10 @@
 # UGENE × OpenCloning + Geneious Color Scheme — Complete Customization Manual
 
-Version: v1.0.0 (2026-12-28)  
-Baseline: UGENE 53.1 official portable (GPL-2.0) + OpenCloning 3.5.0 (MIT)  
+Version: v1.2.0 (2026-12-31)  
+Baseline: UGENE 53.1 (GPL-2.0; the Windows binaries are compiled from the official 53.1 source tag with the OpenCloning plugin, see §3.3) + OpenCloning 3.5.0 (MIT)  
 Platforms: Windows x64 portable + Linux x86_64 portable (same Geneious theme and OpenCloning integration; Linux details in §9)  
-Nature: Unofficial community-enhanced portable package; UGENE C++ source code is not modified; everything is implemented through configuration, external tools,
-standalone bridge programs, scripts, and documentation.
+Nature: Unofficial community-enhanced portable package; UGENE core sources are not modified (the OpenCloning integration is a separate
+plugin built in-tree); everything else is implemented through configuration, external tools, standalone bridge programs, scripts, and documentation.
 
 ---
 
@@ -15,7 +15,7 @@ This release package combines the results of two earlier projects:
 | Source | Content | Location in this package |
 |---|---|---|
 | `geneious-compat` project | Geneious Prime color theme, multi-document windows, small-font launcher, plasmid map renderer, restriction enzyme analysis | `UGENE/UGENE.ini`, `UGENE/launcher_smallfont.bat`, `skill/plasmid-map/` |
-| `ugene-opencloning` project | OpenCloning 3.5.0 integration, bridge CLI, 10 wizard-style workflows, standalone Python runtime, vector-design skill, OpenCloning MCP, local OpenCloning web app, multilingual launcher and shortcuts | `UGENE/opencloning/`, `UGENE/ExternalToolConfig/`, `UGENE/data/workflow_samples/OpenCloning/`, `skill/vector-design/`, `UGENE-OpenCloning-Launcher.exe` |
+| `ugene-opencloning` project | OpenCloning 3.5.0 integration, native UGENE OpenCloning plugin (Actions/right-click send vector/region/feature), generic local-import API, bridge CLI, 10 wizard-style workflows, standalone Python runtime, vector-design skill, OpenCloning MCP, local OpenCloning web app, multilingual launcher and shortcuts | `UGENE/plugins/opencloning.*`, `UGENE/opencloning/`, `UGENE/ExternalToolConfig/`, `UGENE/data/workflow_samples/OpenCloning/`, `skill/vector-design/`, `UGENE-OpenCloning-Launcher.exe` |
 | Official upstream | UGENE 53.1 portable, OpenCloning 3.5.0, UGENE User Manual (ugeneunipro/docs), OpenCloning documentation | `UGENE/`, `manual/UGENE/`, `manual/OpenCloning/` |
 
 All paths are relative: the entire folder can be renamed, moved to another drive, or copied to other Windows machines
@@ -97,6 +97,37 @@ UGENE Workflow Designer external tool (.etc)
   09_gateway, 10_crispr_hdr. The wizard pages guide you through selecting fragment files, entering parameters, and setting output.
 - Example fragments: `UGENE/opencloning/examples/` (frag1/frag2 for Gibson, pcr_template for PCR,
   demo_vector for restriction digest).
+
+### 3.3 Native UGENE Plugin, Local Import API and UGENE Source Build
+
+- **Plugin source**: `integrations/ugene-plugin/` in the project repository (`src/plugins/opencloning` inside the UGENE tree):
+  `OpenCloningPlugin.{h,cpp}` (view context, actions, menu integration, bridge invocation) and `OpenCloningGenBank.{h,cpp}`
+  (fixed-column GenBank writer, IUPAC reverse complement). UGENE core sources are not modified; the plugin is registered with a
+  single `add_subdirectory(src/plugins/opencloning)` line in the root `CMakeLists.txt`.
+- **Actions** (Actions menu and the right-click menus of sequence, circular and annotations views → **OpenCloning**):
+  *Send vector '<name>' to OpenCloning* (whole sequence, annotations and topology), *Send region START..END to OpenCloning*
+  (selected regions, linear, annotations clipped to the region) and *Send feature '<label>' to OpenCloning* (selected annotations,
+  feature key and qualifiers preserved, minus-strand features reverse-complemented). Each action writes a temporary GenBank file and
+  runs `UGENE/opencloning/bridge/oc-bridge.exe send-web --input <temp> --source-name <name>`; the environment variables
+  `OPENCLONING_NO_BROWSER=1`, `OPENCLONING_WEB_PORT` and `OPENCLONING_BRIDGE` are honoured for automation.
+- **Local import API** (generic, inside the OpenCloning package; upstream PR https://github.com/OpenCloning/OpenCloning/pull/359),
+  prefix `/local_import`: `ping`, `import`, `inbox`, `job/{token}.json` (read-only), `ack/{token}`, `status`; enabled with
+  `ENABLE_LOCAL_IMPORT=1`. Security model: every request must carry a loopback `Host` header and browser requests a loopback
+  `Origin`, otherwise HTTP 403 is returned before the upload is parsed; a job is acknowledged only after the frontend applied it, so
+  failed downloads stay retryable (backoff, at most 5 attempts); jobs live 10 minutes in memory (max 32), which is why the gunicorn
+  configuration forces a single worker while local import is enabled. `LOCAL_IMPORT_FRONTEND_URL` overrides the address used in
+  `/?local_import=<token>` links when frontend and backend run on separate origins.
+- **Frontend changes** (`js/packages/ui/src/hooks/`): `useLocalImportInbox.js` (2-second inbox polling, paused during initial URL
+  loads, merge or replace strategy), `localImportApi.js`, `useUrlParamsLoader.js` (seed URL; a failed seed is handed back to
+  polling) and `useCloningHistoryLoader.js` (`applyLocalImportStrategy`, backend client parameter). The portable build additionally
+  loads `geneious-theme.js` from `index.html`.
+- **UGENE source build (v1.2.0)**: `scripts/build_ugene_source.cmd [build-dir]` performs a clean rebuild of all 2,984 targets of the
+  UGENE 53.1 source tag (https://github.com/ugeneunipro/ugene, tag `53.1`) with the plugin in-tree, using Qt 5.15.2 msvc2019_64 +
+  MSVC 2022 (Release, Ninja; about 25 minutes on 16 cores). `scripts/build_portable.py --force --ugene-build <build-dir>\dist`
+  copies every built executable, library and plugin over the official UGENE folder (import libraries, symbol files and the
+  developer test plugins are skipped) and writes `UGENE-BUILD-INFO.txt` with the list of replaced files. Without `--ugene-build`,
+  the prebuilt official binaries plus the separately compiled plugin from `config/ugene_plugins/` are used (v1.1.0 behaviour).
+  Qt runtime DLLs, sample data and the bundled third-party tools always come from the official UGENE 53.1 package.
 
 ### 3.4 Local OpenCloning Web App (new)
 - A React frontend was built from the OpenCloning 3.5.0 monorepo (Yarn 4 / Vite 8; production build output about 13 MB, located in
@@ -217,6 +248,13 @@ UGENE Workflow Designer external tool (.etc)
   `/version` returns `backend_version=3.5.0`; Playwright (Edge) loads the page and shows the full OpenCloning interface (no console errors).
 - `tests/e2e_test.py`: in addition to bridge/external tools/templates/portability/MCP, newly verifies that OpenCloning inside the runtime imports from within the
   dist (no editable .pth), that the launcher exe embeds 8 languages and `-workflow-output-dir`, and the local web API.
+- v1.2.0 (2026-12-31, UGENE source build + hardened local import API): `tests/e2e_test.py` 179/179 checks — adds
+  source-build provenance (`UGENE-BUILD-INFO.txt`), byte parity of the shipped UGENE binaries/plugins with the build
+  directory, PE file version 53.1 for `ugeneui/ugenecl/ugenem`, absence of developer test plugins, and local import
+  Host/Origin rejection + read-only job GET + ack; `tests/e2e_gui_test.py` 24/24; in-UGENE check with the rebuilt
+  binaries (right-click ▸ OpenCloning ▸ *Send vector* → 6862 bp circular job with annotations in `/local_import`);
+  OpenCloning backend tests 32 passed, JS unit tests 344 passed, 14 headless-Edge checks for seed retry / no duplicate
+  import behaviour.
 - Linux `tests/e2e_linux_test.py`: 178/178 checks passed (bridge CLI, all 10 `.etc` cmdlines, workflow templates, portable
   integrity/permissions, relocation, `ugenecl` headless convert, local web app, MCP server, release `.tar.gz`).
 - Linux GUI `tests/e2e_gui_linux_test.py` (AT-SPI + Tkinter, run with `/usr/bin/python3`): **68/68 checks passed** —
@@ -231,8 +269,14 @@ UGENE Workflow Designer external tool (.etc)
 
 - Public source repository (merged unified project):
   https://github.com/firewelly/ugene-opencloning
-- Release v1.0.0:
+- Release v1.2.0 (Windows: UGENE built from source, hardened local import API):
+  https://github.com/firewelly/ugene-opencloning/releases/tag/v1.2.0
+- Release v1.1.0 (Windows: first package with the native plugin and the local import API):
+  https://github.com/firewelly/ugene-opencloning/releases/tag/v1.1.0
+- Previous release v1.0.0:
   https://github.com/firewelly/ugene-opencloning/releases/tag/v1.0.0
+- Upstream submissions: UGENE plugin https://github.com/ugeneunipro/ugene/pull/2072 and
+  OpenCloning local import API https://github.com/OpenCloning/OpenCloning/pull/359 (both open, awaiting maintainer review).
 - **Upstream forks and source attribution** (GitHub does not support a single repository forking two upstreams at once, so the forks are created under `firewelly` separately,
   then merged and integrated in the unified repository; each fork's default branch has a `PORTABLE_FORK.md` added to mark its source):
   - UGENE fork: https://github.com/firewelly/ugene (forked from https://github.com/ugeneunipro/ugene)

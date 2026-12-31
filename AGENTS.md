@@ -12,7 +12,7 @@ helping Geneious users migrate to UGENE.
 Key deliverables in this workspace (`D:\bin\ugene\ugene-opencloning\`):
 
 - `dist/UGENE-OpenCloning-Portable/` — built portable package
-- `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.1.0.zip` — Windows release ZIP (v1.1.0, 2026-12-30)
+- `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0.zip` — Windows release ZIP (v1.2.0, 2026-12-31)
 - `new-repo/` — unified public GitHub repository (`firewelly/ugene-opencloning`)
 - `sources/ugene/` — UGENE 53.1 source (working tree in `D:\bin\ugene\sources\ugene` or `sources/ugene`)
 - `sources/OpenCloning/` — OpenCloning 3.5.0 monorepo source
@@ -27,6 +27,7 @@ Key deliverables in this workspace (`D:\bin\ugene\ugene-opencloning\`):
   (screenshots, step-by-step cases, embedded Chinese/English manuals)
 - `repro/` — pET28a–St4CL1 literature reproduction report (HTML/PDF) and data
 - `tests/e2e_test.py`, `tests/e2e_gui_test.py` — Windows E2E suites
+- `scripts/build_ugene_source.cmd` — clean full rebuild of UGENE 53.1 from source (plugin in-tree)
 
 Unified repo: https://github.com/firewelly/ugene-opencloning
 Upstream forks: https://github.com/firewelly/ugene (from ugeneunipro/ugene),
@@ -36,8 +37,8 @@ https://github.com/firewelly/OpenCloning (from OpenCloning/OpenCloning).
 
 - **Always bump the version on every rebuild or release** (never overwrite an
   existing release asset). Semantic versioning: patch bump for fixes/docs/packaging,
-  minor bump for new workflows/features. Current published release: v1.1.0
-  (2026-12-30); next release must be at least v1.1.1 / v1.2.0. Update ZIP name,
+  minor bump for new workflows/features. Current published release: v1.2.0
+  (2026-12-31); next release must be at least v1.2.1 / v1.3.0. Update ZIP name,
   package folder name, docs, release notes, Tag/Release title, and asset consistently.
 - **Do not install new software under `D:\` root.** Keep tools under `D:\bin\...`
   (e.g., `D:\bin\Qt`, `D:\bin\ugene`).
@@ -48,19 +49,31 @@ https://github.com/firewelly/OpenCloning (from OpenCloning/OpenCloning).
   manuals, and the bilingual single-file HTML). Preserve literal Chinese `.bat`/`.lnk`
   filenames in docs.
 - Main E2E checks:
-  - `runtime/python/python.exe tests/e2e_test.py` (non-GUI, 166/166 as of v1.1.0)
+  - `runtime/python/python.exe tests/e2e_test.py` (non-GUI, 179/179 as of v1.2.0)
   - `runtime/python/python.exe tests/e2e_gui_test.py` (8 languages, 10 wizards, web button, 24/24)
   - After GUI tests: run `bridge/sanitize_ugene_ini.py` on `dist/UGENE-OpenCloning-Portable/UGENE/UGENE.ini`,
     remove `workflow_output/` and `launcher_language.txt` before zipping/releasing.
 - Rebuild order:
   1. rebuild docs/manual (`scripts/build_manual.py`, `scripts/build_zh_manuals.py`,
      `scripts/build_portable_manual_html.py`; no PDF required for the single-HTML manual)
-  2. `scripts/build_portable.py --force` (note: also copies `CUSTOMIZATION_MANUAL.md`,
-     `USER_MANUAL_BILINGUAL.md`, `UGENE_Manual_zh-CN.md`, `OpenCloning_Manual_zh-CN.md`)
-  3. in dist: `UGENE/opencloning/runtime/python/python.exe create_shortcuts.py --no-desktop`
-  4. `scripts/make_portable_zip.py`
-  5. run E2E tests, clean test state, rebuild ZIP if dist changed, verify CRC & key files
-  6. push `new-repo` to GitHub and update the GitHub release asset; bump version first.
+  2. rebuild UGENE from source when its sources/plugin changed:
+     `scripts\build_ugene_source.cmd` (clean build of all 2,984 targets into
+     `D:\bin\ugene\build-full-53.1`, ~25 min on 16 cores)
+  3. `scripts/build_portable.py --force --ugene-build D:/bin/ugene/build-full-53.1/dist`
+     (the `--ugene-build` overlay installs the built executables/libraries/plugins and
+     writes `UGENE-BUILD-INFO.txt`; without it the prebuilt official binaries plus
+     `config/ugene_plugins/` are used). It also copies `CUSTOMIZATION_MANUAL.md`,
+     `USER_MANUAL_BILINGUAL.md`, `UGENE_Manual_zh-CN.md`, `OpenCloning_Manual_zh-CN.md`
+  4. in dist: `UGENE/opencloning/runtime/python/python.exe create_shortcuts.py --no-desktop`
+  5. `scripts/make_portable_zip.py`
+  6. run E2E tests, clean test state, rebuild ZIP if dist changed, verify CRC & key files
+  7. push `new-repo` to GitHub and update the GitHub release asset; bump version first.
+- Syncing OpenCloning source changes into the package: copy the changed files from
+  `sources/OpenCloning/python/packages/opencloning/src/opencloning/` to
+  `runtime/python/Lib/site-packages/opencloning/` (keep the two trees identical), and
+  rebuild the frontend with `cd sources/OpenCloning/js/apps/opencloning && npx vite build`,
+  then replace `config/web/frontend/` with the `build/` output (it includes
+  `geneious-theme.js` from the untracked `public/` file and its `index.html` script tag).
 - Portable Python: `dist/UGENE-OpenCloning-Portable/UGENE/opencloning/runtime/python/python.exe`
   (bundled Python 3.12 + OpenCloning 3.5.0, no Pillow). Host Python 3.14 has pywin32/Playwright cache.
 
@@ -99,7 +112,12 @@ Environment files / variables:
   - UGENE source CMake configure succeeds:
     `cmake -G Ninja -S sources/ugene -B D:\bin\ugene\build-ugene-test -DCMAKE_BUILD_TYPE=Release`
     with `Qt5_DIR=D:\bin\Qt\5.15.2\msvc2019_64\lib\cmake\Qt5`.
-  - Full UGENE build has not been run yet; it may take a long time.
+  - Full UGENE build from source: `scripts\build_ugene_source.cmd` (clean rebuild,
+    2,984/2,984 targets, exit 0 on 2026-12-31, ~25 minutes with `-j 16`). Outputs in
+    `D:\bin\ugene\build-full-53.1\dist` (`ugeneui.exe`, `ugenecl.exe`, `ugenem.exe`,
+    `U2*.dll`, `QSpec.dll`, `qtscript.dll`, `ugenedb.dll`, `breakpad.dll`, `plugins\*`).
+    The build also produces developer-only plugins (`CoreTests`, `GUITestBase`,
+    `api_tests`, `perf_monitor`, `test_runner`) that the packaging script skips.
 
 Use `D:\bin\Qt\Qt Dev Command Prompt.lnk` for all C++/Qt/UGENE builds. Do not
 install software under `D:\` root.
@@ -140,6 +158,22 @@ package itself, not a portable-only wrapper:
 - Also fixed a parser bug in `opencloning/dna_functions.py::custom_file_parser`
   where the first circular GenBank record forced all following records circular
   (affects multi-record imports from the plugin); source + bundled runtime copies updated.
+- **Hardening after upstream review** (two CodeRabbit rounds on PR #359; commits
+  `019be12` and `b46ec4d`, both pushed to `firewelly/OpenCloning` branch
+  `feat/local-import-api`):
+  - every `/local_import/*` request must carry a loopback `Host` (`localhost`,
+    `127.0.0.1`, `::1`; malformed hosts rejected too) and browsers a loopback
+    `Origin`, otherwise 403 — checked in an early HTTP middleware before the
+    multipart body is parsed (DNS-rebinding / cross-site protection);
+  - `GET /job/{token}.json` is read-only; the frontend acks with
+    `POST /ack/{token}` after applying the strategy;
+  - a failed seed import clears the seed exclusion so inbox polling retries the
+    job (backoff, max 5); a successful apply keeps it even if the ack fails;
+  - inbox/job/ack/seed requests use `useBackendHttpClient` (`backendUrl`);
+    polling is paused during initial URL loads; merge keeps primers/description;
+  - `LOCAL_IMPORT_FRONTEND_URL` (new setting) builds job links for split
+    frontend/backend deployments; gunicorn forces one worker when enabled.
+  - Runtime/frontend in this workspace are synced to commit `b46ec4d`.
 
 ### 4.2 Bridge / CLI helper (implemented 2026-12-30)
 
@@ -189,17 +223,21 @@ Implemented as a real UGENE 53.1 C++ plugin (not just an `.etc` tool):
   via `QProcess` with `CREATE_NO_WINDOW`; shows success as a UGENE notification
   and errors in a warning dialog. Optional env: `OPENCLONING_NO_BROWSER=1`,
   `OPENCLONING_WEB_PORT=<port>`, `OPENCLONING_BRIDGE=<path>`.
-- Packaging: prebuilt plugin artifacts live in `config/ugene_plugins/`
-  (`opencloning.dll`, `opencloning.plugin`, `opencloning.license`) and
-  `scripts/build_portable.py` copies them to `UGENE/plugins/`.
+- Packaging: the plugin is built in-tree by the UGENE source build
+  (`scripts\build_ugene_source.cmd`) and installed with
+  `scripts/build_portable.py --ugene-build D:/bin/ugene/build-full-53.1/dist`.
+  `config/ugene_plugins/` (`opencloning.dll`, `opencloning.plugin`,
+  `opencloning.license`, compiled separately against the prebuilt DLLs) is the
+  fallback used when `--ugene-build` is not given (v1.1.0 behaviour).
 - Built 2026-12-30 against the prebuilt UGENE 53.1 Qt 5.15.2/MSVC x64 ABI
   (import libs generated from prebuilt `U2Core/U2Gui/U2View.dll`; loads in
   `ugeneui.exe`). In-UGENE tests: demo vector (73 bp, circular), annotated vector
   feature `RevCDS` (71 bp linear CDS, qualifiers preserved, reverse-complemented)
   and region 30..90 (61 bp linear with clipped feature); both Actions menu and
   right-click context menu show the OpenCloning submenu; auto-start of local
-  OpenCloning server and `/local_import` job retrieval verified. Full UGENE
-  build from source was not run.
+  OpenCloning server and `/local_import` job retrieval verified. The full UGENE
+  53.1 source build (with the plugin in-tree) has since been completed and is what
+  v1.2.0 packages.
 
 ### 4.4 Testing checklist status
 
@@ -208,10 +246,12 @@ Implemented as a real UGENE 53.1 C++ plugin (not just an `.etc` tool):
 - [x] Multi-record GenBank circular topology bug fixed.
 - [x] UGENE plugin loads, Actions menu + context menu, vector/region/feature sends
       via bundled bridge into local OpenCloning API; original document unchanged.
+- [x] Host/Origin rejection, read-only job GET + ack, seed retry / no-duplicate
+      import (backend tests 32 passed; 14 headless-Edge checks).
 - [ ] Automated in-UGENE GUI regression test for the plugin menu (manual/UIA test
       was used; add a Windows UIA test if the plugin becomes part of upstream UGENE).
-- [ ] Optionally submit the UGENE plugin upstream as a PR to `firewelly/ugene` /
-      `ugeneunipro/ugene`.
+- [x] UGENE plugin submitted upstream: https://github.com/ugeneunipro/ugene/pull/2072
+      (`feat/opencloning-plugin` → `master`; upstream master needs Qt 6, not built locally).
 
 ## 5. Other Important Conventions
 
@@ -223,6 +263,8 @@ Implemented as a real UGENE 53.1 C++ plugin (not just an `.etc` tool):
 - Single-file HTML manual: `docs/UGENE-OpenCloning-Portable-Manual.html`
   (~3 MB, inline CSS/JS/data-URI screenshots, embeds Chinese manuals and official
   English manuals full text without official images).
-- Release v1.1.0 asset: `UGENE-53.1-OpenCloning-Geneious-Portable-v1.1.0.zip`
-  (623,929,622 bytes, SHA-256 `b45b95cc28de36f243c79eb49a0c6b7abc4f77fcb0acda227e83a217054f4c7a`, 24,112 files).
-  Previous v1.0.0 assets remain on the v1.0.0 release (Windows ZIP + Linux tar.gz).
+- Release v1.2.0 asset: `UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0.zip`
+  (627,091,409 bytes, 24,114 files, SHA-256
+  `f424017a589780c16bcb5bd282044a54f642fa29cb2eaa1472ca1743e776abff`; UGENE built from
+  source + hardened local import API).
+  Previous v1.1.0 and v1.0.0 assets remain on their releases (v1.0.0 also has the Linux tar.gz).

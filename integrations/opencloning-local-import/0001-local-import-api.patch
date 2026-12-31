@@ -1,0 +1,1871 @@
+From 317ef8899980010de01f7040c39cc8d4e47c97b5 Mon Sep 17 00:00:00 2001
+From: Menglong Yuan <menglong_yuan@163.net>
+Date: Wed, 30 Dec 2026 11:12:37 +0800
+Subject: [PATCH 1/4] feat: add opt-in local import API for local tool
+ integrations
+
+---
+ docs/docs/local_import.md                     |  71 +++++
+ docs/mkdocs.yml                               |   1 +
+ js/apps/opencloning/src/App.jsx               |   5 +-
+ js/packages/ui/src/components/index.js        |   1 +
+ .../ui/src/hooks/useLocalImportInbox.js       |  92 ++++++
+ .../ui/src/hooks/useUrlParamsLoader.js        |  15 +-
+ .../ui/src/providers/ConfigProvider.jsx       |   1 +
+ .../src/opencloning/app_settings.py           |   5 +
+ .../src/opencloning/endpoints/local_import.py | 277 ++++++++++++++++++
+ .../opencloning/src/opencloning/main.py       |   2 +
+ .../opencloning/tests/test_app_settings.py    |   6 +
+ .../tests/test_endpoints_local_import.py      | 108 +++++++
+ .../tests/test_env_configuration.py           |   1 +
+ 13 files changed, 583 insertions(+), 2 deletions(-)
+ create mode 100644 docs/docs/local_import.md
+ create mode 100644 js/packages/ui/src/hooks/useLocalImportInbox.js
+ create mode 100644 python/packages/opencloning/src/opencloning/endpoints/local_import.py
+ create mode 100644 python/packages/opencloning/tests/test_endpoints_local_import.py
+
+diff --git a/docs/docs/local_import.md b/docs/docs/local_import.md
+new file mode 100644
+index 0000000..2ff1e33
+--- /dev/null
++++ b/docs/docs/local_import.md
+@@ -0,0 +1,71 @@
++---
++description: Send sequences from local tools (desktop editors, scripts, plugins) to a locally running OpenCloning instance through the opt-in local import API.
++---
++
++# Local import API
++
++OpenCloning can receive sequences from other tools running on the same computer
++without going through the manual file upload form. Typical integrations are a
++desktop sequence editor, a local script, or a plugin that wants to send a
++vector, a selected region or a feature to OpenCloning.
++
++The local import API is **disabled by default**. Enable it on the server with:
++
++```bash
++ENABLE_LOCAL_IMPORT=1
++```
++
++When enabled, the frontend config includes `"enableLocalImport": true`, and an
++already-open OpenCloning tab polls the inbox (every two seconds) to import new
++sequences automatically. Opening a `/?local_import=<token>` URL also loads the
++sequence directly.
++
++## Endpoints
++
++| Method | Path | Description |
++|---|---|---|
++| `GET` | `/local_import/ping` | Service probe (404 when the API is disabled) |
++| `POST` | `/local_import/import` | Upload a GenBank/FASTA file (multipart `file`, optional `source_name`, `file_format`, `circularize`, `metadata`) |
++| `GET` | `/local_import/inbox` | List undelivered import jobs |
++| `GET` | `/local_import/job/{token}.json` | Get the cloning-strategy JSON for a job and mark it delivered |
++| `POST` | `/local_import/ack/{token}` | Mark a job as delivered |
++| `GET` | `/local_import/status` | Pending/retained job counts |
++
++Import jobs are kept in memory for ten minutes and the newest 32 jobs are
++retained. Uploads use the standard OpenCloning sequence size limit
++(`MAX_SEQUENCE_FILE_SIZE_MB`, default 10 MB).
++
++## Example
++
++```bash
++curl -X POST http://127.0.0.1:8000/local_import/import \
++  -F source_name=MyVector \
++  -F file=@vector.gb
++```
++
++The response contains the token and a URL that can be opened in the browser:
++
++```json
++{
++  "ok": true,
++  "token": "1a2b3c4d5e6f7788",
++  "url": "http://127.0.0.1:8000/?local_import=1a2b3c4d5e6f7788",
++  "filename": "vector.gb",
++  "source_name": "MyVector",
++  "sequences": 1,
++  "lengths": [6862],
++  "circular": [true]
++}
++```
++
++If an OpenCloning tab is already open, it picks up the sequence from
++`/local_import/inbox` and adds it to the Cloning canvas (or uses it to replace
++the empty placeholder). To extract a feature or a region before sending, do it
++in the calling tool and upload the resulting GenBank file.
++
++## Security notes
++
++The API is intended for trusted local use and should only be exposed on a
++loopback interface (`127.0.0.1`). It accepts uploaded sequence files only; it
++does not read arbitrary paths from the server filesystem. Activation requires
++explicitly setting `ENABLE_LOCAL_IMPORT=1`.
+diff --git a/docs/mkdocs.yml b/docs/mkdocs.yml
+index c1df5a3..a913547 100644
+--- a/docs/mkdocs.yml
++++ b/docs/mkdocs.yml
+@@ -58,6 +58,7 @@ extra:
+ nav:
+   - Home: index.md
+   - Importing sequences: importing_sequences.md
++  - Local import API: local_import.md
+   - The OpenCloning interface: interface.md
+   - Primers: primers.md
+   - Exporting sequences and workflows: exporting.md
+diff --git a/js/apps/opencloning/src/App.jsx b/js/apps/opencloning/src/App.jsx
+index e87d914..d602c12 100644
+--- a/js/apps/opencloning/src/App.jsx
++++ b/js/apps/opencloning/src/App.jsx
+@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
+ import { ConfigProvider } from '@opencloning/ui/providers/ConfigProvider';
+ import { DatabaseProvider } from '@opencloning/ui/providers/DatabaseContext';
+ import { getExternalHttpClient } from '@opencloning/utils/httpClients';
+-import { MainAppBar, OpenCloning, useUrlParamsLoader, useInitializeApp } from '@opencloning/ui/components';
++import { MainAppBar, OpenCloning, useUrlParamsLoader, useLocalImportInbox, useInitializeApp } from '@opencloning/ui/components';
+ import { useConfig } from '@opencloning/ui/hooks';
+ import { eLabFTWInterface } from '@opencloning/opencloning-elabftw';
+ import DummyInterface from '@opencloning/ui/components/dummy';
+@@ -19,6 +19,9 @@ function AppContent() {
+   // Load sequences from URL parameters if present
+   useUrlParamsLoader();
+ 
++  // Poll the local import API inbox when enabled (no-op on public deployments)
++  useLocalImportInbox();
++
+   return (
+     <div className="App">
+       {showAppBar && (
+diff --git a/js/packages/ui/src/components/index.js b/js/packages/ui/src/components/index.js
+index 3b22d17..2f1de5e 100644
+--- a/js/packages/ui/src/components/index.js
++++ b/js/packages/ui/src/components/index.js
+@@ -3,6 +3,7 @@ export { default as LoadingBackdrop } from './LoadingBackdrop';
+ export { default as MainAppBar } from './navigation/MainAppBar';
+ export { default as EditTextDialog } from './form/EditTextDialog';
+ export { default as useUrlParamsLoader } from '../hooks/useUrlParamsLoader';
++export { default as useLocalImportInbox } from '../hooks/useLocalImportInbox';
+ export { default as useInitializeApp } from '../hooks/useInitializeApp';
+ export { default as QuerySelect } from './form/QuerySelect';
+ export { default as ChipMultiSelect } from './form/ChipMultiSelect';
+diff --git a/js/packages/ui/src/hooks/useLocalImportInbox.js b/js/packages/ui/src/hooks/useLocalImportInbox.js
+new file mode 100644
+index 0000000..55a7488
+--- /dev/null
++++ b/js/packages/ui/src/hooks/useLocalImportInbox.js
+@@ -0,0 +1,92 @@
++import { useEffect, useRef } from 'react';
++import { useStore } from 'react-redux';
++import { getEmptyPlaceholderSource } from '@opencloning/store/cloning_utils';
++import useCloningAlerts from './useCloningAlerts';
++import useCloningHistoryLoader from './useCloningHistoryLoader';
++import { useConfig } from './useConfig';
++
++const BASE = import.meta.env.BASE_URL;
++const POLL_MS = 2000;
++
++/**
++ * Poll the local import API (`/local_import/inbox`) when enabled and import any
++ * undelivered sequences into the current cloning canvas (replace the empty
++ * placeholder, otherwise merge as new Cloning nodes).
++ *
++ * The feature is opt-in via the `enableLocalImport` frontend config flag, which
++ * the backend exposes when `ENABLE_LOCAL_IMPORT=1` is set.
++ */
++export default function useLocalImportInbox() {
++  const store = useStore();
++  const { addAlert } = useCloningAlerts();
++  const { loadHistoryFromUrl } = useCloningHistoryLoader();
++  const { enableLocalImport } = useConfig();
++  const seenRef = useRef(new Set());
++  const busyRef = useRef(false);
++
++  useEffect(() => {
++    if (!enableLocalImport) {
++      return undefined;
++    }
++    // When the page was opened from a local-import seed URL, useUrlParamsLoader handles
++    // the import; skip inbox polling to avoid importing the same token twice.
++    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('local_import')) {
++      return undefined;
++    }
++
++    let cancelled = false;
++    let timer = null;
++
++    const schedule = () => {
++      if (!cancelled) timer = setTimeout(poll, POLL_MS);
++    };
++
++    async function poll() {
++      if (cancelled || busyRef.current) {
++        schedule();
++        return;
++      }
++      busyRef.current = true;
++      try {
++        const resp = await fetch(`${BASE}local_import/inbox`, { cache: 'no-store' });
++        if (resp.ok) {
++          const data = await resp.json();
++          for (const job of data.jobs || []) {
++            if (cancelled) break;
++            if (!job.token || seenRef.current.has(job.token)) continue;
++            seenRef.current.add(job.token);
++            try {
++              const url = `${BASE}local_import/job/${encodeURIComponent(job.token)}.json`;
++              const validated = await loadHistoryFromUrl(url);
++              if (!validated) continue;
++              const state = store.getState().cloning;
++              const placeholder = getEmptyPlaceholderSource(state.sources || []);
++              if (placeholder) {
++                await validated.replace();
++              } else {
++                await validated.merge();
++              }
++              addAlert({
++                message: `Imported from local tool: ${job.source_name || job.filename || 'sequence'}`,
++                severity: 'success',
++              });
++            } catch (error) {
++              console.error('Local import failed', error);
++            }
++          }
++        }
++      } catch {
++        // Local import API is optional; ignore network errors while polling.
++      } finally {
++        busyRef.current = false;
++        schedule();
++      }
++    }
++
++    poll();
++    return () => {
++      cancelled = true;
++      if (timer) clearTimeout(timer);
++    };
++  }, [addAlert, enableLocalImport, loadHistoryFromUrl, store]);
++}
+diff --git a/js/packages/ui/src/hooks/useUrlParamsLoader.js b/js/packages/ui/src/hooks/useUrlParamsLoader.js
+index 0aabe19..2175d03 100644
+--- a/js/packages/ui/src/hooks/useUrlParamsLoader.js
++++ b/js/packages/ui/src/hooks/useUrlParamsLoader.js
+@@ -127,6 +127,19 @@ export default function useUrlParamsLoader() {
+           coordinates: formatSequenceLocationString(start, end, strand),
+         }
+         dispatch(updateSource(source));
++      } else if (urlParams.local_import) {
++        try {
++          const token = encodeURIComponent(urlParams.local_import);
++          const url = `${import.meta.env.BASE_URL}local_import/job/${token}.json`;
++          const validated = await loadHistoryFromUrl(url, { onError: setHistoryFileError });
++          await validated?.replace();
++        } catch (error) {
++          addAlert({
++            message: 'Error loading sequence from local import API',
++            severity: 'error',
++          });
++          console.error(error);
++        }
+       } else if (urlParams.source === 'locus_tag') {
+         const { locus_tag, assembly_accession, padding } = urlParams;
+         if (!locus_tag || !assembly_accession) {
+@@ -147,7 +160,7 @@ export default function useUrlParamsLoader() {
+         dispatch(updateSource(source));
+       }
+     }
+-    if (urlParams.source) {
++    if (urlParams.source || urlParams.local_import) {
+       // Block the UI until the load ends, so that the user does not start working on a state that will be replaced
+       withLoading(loadSequenceFromUrlParams, 'Loading from URL...');
+     }
+diff --git a/js/packages/ui/src/providers/ConfigProvider.jsx b/js/packages/ui/src/providers/ConfigProvider.jsx
+index cf0f3ae..0fad88b 100644
+--- a/js/packages/ui/src/providers/ConfigProvider.jsx
++++ b/js/packages/ui/src/providers/ConfigProvider.jsx
+@@ -33,6 +33,7 @@ export function ConfigProvider({ config, children }) {
+  *   - showAppBar: boolean
+  *   - enableAssembler: boolean
+  *   - enablePlannotate: boolean
++ *   - enableLocalImport: boolean
+  *   - requiresBackendAuth: boolean
+  *   - noExternalRequests: boolean
+  *   - database: string | null
+diff --git a/python/packages/opencloning/src/opencloning/app_settings.py b/python/packages/opencloning/src/opencloning/app_settings.py
+index 31c30bc..2d71c70 100644
+--- a/python/packages/opencloning/src/opencloning/app_settings.py
++++ b/python/packages/opencloning/src/opencloning/app_settings.py
+@@ -12,6 +12,7 @@ def parse_bool(value: str | bool) -> bool:
+ 
+ # API settings ===============================================
+ SERVE_FRONTEND = parse_bool(os.environ['SERVE_FRONTEND']) if 'SERVE_FRONTEND' in os.environ else False
++ENABLE_LOCAL_IMPORT = parse_bool(os.environ.get('ENABLE_LOCAL_IMPORT', 'False'))
+ BATCH_CLONING = parse_bool(os.environ['BATCH_CLONING']) if 'BATCH_CLONING' in os.environ else True
+ ALLOWED_ORIGINS = ['http://localhost:3000']
+ if os.environ.get('ALLOWED_ORIGINS') is not None:
+@@ -77,6 +78,7 @@ else:
+ 
+ class Settings(BaseModel):
+     SERVE_FRONTEND: bool
++    ENABLE_LOCAL_IMPORT: bool
+     BATCH_CLONING: bool
+     NCBI_API_KEY: str | None
+     NCBI_MAX_SEQUENCE_LENGTH: int
+@@ -96,6 +98,7 @@ class Settings(BaseModel):
+ 
+ settings = Settings(
+     SERVE_FRONTEND=SERVE_FRONTEND,
++    ENABLE_LOCAL_IMPORT=ENABLE_LOCAL_IMPORT,
+     BATCH_CLONING=BATCH_CLONING,
+     NCBI_API_KEY=NCBI_API_KEY,
+     NCBI_MAX_SEQUENCE_LENGTH=NCBI_MAX_SEQUENCE_LENGTH,
+@@ -121,6 +124,7 @@ class FrontendConfig(BaseModel):
+     noExternalRequests: bool
+     enableAssembler: bool
+     enablePlannotate: bool
++    enableLocalImport: bool
+     staticContentPath: str | None
+ 
+ 
+@@ -140,5 +144,6 @@ frontend_config = FrontendConfig(
+     noExternalRequests=NO_EXTERNAL_REQUESTS,
+     enableAssembler=ENABLE_ASSEMBLER,
+     enablePlannotate=ENABLE_PLANNOTATE,
++    enableLocalImport=ENABLE_LOCAL_IMPORT,
+     staticContentPath=STATIC_CONTENT_PATH,
+ )
+diff --git a/python/packages/opencloning/src/opencloning/endpoints/local_import.py b/python/packages/opencloning/src/opencloning/endpoints/local_import.py
+new file mode 100644
+index 0000000..fb6a5bd
+--- /dev/null
++++ b/python/packages/opencloning/src/opencloning/endpoints/local_import.py
+@@ -0,0 +1,277 @@
++"""Local import API for integrations with local desktop tools.
++
++This module allows a local tool (for example a desktop sequence editor or a
++local script) to send sequences to an OpenCloning instance running on the same
++machine without going through the manual file upload UI.
++
++Endpoints (all under ``/local_import``):
++
++- ``GET  /local_import/ping`` - service probe (only when enabled)
++- ``POST /local_import/import`` - multipart sequence upload -> job token + URL
++- ``GET  /local_import/inbox`` - list jobs waiting to be picked up by the UI
++- ``GET  /local_import/job/{token}.json`` - cloning strategy JSON for a job
++- ``POST /local_import/ack/{token}`` - mark a job as delivered
++- ``GET  /local_import/status`` - pending/retained job counts
++
++The feature is disabled by default and must be enabled with
++``ENABLE_LOCAL_IMPORT=1`` (the local desktop distribution sets it). Jobs are
++kept in memory for ten minutes and the newest 32 jobs are retained.
++"""
++
++from __future__ import annotations
++
++import io
++import re
++import secrets
++import threading
++import time
++import warnings
++from pathlib import Path
++
++from fastapi import File, Form, HTTPException, Request, UploadFile
++from fastapi.responses import JSONResponse
++
++from ..app_settings import settings
++from ..get_router import get_router
++
++router = get_router()
++
++_JOB_TTL_SECONDS = 600
++_MAX_JOBS = 32
++_LOCK = threading.Lock()
++_JOBS: dict[str, dict] = {}
++
++_FORMAT_BY_EXT = {
++    'gb': 'genbank',
++    'gbk': 'genbank',
++    'genbank': 'genbank',
++    'ape': 'genbank',
++    'fa': 'fasta',
++    'fasta': 'fasta',
++    'fna': 'fasta',
++    'fas': 'fasta',
++    'embl': 'embl',
++    'dna': 'snapgene',
++}
++
++
++def _require_enabled() -> None:
++    if not settings.ENABLE_LOCAL_IMPORT:
++        raise HTTPException(404, 'Local import API is disabled (set ENABLE_LOCAL_IMPORT=1).')
++
++
++def _cleanup_locked() -> None:
++    now = time.time()
++    expired = [t for t, j in _JOBS.items() if now - j['created'] > _JOB_TTL_SECONDS]
++    for t in expired:
++        _JOBS.pop(t, None)
++    if len(_JOBS) > _MAX_JOBS:
++        oldest = sorted(_JOBS, key=lambda t: _JOBS[t]['created'])[: len(_JOBS) - _MAX_JOBS]
++        for t in oldest:
++            _JOBS.pop(t, None)
++
++
++def _safe_name(name: str | None, fallback: str = 'sequence') -> str:
++    value = re.sub(r'\s+', '_', (name or '').strip())
++    value = re.sub(r'[^A-Za-z0-9_.-]', '_', value).strip('._')
++    return value[:60] or fallback
++
++
++def _strategy_from_upload(
++    filename: str,
++    content: bytes,
++    file_format: str | None = None,
++    circularize: bool = False,
++    source_name: str | None = None,
++) -> tuple[dict, list, list]:
++    """Parse an uploaded sequence file into an OpenCloning cloning strategy JSON."""
++    from opencloning.dna_functions import (
++        custom_file_parser,
++        format_sequence_genbank,
++        read_dsrecord_from_json,
++    )
++    from opencloning.pydantic_models import BaseCloningStrategy
++    from opencloning_linkml.datamodel import SequenceFileFormat, UploadedFileSource
++
++    if not content:
++        raise HTTPException(422, 'Uploaded file is empty.')
++
++    ext = Path(filename or 'upload.gb').suffix.lower().lstrip('.')
++    fmt = (file_format or _FORMAT_BY_EXT.get(ext) or '').strip().lower()
++    if fmt not in {'genbank', 'fasta', 'embl', 'snapgene'}:
++        raise HTTPException(
++            422,
++            f"Unsupported sequence format for '{filename}'. Supported: .gb/.gbk/.fa/.fasta/.embl/.dna",
++        )
++
++    if fmt == 'snapgene':
++        stream = io.BytesIO(content)
++    else:
++        stream = io.StringIO(content.decode('utf-8', errors='replace'))
++
++    try:
++        with warnings.catch_warnings():
++            warnings.simplefilter('ignore')
++            dseqs = list(custom_file_parser(stream, fmt, bool(circularize)))
++    except Exception as exc:  # noqa: BLE001
++        raise HTTPException(422, f'Could not parse {filename}: {exc}') from exc
++
++    if not dseqs:
++        raise HTTPException(422, f'No sequences found in {filename}.')
++
++    clean_source_name = _safe_name(source_name, '') if source_name else None
++    sources = []
++    sequences = []
++    lengths = []
++    circular_flags = []
++    for i, dseq in enumerate(dseqs):
++        # OpenCloning requires positive ids; a source and its output sequence share the same id.
++        record_id = i + 1
++        source = UploadedFileSource(
++            id=record_id,
++            sequence_file_format=SequenceFileFormat(fmt),
++            file_name=filename or f'upload.{ext or "gb"}',
++            circularize=bool(circularize),
++            coordinates=None,
++        ).model_copy(update={'index_in_file': i})
++        name_override = clean_source_name if (clean_source_name and len(dseqs) == 1) else None
++        try:
++            text_file_sequence = format_sequence_genbank(dseq, name_override)
++            text_file_sequence.id = record_id
++            dseq.id = str(record_id)
++            read_dsrecord_from_json(text_file_sequence)
++        except Exception as exc:  # noqa: BLE001
++            raise HTTPException(422, f'Could not convert {filename} to OpenCloning sequence: {exc}') from exc
++        sources.append(source)
++        sequences.append(text_file_sequence)
++        lengths.append(len(dseq))
++        circular_flags.append(bool(getattr(dseq, 'circular', False)))
++
++    strategy = BaseCloningStrategy(
++        sequences=sequences,
++        sources=sources,
++        primers=[],
++        description='Imported from a local tool',
++        files=None,
++    ).model_dump(mode='json')
++    return strategy, lengths, circular_flags
++
++
++@router.get('/local_import/ping')
++def ping() -> dict:
++    """Probe whether the local import API is enabled."""
++    _require_enabled()
++    return {'ok': True, 'service': 'opencloning-local', 'local_import': True}
++
++
++@router.post('/local_import/import')
++async def import_sequence(
++    request: Request,
++    file: UploadFile = File(...),
++    source_name: str | None = Form(None),
++    file_format: str | None = Form(None),
++    circularize: bool = Form(False),
++    metadata: str | None = Form(None),
++) -> dict:
++    """Receive a sequence file from a local tool and queue it for the UI."""
++    _require_enabled()
++    content = await file.read()
++    max_bytes = int(settings.MAX_SEQUENCE_FILE_SIZE_MB) * 1024 * 1024
++    if len(content) > max_bytes:
++        raise HTTPException(413, f'File too large (max {max_bytes // (1024 * 1024)} MB).')
++
++    strategy, lengths, circular_flags = _strategy_from_upload(
++        file.filename or 'sequence.gb',
++        content,
++        file_format=file_format,
++        circularize=circularize,
++        source_name=source_name,
++    )
++    token = secrets.token_hex(8)
++    base = str(request.base_url).rstrip('/')
++    url = f'{base}/?local_import={token}'
++    clean_source_name = _safe_name(source_name, Path(file.filename or 'sequence').stem)
++    with _LOCK:
++        _cleanup_locked()
++        _JOBS[token] = {
++            'token': token,
++            'created': time.time(),
++            'delivered': False,
++            'filename': file.filename or 'sequence.gb',
++            'source_name': clean_source_name,
++            'url': url,
++            'strategy': strategy,
++            'metadata': metadata or '',
++            'sequences': len(lengths),
++            'lengths': lengths,
++            'circular': circular_flags,
++        }
++    return {
++        'ok': True,
++        'token': token,
++        'url': url,
++        'filename': file.filename,
++        'source_name': clean_source_name,
++        'sequences': len(lengths),
++        'lengths': lengths,
++        'circular': circular_flags,
++    }
++
++
++@router.get('/local_import/inbox')
++def inbox(request: Request) -> dict:
++    """Return undelivered jobs; polled by an already-open OpenCloning tab."""
++    _require_enabled()
++    base = str(request.base_url).rstrip('/')
++    with _LOCK:
++        _cleanup_locked()
++        jobs = [
++            {
++                'token': t,
++                'filename': j['filename'],
++                'source_name': j['source_name'],
++                'created': j['created'],
++                'url': f'{base}/?local_import={t}',
++                'sequences': j['sequences'],
++                'lengths': j['lengths'],
++                'circular': j['circular'],
++            }
++            for t, j in _JOBS.items()
++            if not j['delivered']
++        ]
++    return {'ok': True, 'count': len(jobs), 'jobs': jobs}
++
++
++@router.get('/local_import/job/{token}.json')
++def job_strategy(token: str) -> JSONResponse:
++    """Serve a strategy JSON and mark it delivered (one-shot inbox semantics)."""
++    _require_enabled()
++    with _LOCK:
++        _cleanup_locked()
++        job = _JOBS.get(token)
++        if job is None:
++            raise HTTPException(404, 'Local import job not found or expired.')
++        job['delivered'] = True
++        strategy = job['strategy']
++    return JSONResponse(strategy)
++
++
++@router.post('/local_import/ack/{token}')
++def ack(token: str) -> dict:
++    """Mark a local import job as delivered."""
++    _require_enabled()
++    with _LOCK:
++        job = _JOBS.get(token)
++        if job is not None:
++            job['delivered'] = True
++    return {'ok': True}
++
++
++@router.get('/local_import/status')
++def status() -> dict:
++    """Return pending and retained job counts (mainly for diagnostics)."""
++    _require_enabled()
++    with _LOCK:
++        _cleanup_locked()
++        pending = sum(1 for j in _JOBS.values() if not j['delivered'])
++        return {'ok': True, 'pending': pending, 'jobs': len(_JOBS)}
+diff --git a/python/packages/opencloning/src/opencloning/main.py b/python/packages/opencloning/src/opencloning/main.py
+index ea9d708..e80d866 100644
+--- a/python/packages/opencloning/src/opencloning/main.py
++++ b/python/packages/opencloning/src/opencloning/main.py
+@@ -13,6 +13,7 @@ from .endpoints.annotation import router as annotation_router
+ from .endpoints.assembly import router as assembly_router
+ from .endpoints.no_assembly import router as no_assembly_router
+ from .endpoints.no_input import router as no_input_router
++from .endpoints.local_import import router as local_import_router
+ from .app_settings import settings
+ from .observability.middleware import RequestContextMiddleware, register_error_handlers
+ 
+@@ -62,6 +63,7 @@ def create_fastapi_app() -> FastAPI:
+     app.include_router(no_assembly_router, tags=['No Assembly'])
+     app.include_router(other_router, tags=['Other'])
+     app.include_router(no_input_router, tags=['No Input'])
++    app.include_router(local_import_router, tags=['Local Import'])
+     app.include_router(primer_design_router, tags=['Primer Design'])
+     app.include_router(annotation_router, tags=['Annotation'])
+ 
+diff --git a/python/packages/opencloning/tests/test_app_settings.py b/python/packages/opencloning/tests/test_app_settings.py
+index cf1b07a..9ed8934 100644
+--- a/python/packages/opencloning/tests/test_app_settings.py
++++ b/python/packages/opencloning/tests/test_app_settings.py
+@@ -19,6 +19,7 @@ class TestAppSettings(unittest.TestCase):
+ 
+     def test_default_values(self):
+         self.assertEqual(app_settings.settings.SERVE_FRONTEND, False)
++        self.assertEqual(app_settings.settings.ENABLE_LOCAL_IMPORT, False)
+         self.assertEqual(app_settings.settings.BATCH_CLONING, True)
+         # self.assertEqual(app_settings.settings.NCBI_API_KEY, None) > This is different in the CI
+         self.assertEqual(
+@@ -35,6 +36,7 @@ class TestAppSettings(unittest.TestCase):
+ 
+     def test_settings_from_env(self):
+         self.monkeypatch2.setenv('SERVE_FRONTEND', '1')
++        self.monkeypatch2.setenv('ENABLE_LOCAL_IMPORT', '1')
+         self.monkeypatch2.setenv('BATCH_CLONING', '0')
+         self.monkeypatch2.setenv('NCBI_API_KEY', 'test')
+         self.monkeypatch2.setenv('ALLOWED_ORIGINS', 'hello,bye')
+@@ -49,6 +51,7 @@ class TestAppSettings(unittest.TestCase):
+         reload(app_settings)
+ 
+         self.assertEqual(app_settings.settings.SERVE_FRONTEND, True)
++        self.assertEqual(app_settings.settings.ENABLE_LOCAL_IMPORT, True)
+         self.assertEqual(app_settings.settings.MAX_SEQUENCE_FILE_SIZE_MB, 3)
+         self.assertEqual(app_settings.settings.MAX_REQUEST_BODY_SIZE_MB, 50)
+         self.assertEqual(app_settings.settings.BATCH_CLONING, False)
+@@ -80,6 +83,7 @@ class TestAppSettings(unittest.TestCase):
+         self.assertEqual(app_settings.frontend_config.noExternalRequests, False)
+         self.assertEqual(app_settings.frontend_config.enableAssembler, True)
+         self.assertEqual(app_settings.frontend_config.enablePlannotate, True)
++        self.assertEqual(app_settings.frontend_config.enableLocalImport, False)
+         self.assertEqual(app_settings.frontend_config.staticContentPath, None)
+ 
+         self.monkeypatch2.setenv('BACKEND_URL', 'http://dummy-backend:8000/')
+@@ -88,6 +92,7 @@ class TestAppSettings(unittest.TestCase):
+         self.monkeypatch2.setenv('NO_EXTERNAL_REQUESTS', '1')
+         self.monkeypatch2.setenv('ENABLE_ASSEMBLER', 'False')
+         self.monkeypatch2.setenv('ENABLE_PLANNOTATE', 'false')
++        self.monkeypatch2.setenv('ENABLE_LOCAL_IMPORT', 'true')
+         self.monkeypatch2.setenv('STATIC_CONTENT_PATH', '/tmp/static')
+ 
+         reload(app_settings)
+@@ -98,6 +103,7 @@ class TestAppSettings(unittest.TestCase):
+         self.assertEqual(app_settings.frontend_config.noExternalRequests, True)
+         self.assertEqual(app_settings.frontend_config.enableAssembler, False)
+         self.assertEqual(app_settings.frontend_config.enablePlannotate, False)
++        self.assertEqual(app_settings.frontend_config.enableLocalImport, True)
+         self.assertEqual(app_settings.frontend_config.staticContentPath, '/tmp/static')
+ 
+     def test_allowed_origins_empty_string(self):
+diff --git a/python/packages/opencloning/tests/test_endpoints_local_import.py b/python/packages/opencloning/tests/test_endpoints_local_import.py
+new file mode 100644
+index 0000000..f5aa980
+--- /dev/null
++++ b/python/packages/opencloning/tests/test_endpoints_local_import.py
+@@ -0,0 +1,108 @@
++import io
++import os
++import unittest
++from unittest.mock import patch
++
++from fastapi.testclient import TestClient
++
++import opencloning.main as _main
++from opencloning.endpoints import local_import
++
++test_files = os.path.join(os.path.dirname(__file__), 'test_files')
++client = TestClient(_main.app)
++
++
++class LocalImportTest(unittest.TestCase):
++    def setUp(self):
++        self.enabled = patch.object(local_import.settings, 'ENABLE_LOCAL_IMPORT', True)
++        self.enabled.start()
++        with local_import._LOCK:
++            local_import._JOBS.clear()
++
++    def tearDown(self):
++        with local_import._LOCK:
++            local_import._JOBS.clear()
++        self.enabled.stop()
++
++    def _upload(self, filename, data=None, **form):
++        if data is None:
++            with open(os.path.join(test_files, filename), 'rb') as handle:
++                data = handle.read()
++        return client.post(
++            '/local_import/import',
++            files={'file': (filename, io.BytesIO(data), 'application/octet-stream')},
++            data=form,
++        )
++
++    def test_disabled_by_default(self):
++        with patch.object(local_import.settings, 'ENABLE_LOCAL_IMPORT', False):
++            self.assertEqual(client.get('/local_import/ping').status_code, 404)
++            self.assertEqual(client.get('/local_import/inbox').status_code, 404)
++            response = self._upload('ase1.gb')
++            self.assertEqual(response.status_code, 404)
++
++    def test_ping_when_enabled(self):
++        response = client.get('/local_import/ping')
++        self.assertEqual(response.status_code, 200)
++        self.assertEqual(
++            response.json(),
++            {'ok': True, 'service': 'opencloning-local', 'local_import': True},
++        )
++
++    def test_import_genbank_inbox_job_and_ack(self):
++        response = self._upload('ase1.gb', source_name='LocalAse1', metadata='from-test')
++        self.assertEqual(response.status_code, 200, response.text)
++        payload = response.json()
++        self.assertTrue(payload['ok'])
++        self.assertEqual(payload['source_name'], 'LocalAse1')
++        self.assertEqual(payload['sequences'], 1)
++        self.assertTrue(payload['url'].endswith(f"?local_import={payload['token']}"))
++        token = payload['token']
++
++        inbox = client.get('/local_import/inbox').json()
++        self.assertEqual(inbox['count'], 1)
++        self.assertEqual(inbox['jobs'][0]['token'], token)
++        self.assertEqual(inbox['jobs'][0]['source_name'], 'LocalAse1')
++
++        job_response = client.get(f'/local_import/job/{token}.json')
++        self.assertEqual(job_response.status_code, 200)
++        strategy = job_response.json()
++        self.assertEqual(len(strategy['sequences']), 1)
++        self.assertEqual(len(strategy['sources']), 1)
++        self.assertEqual(strategy['sequences'][0]['id'], 1)
++        self.assertEqual(strategy['sources'][0]['id'], 1)
++        self.assertIn('LocalAse1', strategy['sequences'][0]['file_content'])
++        self.assertIn('LOCUS', strategy['sequences'][0]['file_content'])
++
++        # Fetching the job marks it delivered, so it disappears from the inbox.
++        self.assertEqual(client.get('/local_import/inbox').json()['count'], 0)
++        self.assertEqual(client.post(f'/local_import/ack/{token}').status_code, 200)
++
++    def test_import_multi_fasta_assigns_unique_ids(self):
++        response = self._upload('dummy_multi_fasta.fasta')
++        self.assertEqual(response.status_code, 200, response.text)
++        payload = response.json()
++        self.assertEqual(payload['sequences'], 2)
++        strategy = client.get(f"/local_import/job/{payload['token']}.json").json()
++        self.assertEqual([s['id'] for s in strategy['sequences']], [1, 2])
++        self.assertEqual([s['id'] for s in strategy['sources']], [1, 2])
++
++    def test_circularize_override(self):
++        response = self._upload('dummy_EcoRI.fasta', circularize='true')
++        self.assertEqual(response.status_code, 200, response.text)
++        self.assertEqual(response.json()['circular'], [True])
++
++    def test_invalid_inputs(self):
++        response = self._upload('bad.txt', b'not a sequence')
++        self.assertEqual(response.status_code, 422)
++        response = self._upload('empty.gb', b'')
++        self.assertEqual(response.status_code, 422)
++        response = self._upload('ase1.gb', data=b'LOCUS x', source_name='bad name with spaces')
++        # Spaces in source_name are sanitized by the local import API.
++        self.assertEqual(response.status_code, 422)
++        response = client.get('/local_import/job/does-not-exist.json')
++        self.assertEqual(response.status_code, 404)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/python/packages/opencloning/tests/test_env_configuration.py b/python/packages/opencloning/tests/test_env_configuration.py
+index 250ce1c..92866e6 100644
+--- a/python/packages/opencloning/tests/test_env_configuration.py
++++ b/python/packages/opencloning/tests/test_env_configuration.py
+@@ -81,6 +81,7 @@ class TestServeFrontend(unittest.TestCase):
+                     'noExternalRequests': True,
+                     'enableAssembler': False,
+                     'enablePlannotate': False,
++                    'enableLocalImport': False,
+                     'staticContentPath': '/srv/static',
+                 },
+             )
+-- 
+2.55.0.windows.2
+
+
+From b5dd026942c1f08a9c9ea184ffd350c8d6e14654 Mon Sep 17 00:00:00 2001
+From: Menglong Yuan <menglong_yuan@163.net>
+Date: Wed, 30 Dec 2026 11:46:56 +0800
+Subject: [PATCH 2/4] fix: preserve per-record topology when parsing
+ multi-record GenBank
+
+---
+ .../src/opencloning/dna_functions.py          |  4 +--
+ .../tests/test_endpoints_local_import.py      | 33 +++++++++++++++++++
+ 2 files changed, 35 insertions(+), 2 deletions(-)
+
+diff --git a/python/packages/opencloning/src/opencloning/dna_functions.py b/python/packages/opencloning/src/opencloning/dna_functions.py
+index cdbe0f8..eda7bc0 100644
+--- a/python/packages/opencloning/src/opencloning/dna_functions.py
++++ b/python/packages/opencloning/src/opencloning/dna_functions.py
+@@ -259,10 +259,10 @@ def custom_file_parser(
+     with file_streamer as handle:
+ 
+         for parsed_seq in parse(handle, sequence_file_format):
+-            circularize = circularize or (
++            is_circular = circularize or (
+                 'topology' in parsed_seq.annotations.keys() and parsed_seq.annotations['topology'] == 'circular'
+             )
+-            out.append(Dseqrecord(parsed_seq, circular=circularize))
++            out.append(Dseqrecord(parsed_seq, circular=is_circular))
+ 
+     if len(out) == 0:
+         raise ValueError('No sequences found in file')
+diff --git a/python/packages/opencloning/tests/test_endpoints_local_import.py b/python/packages/opencloning/tests/test_endpoints_local_import.py
+index f5aa980..2361ed9 100644
+--- a/python/packages/opencloning/tests/test_endpoints_local_import.py
++++ b/python/packages/opencloning/tests/test_endpoints_local_import.py
+@@ -92,6 +92,39 @@ class LocalImportTest(unittest.TestCase):
+         self.assertEqual(response.status_code, 200, response.text)
+         self.assertEqual(response.json()['circular'], [True])
+ 
++    def test_multi_record_keeps_topology_per_record(self):
++        def record(name, seq, topology):
++            header = (
++                'LOCUS       '
++                + name.ljust(16)
++                + str(len(seq)).rjust(12)
++                + ' bp '
++                + '   DNA'.ljust(7)
++                + '    '
++                + topology.ljust(8)
++                + ' SYN 01-JAN-2026\n'
++            )
++            return (
++                header
++                + 'DEFINITION  test.\nACCESSION   '
++                + name
++                + '\nVERSION     '
++                + name
++                + '\nFEATURES             Location/Qualifiers\nORIGIN\n'
++                + f'        1 {seq}\n//\n'
++            )
++
++        data = (record('circ1', 'atgcgtacgtac', 'circular') + record('lin2', 'gggttt', 'linear')).encode()
++        response = self._upload('multi_topology.gb', data)
++        self.assertEqual(response.status_code, 200, response.text)
++        payload = response.json()
++        self.assertEqual(payload['sequences'], 2)
++        self.assertEqual(payload['lengths'], [12, 6])
++        self.assertEqual(payload['circular'], [True, False])
++        strategy = client.get(f"/local_import/job/{payload['token']}.json").json()
++        self.assertIn('circular', strategy['sequences'][0]['file_content'])
++        self.assertIn('linear', strategy['sequences'][1]['file_content'])
++
+     def test_invalid_inputs(self):
+         response = self._upload('bad.txt', b'not a sequence')
+         self.assertEqual(response.status_code, 422)
+-- 
+2.55.0.windows.2
+
+
+From 019be125cd723927e2a9604808de26ffbba34dea Mon Sep 17 00:00:00 2001
+From: Menglong Yuan <menglong_yuan@163.net>
+Date: Thu, 31 Dec 2026 00:03:48 +0800
+Subject: [PATCH 3/4] fix: harden local import API and frontend import flow
+
+---
+ docs/docs/local_import.md                     | 30 +++++--
+ js/apps/opencloning/src/App.jsx               |  7 +-
+ js/packages/ui/src/hooks/localImportApi.js    |  7 ++
+ .../ui/src/hooks/useCloningHistoryLoader.js   | 40 ++++++++-
+ .../ui/src/hooks/useLocalImportInbox.js       | 86 +++++++++++--------
+ .../ui/src/hooks/useUrlParamsLoader.js        | 41 +++++++--
+ .../src/opencloning/endpoints/local_import.py | 50 ++++++++---
+ .../opencloning/src/opencloning/main.py       | 17 +++-
+ .../observability/gunicorn_conf.py            |  6 ++
+ .../tests/test_endpoints_local_import.py      | 22 ++++-
+ .../opencloning/tests/test_observability.py   | 10 +++
+ 11 files changed, 248 insertions(+), 68 deletions(-)
+ create mode 100644 js/packages/ui/src/hooks/localImportApi.js
+
+diff --git a/docs/docs/local_import.md b/docs/docs/local_import.md
+index 2ff1e33..62c4530 100644
+--- a/docs/docs/local_import.md
++++ b/docs/docs/local_import.md
+@@ -27,14 +27,25 @@ sequence directly.
+ | `GET` | `/local_import/ping` | Service probe (404 when the API is disabled) |
+ | `POST` | `/local_import/import` | Upload a GenBank/FASTA file (multipart `file`, optional `source_name`, `file_format`, `circularize`, `metadata`) |
+ | `GET` | `/local_import/inbox` | List undelivered import jobs |
+-| `GET` | `/local_import/job/{token}.json` | Get the cloning-strategy JSON for a job and mark it delivered |
+-| `POST` | `/local_import/ack/{token}` | Mark a job as delivered |
++| `GET` | `/local_import/job/{token}.json` | Get the cloning-strategy JSON for a job (read-only) |
++| `POST` | `/local_import/ack/{token}` | Mark a job as delivered after the client applied it |
+ | `GET` | `/local_import/status` | Pending/retained job counts |
+ 
+ Import jobs are kept in memory for ten minutes and the newest 32 jobs are
+ retained. Uploads use the standard OpenCloning sequence size limit
+ (`MAX_SEQUENCE_FILE_SIZE_MB`, default 10 MB).
+ 
++The frontend acknowledges a job (`POST /local_import/ack/<token>`) only after the
++strategy has been successfully applied to the canvas, so a failed download or
++application leaves the job in the inbox for a retry. Reading
++`/local_import/job/<token>.json` does not change the delivery state.
++
++!!! note "Single-worker requirement"
++    Jobs are stored in process memory. When local import is enabled, run the
++    server with a single worker (the project's gunicorn configuration forces
++    `GUNICORN_WORKERS=1` whenever `ENABLE_LOCAL_IMPORT` is truthy). With multiple
++    workers, a token created by one worker would not be found by another.
++
+ ## Example
+ 
+ ```bash
+@@ -65,7 +76,14 @@ in the calling tool and upload the resulting GenBank file.
+ 
+ ## Security notes
+ 
+-The API is intended for trusted local use and should only be exposed on a
+-loopback interface (`127.0.0.1`). It accepts uploaded sequence files only; it
+-does not read arbitrary paths from the server filesystem. Activation requires
+-explicitly setting `ENABLE_LOCAL_IMPORT=1`.
++!!! warning "Trusted local use only"
++    The API is intended for trusted local use and should only be exposed on a
++    loopback interface (`127.0.0.1`). It accepts uploaded sequence files only; it
++    does not read arbitrary paths from the server filesystem. Activation requires
++    explicitly setting `ENABLE_LOCAL_IMPORT=1`.
++
++    Browser requests whose `Origin` is not a loopback address (`localhost`,
++    `127.0.0.1` or `::1`) are rejected with HTTP 403 before the upload is parsed
++    or job state is changed. Requests without an `Origin` header (local scripts,
++    desktop tools and the command-line bridge) are allowed, which is why binding
++    to loopback remains essential.
+diff --git a/js/apps/opencloning/src/App.jsx b/js/apps/opencloning/src/App.jsx
+index d602c12..f73c0c0 100644
+--- a/js/apps/opencloning/src/App.jsx
++++ b/js/apps/opencloning/src/App.jsx
+@@ -17,10 +17,11 @@ function AppContent() {
+   useInitializeApp();
+ 
+   // Load sequences from URL parameters if present
+-  useUrlParamsLoader();
++  const { urlLoadInProgress, localImportSeedToken } = useUrlParamsLoader();
+ 
+-  // Poll the local import API inbox when enabled (no-op on public deployments)
+-  useLocalImportInbox();
++  // Poll the local import API inbox when enabled (no-op on public deployments).
++  // Pause until an initial URL load finishes so it cannot overwrite the loaded state.
++  useLocalImportInbox({ paused: urlLoadInProgress, seedToken: localImportSeedToken });
+ 
+   return (
+     <div className="App">
+diff --git a/js/packages/ui/src/hooks/localImportApi.js b/js/packages/ui/src/hooks/localImportApi.js
+new file mode 100644
+index 0000000..f2278ba
+--- /dev/null
++++ b/js/packages/ui/src/hooks/localImportApi.js
+@@ -0,0 +1,7 @@
++/**
++ * Mark a local-import job as delivered after its strategy was successfully
++ * applied to the cloning canvas.
++ */
++export async function ackLocalImport(httpClient, token) {
++  await httpClient.post(`local_import/ack/${encodeURIComponent(token)}`);
++}
+diff --git a/js/packages/ui/src/hooks/useCloningHistoryLoader.js b/js/packages/ui/src/hooks/useCloningHistoryLoader.js
+index 5806ec0..1ed0b0e 100644
+--- a/js/packages/ui/src/hooks/useCloningHistoryLoader.js
++++ b/js/packages/ui/src/hooks/useCloningHistoryLoader.js
+@@ -105,6 +105,9 @@ export default function useCloningHistoryLoader() {
+         newState = cloningStrategy;
+       } else if (mode === 'merge') {
+         ({ mergedState: newState, idShift } = mergeStates(cloningStrategy, cloningState));
++        // mergeStates returns only the cloning collections; keep the current
++        // description instead of letting setState clear it to an empty string.
++        newState = { ...newState, description: cloningState.description };
+       } else if (mode === 'graft') {
+         ({ mergedState: newState, idShift } = graftState(cloningStrategy, cloningState, sourceId));
+       } else {
+@@ -186,19 +189,19 @@ export default function useCloningHistoryLoader() {
+    * or an alert) and null is returned.
+    */
+   const loadHistoryFromUrl = React.useCallback(async (url, options = {}) => {
+-    const { isTemplate = false, onError } = options;
++    const { isTemplate = false, onError, httpClient: requestClient = externalHttpClient } = options;
+     const fileName = url.split('/').pop();
+ 
+     let validated;
+     if (fileName.endsWith('.zip')) {
+-      const resp = await externalHttpClient.get(url, { responseType: 'blob' });
++      const resp = await requestClient.get(url, { responseType: 'blob' });
+       // The app's index.html is served for files that do not exist
+       if (resp.headers['content-type']?.includes('text/html')) {
+         throw new Error('Not found');
+       }
+       validated = await loadHistoryFromFile(new File([resp.data], fileName), { onError });
+     } else {
+-      const { data } = await externalHttpClient.get(url);
++      const { data } = await requestClient.get(url);
+       // A json file is parsed by axios, anything else (e.g. the app's index.html for missing files) is a string
+       if (data === null || typeof data !== 'object') {
+         throw new Error('Not found');
+@@ -269,6 +272,36 @@ export default function useCloningHistoryLoader() {
+     }
+   }, [addAlert, applyCloningStrategy, httpClient, snapgeneUrl, store]);
+ 
++  /**
++   * Apply a local-import strategy without discarding unrelated state.
++   * When the canvas only has the empty placeholder source, remove just that
++   * placeholder and add the imported sources, preserving primers/description.
++   * Otherwise merge the imported sequences as new cloning nodes.
++   */
++  const applyLocalImportStrategy = React.useCallback(async (validated) => {
++    if (!validated) {
++      return;
++    }
++    const cloningState = store.getState().cloning;
++    const placeholder = getEmptyPlaceholderSource(cloningState.sources || []);
++    if (!placeholder) {
++      await validated.merge();
++      return;
++    }
++    const { sources = [], sequences = [] } = validated.cloningStrategy;
++    const prevState = cloningState;
++    try {
++      dispatch(deleteSourceAndItsChildren(placeholder.id));
++      sources.forEach((source, i) => {
++        dispatch(addSourceAndItsOutputSequence({ source, sequence: sequences[i] }));
++      });
++    } catch (e) {
++      console.error(e);
++      dispatch(setCloningState(prevState));
++      throw e;
++    }
++  }, [dispatch, store]);
++
+   return {
+     applyCloningStrategy,
+     validateCloningStrategy,
+@@ -276,5 +309,6 @@ export default function useCloningHistoryLoader() {
+     loadHistoryFromUrl,
+     loadSequenceFiles,
+     loadSnapgeneHistory,
++    applyLocalImportStrategy,
+   };
+ }
+diff --git a/js/packages/ui/src/hooks/useLocalImportInbox.js b/js/packages/ui/src/hooks/useLocalImportInbox.js
+index 55a7488..f997c92 100644
+--- a/js/packages/ui/src/hooks/useLocalImportInbox.js
++++ b/js/packages/ui/src/hooks/useLocalImportInbox.js
+@@ -1,36 +1,37 @@
+ import { useEffect, useRef } from 'react';
+-import { useStore } from 'react-redux';
+-import { getEmptyPlaceholderSource } from '@opencloning/store/cloning_utils';
+ import useCloningAlerts from './useCloningAlerts';
+ import useCloningHistoryLoader from './useCloningHistoryLoader';
++import useBackendHttpClient from './useBackendHttpClient';
+ import { useConfig } from './useConfig';
++import { ackLocalImport } from './localImportApi';
+ 
+-const BASE = import.meta.env.BASE_URL;
+ const POLL_MS = 2000;
++const MAX_JOB_RETRIES = 5;
+ 
+ /**
+- * Poll the local import API (`/local_import/inbox`) when enabled and import any
++ * Poll the local import API (`local_import/inbox`) when enabled and import any
+  * undelivered sequences into the current cloning canvas (replace the empty
+  * placeholder, otherwise merge as new Cloning nodes).
+  *
+  * The feature is opt-in via the `enableLocalImport` frontend config flag, which
+  * the backend exposes when `ENABLE_LOCAL_IMPORT=1` is set.
++ *
++ * `paused` is used by the app while an initial URL load is running so an inbox
++ * job cannot be overwritten by that load. `seedToken` identifies a job already
++ * handled by the URL loader (`/?local_import=<token>`); inbox polling skips
++ * that token and still imports other queued jobs.
+  */
+-export default function useLocalImportInbox() {
+-  const store = useStore();
++export default function useLocalImportInbox({ paused = false, seedToken = null } = {}) {
+   const { addAlert } = useCloningAlerts();
+-  const { loadHistoryFromUrl } = useCloningHistoryLoader();
++  const { loadHistoryFromUrl, applyLocalImportStrategy } = useCloningHistoryLoader();
++  const httpClient = useBackendHttpClient();
+   const { enableLocalImport } = useConfig();
+   const seenRef = useRef(new Set());
++  const retryRef = useRef(new Map());
+   const busyRef = useRef(false);
+ 
+   useEffect(() => {
+-    if (!enableLocalImport) {
+-      return undefined;
+-    }
+-    // When the page was opened from a local-import seed URL, useUrlParamsLoader handles
+-    // the import; skip inbox polling to avoid importing the same token twice.
+-    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('local_import')) {
++    if (!enableLocalImport || paused) {
+       return undefined;
+     }
+ 
+@@ -48,30 +49,47 @@ export default function useLocalImportInbox() {
+       }
+       busyRef.current = true;
+       try {
+-        const resp = await fetch(`${BASE}local_import/inbox`, { cache: 'no-store' });
+-        if (resp.ok) {
+-          const data = await resp.json();
+-          for (const job of data.jobs || []) {
+-            if (cancelled) break;
+-            if (!job.token || seenRef.current.has(job.token)) continue;
++        const { data } = await httpClient.get('local_import/inbox', {
++          headers: { 'Cache-Control': 'no-cache' },
++        });
++        for (const job of data.jobs || []) {
++          if (cancelled) break;
++          if (!job.token || job.token === seedToken || seenRef.current.has(job.token)) continue;
++          const retry = retryRef.current.get(job.token);
++          if (retry && (retry.attempts >= MAX_JOB_RETRIES || Date.now() < retry.nextAt)) continue;
++          try {
++            const url = `local_import/job/${encodeURIComponent(job.token)}.json`;
++            const validated = await loadHistoryFromUrl(url, { httpClient });
++            if (!validated) {
++              throw new Error('Invalid cloning strategy in local import job');
++            }
++            await applyLocalImportStrategy(validated);
++            // Record success only after the strategy has actually been applied.
+             seenRef.current.add(job.token);
++            retryRef.current.delete(job.token);
+             try {
+-              const url = `${BASE}local_import/job/${encodeURIComponent(job.token)}.json`;
+-              const validated = await loadHistoryFromUrl(url);
+-              if (!validated) continue;
+-              const state = store.getState().cloning;
+-              const placeholder = getEmptyPlaceholderSource(state.sources || []);
+-              if (placeholder) {
+-                await validated.replace();
+-              } else {
+-                await validated.merge();
+-              }
++              await ackLocalImport(httpClient, job.token);
++            } catch (ackError) {
++              console.error('Failed to acknowledge local import', ackError);
++              addAlert({
++                message: `Imported ${job.source_name || job.filename || 'sequence'}, but could not confirm delivery.`,
++                severity: 'warning',
++              });
++            }
++            addAlert({
++              message: `Imported from local tool: ${job.source_name || job.filename || 'sequence'}`,
++              severity: 'success',
++            });
++          } catch (error) {
++            console.error('Local import failed', error);
++            const attempts = (retry?.attempts || 0) + 1;
++            const nextAt = Date.now() + Math.min(30000, POLL_MS * 2 ** attempts);
++            retryRef.current.set(job.token, { attempts, nextAt });
++            if (attempts === 1) {
+               addAlert({
+-                message: `Imported from local tool: ${job.source_name || job.filename || 'sequence'}`,
+-                severity: 'success',
++                message: `Local import failed for ${job.source_name || job.filename || 'sequence'}: ${error.message || error}`,
++                severity: 'error',
+               });
+-            } catch (error) {
+-              console.error('Local import failed', error);
+             }
+           }
+         }
+@@ -88,5 +106,5 @@ export default function useLocalImportInbox() {
+       cancelled = true;
+       if (timer) clearTimeout(timer);
+     };
+-  }, [addAlert, enableLocalImport, loadHistoryFromUrl, store]);
++  }, [addAlert, applyLocalImportStrategy, enableLocalImport, httpClient, loadHistoryFromUrl, paused, seedToken]);
+ }
+diff --git a/js/packages/ui/src/hooks/useUrlParamsLoader.js b/js/packages/ui/src/hooks/useUrlParamsLoader.js
+index 2175d03..708b14f 100644
+--- a/js/packages/ui/src/hooks/useUrlParamsLoader.js
++++ b/js/packages/ui/src/hooks/useUrlParamsLoader.js
+@@ -1,10 +1,12 @@
+-import { useEffect } from 'react';
++import { useEffect, useMemo, useState } from 'react';
+ import { useDispatch } from 'react-redux';
+ import { cloningActions } from '@opencloning/store/cloning';
+ import useDatabase from './useDatabase';
+ import useLoadDatabaseFile from './useLoadDatabaseFile';
+ import useCloningAlerts from './useCloningAlerts';
+ import useCloningHistoryLoader from './useCloningHistoryLoader';
++import useBackendHttpClient from './useBackendHttpClient';
++import { ackLocalImport } from './localImportApi';
+ import useLoadingTask from './useLoadingTask';
+ import { formatSequenceLocationString, getUrlParameters } from '@opencloning/utils/other';
+ import { encodePathSegment } from '@opencloning/utils/urlUtils';
+@@ -24,8 +26,17 @@ export default function useUrlParamsLoader() {
+   const { addAlert } = useCloningAlerts();
+   const setHistoryFileError = (e) => addAlert({ message: e, severity: 'error' });
+   const { loadDatabaseFile } = useLoadDatabaseFile({ source: { id: 1 }, sendSourceRequest: null, setHistoryFileError });
+-  const { loadHistoryFromUrl } = useCloningHistoryLoader();
++  const { loadHistoryFromUrl, applyLocalImportStrategy } = useCloningHistoryLoader();
++  const httpClient = useBackendHttpClient();
+   const withLoading = useLoadingTask();
++  const initialUrlState = useMemo(() => {
++    const params = typeof window !== 'undefined' ? getUrlParameters() : {};
++    return {
++      hasUrlLoad: Boolean(params.source || params.local_import),
++      seedToken: params.local_import || null,
++    };
++  }, []);
++  const [urlLoadInProgress, setUrlLoadInProgress] = useState(initialUrlState.hasUrlLoad);
+ 
+   useEffect(() => {
+     const urlParams = getUrlParameters();
+@@ -130,9 +141,19 @@ export default function useUrlParamsLoader() {
+       } else if (urlParams.local_import) {
+         try {
+           const token = encodeURIComponent(urlParams.local_import);
+-          const url = `${import.meta.env.BASE_URL}local_import/job/${token}.json`;
+-          const validated = await loadHistoryFromUrl(url, { onError: setHistoryFileError });
+-          await validated?.replace();
++          const url = `local_import/job/${token}.json`;
++          const validated = await loadHistoryFromUrl(url, { httpClient, onError: setHistoryFileError });
++          if (!validated) {
++            return;
++          }
++          await applyLocalImportStrategy(validated);
++          try {
++            await ackLocalImport(httpClient, urlParams.local_import);
++          } catch (ackError) {
++            // The sequence is already on the canvas; keep the job retryable in
++            // another tab rather than reporting a failed import.
++            console.error('Failed to acknowledge local import', ackError);
++          }
+         } catch (error) {
+           addAlert({
+             message: 'Error loading sequence from local import API',
+@@ -162,8 +183,16 @@ export default function useUrlParamsLoader() {
+     }
+     if (urlParams.source || urlParams.local_import) {
+       // Block the UI until the load ends, so that the user does not start working on a state that will be replaced
+-      withLoading(loadSequenceFromUrlParams, 'Loading from URL...');
++      withLoading(async () => {
++        try {
++          await loadSequenceFromUrlParams();
++        } finally {
++          setUrlLoadInProgress(false);
++        }
++      }, 'Loading from URL...').catch((error) => console.error(error));
+     }
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, []);
++
++  return { urlLoadInProgress, localImportSeedToken: initialUrlState.seedToken };
+ }
+diff --git a/python/packages/opencloning/src/opencloning/endpoints/local_import.py b/python/packages/opencloning/src/opencloning/endpoints/local_import.py
+index fb6a5bd..c8c7895 100644
+--- a/python/packages/opencloning/src/opencloning/endpoints/local_import.py
++++ b/python/packages/opencloning/src/opencloning/endpoints/local_import.py
+@@ -9,13 +9,15 @@ Endpoints (all under ``/local_import``):
+ - ``GET  /local_import/ping`` - service probe (only when enabled)
+ - ``POST /local_import/import`` - multipart sequence upload -> job token + URL
+ - ``GET  /local_import/inbox`` - list jobs waiting to be picked up by the UI
+-- ``GET  /local_import/job/{token}.json`` - cloning strategy JSON for a job
+-- ``POST /local_import/ack/{token}`` - mark a job as delivered
++- ``GET  /local_import/job/{token}.json`` - cloning strategy JSON for a job (read-only)
++- ``POST /local_import/ack/{token}`` - mark a job as delivered after applying it
+ - ``GET  /local_import/status`` - pending/retained job counts
+ 
+ The feature is disabled by default and must be enabled with
+ ``ENABLE_LOCAL_IMPORT=1`` (the local desktop distribution sets it). Jobs are
+-kept in memory for ten minutes and the newest 32 jobs are retained.
++kept in memory for ten minutes and the newest 32 jobs are retained. Because the
++job queue is in-process, run the server with a single worker when local import
++is enabled (the gunicorn configuration enforces ``GUNICORN_WORKERS=1``).
+ """
+ 
+ from __future__ import annotations
+@@ -27,6 +29,7 @@ import threading
+ import time
+ import warnings
+ from pathlib import Path
++from urllib.parse import urlparse
+ 
+ from fastapi import File, Form, HTTPException, Request, UploadFile
+ from fastapi.responses import JSONResponse
+@@ -41,6 +44,8 @@ _MAX_JOBS = 32
+ _LOCK = threading.Lock()
+ _JOBS: dict[str, dict] = {}
+ 
++_LOCAL_ORIGIN_HOSTS = {'127.0.0.1', 'localhost', '::1'}
++
+ _FORMAT_BY_EXT = {
+     'gb': 'genbank',
+     'gbk': 'genbank',
+@@ -60,6 +65,22 @@ def _require_enabled() -> None:
+         raise HTTPException(404, 'Local import API is disabled (set ENABLE_LOCAL_IMPORT=1).')
+ 
+ 
++def validate_local_import_origin(request: Request) -> None:
++    """Reject browser requests coming from non-local origins.
++
++    Local scripts/tools usually send no ``Origin`` header and are allowed (the
++    server is intended to listen on loopback only). Browser requests from other
++    websites are rejected before the request body is read or any job state is
++    changed, because CORS headers alone do not prevent the side effect.
++    """
++    origin = request.headers.get('origin')
++    if origin is None:
++        return
++    parsed = urlparse(origin)
++    if parsed.scheme not in {'http', 'https'} or (parsed.hostname or '').lower() not in _LOCAL_ORIGIN_HOSTS:
++        raise HTTPException(403, 'Local import API only accepts requests from local origins or local tools.')
++
++
+ def _cleanup_locked() -> None:
+     now = time.time()
+     expired = [t for t, j in _JOBS.items() if now - j['created'] > _JOB_TTL_SECONDS]
+@@ -158,9 +179,10 @@ def _strategy_from_upload(
+ 
+ 
+ @router.get('/local_import/ping')
+-def ping() -> dict:
++def ping(request: Request) -> dict:
+     """Probe whether the local import API is enabled."""
+     _require_enabled()
++    validate_local_import_origin(request)
+     return {'ok': True, 'service': 'opencloning-local', 'local_import': True}
+ 
+ 
+@@ -175,6 +197,7 @@ async def import_sequence(
+ ) -> dict:
+     """Receive a sequence file from a local tool and queue it for the UI."""
+     _require_enabled()
++    validate_local_import_origin(request)
+     content = await file.read()
+     max_bytes = int(settings.MAX_SEQUENCE_FILE_SIZE_MB) * 1024 * 1024
+     if len(content) > max_bytes:
+@@ -222,6 +245,7 @@ async def import_sequence(
+ def inbox(request: Request) -> dict:
+     """Return undelivered jobs; polled by an already-open OpenCloning tab."""
+     _require_enabled()
++    validate_local_import_origin(request)
+     base = str(request.base_url).rstrip('/')
+     with _LOCK:
+         _cleanup_locked()
+@@ -243,23 +267,28 @@ def inbox(request: Request) -> dict:
+ 
+ 
+ @router.get('/local_import/job/{token}.json')
+-def job_strategy(token: str) -> JSONResponse:
+-    """Serve a strategy JSON and mark it delivered (one-shot inbox semantics)."""
++def job_strategy(token: str, request: Request) -> JSONResponse:
++    """Serve a strategy JSON without changing its delivery state.
++
++    The client must call ``POST /local_import/ack/{token}`` after successfully
++    applying the strategy, so a failed download/application remains retryable.
++    """
+     _require_enabled()
++    validate_local_import_origin(request)
+     with _LOCK:
+         _cleanup_locked()
+         job = _JOBS.get(token)
+         if job is None:
+             raise HTTPException(404, 'Local import job not found or expired.')
+-        job['delivered'] = True
+         strategy = job['strategy']
+     return JSONResponse(strategy)
+ 
+ 
+ @router.post('/local_import/ack/{token}')
+-def ack(token: str) -> dict:
+-    """Mark a local import job as delivered."""
++def ack(token: str, request: Request) -> dict:
++    """Mark a local import job as delivered after the client applied it."""
+     _require_enabled()
++    validate_local_import_origin(request)
+     with _LOCK:
+         job = _JOBS.get(token)
+         if job is not None:
+@@ -268,9 +297,10 @@ def ack(token: str) -> dict:
+ 
+ 
+ @router.get('/local_import/status')
+-def status() -> dict:
++def status(request: Request) -> dict:
+     """Return pending and retained job counts (mainly for diagnostics)."""
+     _require_enabled()
++    validate_local_import_origin(request)
+     with _LOCK:
+         _cleanup_locked()
+         pending = sum(1 for j in _JOBS.values() if not j['delivered'])
+diff --git a/python/packages/opencloning/src/opencloning/main.py b/python/packages/opencloning/src/opencloning/main.py
+index e80d866..3f36e5d 100644
+--- a/python/packages/opencloning/src/opencloning/main.py
++++ b/python/packages/opencloning/src/opencloning/main.py
+@@ -1,5 +1,5 @@
+-from fastapi import FastAPI, Request
+-from fastapi.responses import FileResponse, HTMLResponse
++from fastapi import FastAPI, HTTPException, Request
++from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+ from fastapi.staticfiles import StaticFiles
+ from fastapi.middleware.cors import CORSMiddleware
+ from starlette.types import ASGIApp
+@@ -13,7 +13,7 @@ from .endpoints.annotation import router as annotation_router
+ from .endpoints.assembly import router as assembly_router
+ from .endpoints.no_assembly import router as no_assembly_router
+ from .endpoints.no_input import router as no_input_router
+-from .endpoints.local_import import router as local_import_router
++from .endpoints.local_import import router as local_import_router, validate_local_import_origin
+ from .app_settings import settings
+ from .observability.middleware import RequestContextMiddleware, register_error_handlers
+ 
+@@ -24,6 +24,17 @@ def create_fastapi_app() -> FastAPI:
+     app = FastAPI(max_body_size=settings.MAX_REQUEST_BODY_SIZE_MB * 1024 * 1024)
+     register_error_handlers(app)
+ 
++    @app.middleware("http")
++    async def local_import_origin_guard(request: Request, call_next):
++        # Run before FastAPI reads multipart uploads, so a non-local website
++        # cannot queue a job or modify delivery state.
++        if settings.ENABLE_LOCAL_IMPORT and request.url.path.startswith('/local_import/'):
++            try:
++                validate_local_import_origin(request)
++            except HTTPException as exc:
++                return JSONResponse(status_code=exc.status_code, content={'detail': exc.detail})
++        return await call_next(request)
++
+     router = get_router()
+ 
+     if not settings.SERVE_FRONTEND:
+diff --git a/python/packages/opencloning/src/opencloning/observability/gunicorn_conf.py b/python/packages/opencloning/src/opencloning/observability/gunicorn_conf.py
+index a96610d..596553b 100644
+--- a/python/packages/opencloning/src/opencloning/observability/gunicorn_conf.py
++++ b/python/packages/opencloning/src/opencloning/observability/gunicorn_conf.py
+@@ -2,6 +2,8 @@
+ 
+ Environment variables: GUNICORN_WORKERS (default 2), GUNICORN_TIMEOUT (default 20), LOG_LEVEL,
+ plus the logging variables documented in :mod:`opencloning.observability.logging_config`.
++When ``ENABLE_LOCAL_IMPORT`` is truthy, ``workers`` is forced to 1 because local import jobs are
++kept in process memory and must be visible across upload, inbox and download requests.
+ 
+ The docker image has no shell, so this file also does what an entrypoint script would:
+ 
+@@ -15,6 +17,10 @@ from opencloning.observability.logging_config import build_logging_config
+ 
+ bind = '0.0.0.0:8000'
+ workers = int(os.getenv('GUNICORN_WORKERS', '2'))
++if os.getenv('ENABLE_LOCAL_IMPORT', 'false').lower() in {'1', 'true', 'yes', 'on'}:
++    # Local import jobs live in process memory; multiple workers would return
++    # 404 for tokens created by another worker.
++    workers = 1
+ timeout = int(os.getenv('GUNICORN_TIMEOUT', '20'))
+ worker_class = 'uvicorn_worker.UvicornWorker'
+ control_socket_disable = True
+diff --git a/python/packages/opencloning/tests/test_endpoints_local_import.py b/python/packages/opencloning/tests/test_endpoints_local_import.py
+index 2361ed9..c73eff9 100644
+--- a/python/packages/opencloning/tests/test_endpoints_local_import.py
++++ b/python/packages/opencloning/tests/test_endpoints_local_import.py
+@@ -24,7 +24,7 @@ class LocalImportTest(unittest.TestCase):
+             local_import._JOBS.clear()
+         self.enabled.stop()
+ 
+-    def _upload(self, filename, data=None, **form):
++    def _upload(self, filename, data=None, headers=None, **form):
+         if data is None:
+             with open(os.path.join(test_files, filename), 'rb') as handle:
+                 data = handle.read()
+@@ -32,6 +32,7 @@ class LocalImportTest(unittest.TestCase):
+             '/local_import/import',
+             files={'file': (filename, io.BytesIO(data), 'application/octet-stream')},
+             data=form,
++            headers=headers,
+         )
+ 
+     def test_disabled_by_default(self):
+@@ -74,9 +75,10 @@ class LocalImportTest(unittest.TestCase):
+         self.assertIn('LocalAse1', strategy['sequences'][0]['file_content'])
+         self.assertIn('LOCUS', strategy['sequences'][0]['file_content'])
+ 
+-        # Fetching the job marks it delivered, so it disappears from the inbox.
+-        self.assertEqual(client.get('/local_import/inbox').json()['count'], 0)
++        # GET is read-only; the client must acknowledge after applying the strategy.
++        self.assertEqual(client.get('/local_import/inbox').json()['count'], 1)
+         self.assertEqual(client.post(f'/local_import/ack/{token}').status_code, 200)
++        self.assertEqual(client.get('/local_import/inbox').json()['count'], 0)
+ 
+     def test_import_multi_fasta_assigns_unique_ids(self):
+         response = self._upload('dummy_multi_fasta.fasta')
+@@ -125,6 +127,20 @@ class LocalImportTest(unittest.TestCase):
+         self.assertIn('circular', strategy['sequences'][0]['file_content'])
+         self.assertIn('linear', strategy['sequences'][1]['file_content'])
+ 
++    def test_rejects_non_local_origins(self):
++        evil_headers = {'Origin': 'https://example.com'}
++        response = self._upload('ase1.gb', headers=evil_headers)
++        self.assertEqual(response.status_code, 403)
++
++        response = self._upload('ase1.gb', headers={'Origin': 'http://localhost:5173'})
++        self.assertEqual(response.status_code, 200, response.text)
++        token = response.json()['token']
++
++        self.assertEqual(client.post(f'/local_import/ack/{token}', headers=evil_headers).status_code, 403)
++        self.assertEqual(client.get('/local_import/inbox').json()['count'], 1)
++        self.assertEqual(client.post(f'/local_import/ack/{token}', headers={'Origin': 'http://127.0.0.1:3000'}).status_code, 200)
++        self.assertEqual(client.get('/local_import/inbox').json()['count'], 0)
++
+     def test_invalid_inputs(self):
+         response = self._upload('bad.txt', b'not a sequence')
+         self.assertEqual(response.status_code, 422)
+diff --git a/python/packages/opencloning/tests/test_observability.py b/python/packages/opencloning/tests/test_observability.py
+index 74db663..5f169f0 100644
+--- a/python/packages/opencloning/tests/test_observability.py
++++ b/python/packages/opencloning/tests/test_observability.py
+@@ -304,6 +304,7 @@ def test_build_logging_config_levels(monkeypatch):
+ def test_gunicorn_conf(monkeypatch):
+     import opencloning.observability.gunicorn_conf as gunicorn_conf
+ 
++    monkeypatch.delenv('ENABLE_LOCAL_IMPORT', raising=False)
+     monkeypatch.setenv('GUNICORN_WORKERS', '3')
+     monkeypatch.setenv('GUNICORN_TIMEOUT', '5')
+     monkeypatch.setenv('LOG_LEVEL', 'DEBUG')
+@@ -315,6 +316,15 @@ def test_gunicorn_conf(monkeypatch):
+     assert conf.worker_class == 'uvicorn_worker.UvicornWorker'
+ 
+ 
++def test_gunicorn_conf_single_worker_for_local_import(monkeypatch):
++    import opencloning.observability.gunicorn_conf as gunicorn_conf
++
++    monkeypatch.setenv('ENABLE_LOCAL_IMPORT', '1')
++    monkeypatch.setenv('GUNICORN_WORKERS', '3')
++    conf = importlib.reload(gunicorn_conf)
++    assert conf.workers == 1
++
++
+ def test_crash_before_response_gets_generic_500(log_output):
+     # A bare ASGI app that fails before sending anything: the middleware itself answers with the generic 500
+     async def app(scope, receive, send):
+-- 
+2.55.0.windows.2
+
+
+From b46ec4dedb619048b5727622e6891d96540e8b4c Mon Sep 17 00:00:00 2001
+From: Menglong Yuan <menglong_yuan@163.net>
+Date: Thu, 31 Dec 2026 08:47:41 +0800
+Subject: [PATCH 4/4] fix: harden local import host checks and retry failed
+ seed imports
+
+- Validate the Host header on every local import request and reject
+  non-loopback or malformed hosts with 403 (DNS rebinding protection)
+- Add LOCAL_IMPORT_FRONTEND_URL for separate frontend/backend deployments
+- Clear the seed token when the URL seed import fails so inbox polling
+  retries the job; keep it after a successful apply even if ack fails
+- Document how to enable the API (export / Docker -e)
+---
+ docs/docs/local_import.md                     | 28 +++++++++----
+ .../ui/src/hooks/useLocalImportInbox.js       |  3 +-
+ .../ui/src/hooks/useUrlParamsLoader.js        | 13 ++++++-
+ .../src/opencloning/app_settings.py           |  4 ++
+ .../src/opencloning/endpoints/local_import.py | 39 +++++++++++++++----
+ .../tests/test_endpoints_local_import.py      | 35 +++++++++++++++--
+ 6 files changed, 101 insertions(+), 21 deletions(-)
+
+diff --git a/docs/docs/local_import.md b/docs/docs/local_import.md
+index 62c4530..a030be9 100644
+--- a/docs/docs/local_import.md
++++ b/docs/docs/local_import.md
+@@ -9,16 +9,25 @@ without going through the manual file upload form. Typical integrations are a
+ desktop sequence editor, a local script, or a plugin that wants to send a
+ vector, a selected region or a feature to OpenCloning.
+ 
+-The local import API is **disabled by default**. Enable it on the server with:
++The local import API is **disabled by default**. Enable it on the server with
++`ENABLE_LOCAL_IMPORT=1`. The variable must reach the server process: export it
++in the shell (or put it on the server launch command), and pass it with `-e` in
++Docker.
+ 
+ ```bash
+-ENABLE_LOCAL_IMPORT=1
++export ENABLE_LOCAL_IMPORT=1
++uvicorn opencloning.main:app --host 127.0.0.1 --port 8000 --workers 1
++# Docker
++docker run -e ENABLE_LOCAL_IMPORT=1 -p 8000:8000 manulera/opencloning
+ ```
+ 
+ When enabled, the frontend config includes `"enableLocalImport": true`, and an
+ already-open OpenCloning tab polls the inbox (every two seconds) to import new
+ sequences automatically. Opening a `/?local_import=<token>` URL also loads the
+-sequence directly.
++sequence directly. Job links use the address of the incoming request; when the
++frontend is served from a separate origin (for example separate containers), set
++`LOCAL_IMPORT_FRONTEND_URL` (e.g. `http://localhost:3000`) so the links open the
++frontend. An already-open frontend can always import through the inbox.
+ 
+ ## Endpoints
+ 
+@@ -82,8 +91,11 @@ in the calling tool and upload the resulting GenBank file.
+     does not read arbitrary paths from the server filesystem. Activation requires
+     explicitly setting `ENABLE_LOCAL_IMPORT=1`.
+ 
+-    Browser requests whose `Origin` is not a loopback address (`localhost`,
+-    `127.0.0.1` or `::1`) are rejected with HTTP 403 before the upload is parsed
+-    or job state is changed. Requests without an `Origin` header (local scripts,
+-    desktop tools and the command-line bridge) are allowed, which is why binding
+-    to loopback remains essential.
++    Every request must target a loopback `Host` header (`localhost`, `127.0.0.1`
++    or `::1`); any other `Host` is rejected with HTTP 403. This blocks
++    DNS-rebinding pages, which send same-origin `GET` requests without an
++    `Origin` header. Browser requests whose `Origin` is not a loopback address
++    are rejected as well, before the upload is parsed or job state is changed.
++    Requests without an `Origin` header (local scripts, desktop tools and the
++    command-line bridge) are allowed, which is why binding to loopback remains
++    essential.
+diff --git a/js/packages/ui/src/hooks/useLocalImportInbox.js b/js/packages/ui/src/hooks/useLocalImportInbox.js
+index f997c92..5b2b220 100644
+--- a/js/packages/ui/src/hooks/useLocalImportInbox.js
++++ b/js/packages/ui/src/hooks/useLocalImportInbox.js
+@@ -19,7 +19,8 @@ const MAX_JOB_RETRIES = 5;
+  * `paused` is used by the app while an initial URL load is running so an inbox
+  * job cannot be overwritten by that load. `seedToken` identifies a job already
+  * handled by the URL loader (`/?local_import=<token>`); inbox polling skips
+- * that token and still imports other queued jobs.
++ * that token and still imports other queued jobs. The URL loader clears the
++ * seed token when its own import fails, so polling retries that job.
+  */
+ export default function useLocalImportInbox({ paused = false, seedToken = null } = {}) {
+   const { addAlert } = useCloningAlerts();
+diff --git a/js/packages/ui/src/hooks/useUrlParamsLoader.js b/js/packages/ui/src/hooks/useUrlParamsLoader.js
+index 708b14f..d829e89 100644
+--- a/js/packages/ui/src/hooks/useUrlParamsLoader.js
++++ b/js/packages/ui/src/hooks/useUrlParamsLoader.js
+@@ -37,6 +37,10 @@ export default function useUrlParamsLoader() {
+     };
+   }, []);
+   const [urlLoadInProgress, setUrlLoadInProgress] = useState(initialUrlState.hasUrlLoad);
++  // Kept while the seed job is handled here (or was applied, even if the ack failed)
++  // so inbox polling does not import it twice; cleared when the seed import fails
++  // so polling can retry the job.
++  const [localImportSeedToken, setLocalImportSeedToken] = useState(initialUrlState.seedToken);
+ 
+   useEffect(() => {
+     const urlParams = getUrlParameters();
+@@ -139,6 +143,7 @@ export default function useUrlParamsLoader() {
+         }
+         dispatch(updateSource(source));
+       } else if (urlParams.local_import) {
++        let applied = false;
+         try {
+           const token = encodeURIComponent(urlParams.local_import);
+           const url = `local_import/job/${token}.json`;
+@@ -147,6 +152,7 @@ export default function useUrlParamsLoader() {
+             return;
+           }
+           await applyLocalImportStrategy(validated);
++          applied = true;
+           try {
+             await ackLocalImport(httpClient, urlParams.local_import);
+           } catch (ackError) {
+@@ -160,6 +166,11 @@ export default function useUrlParamsLoader() {
+             severity: 'error',
+           });
+           console.error(error);
++        } finally {
++          if (!applied) {
++            // Hand the seed job back to inbox polling (which retries with backoff).
++            setLocalImportSeedToken(null);
++          }
+         }
+       } else if (urlParams.source === 'locus_tag') {
+         const { locus_tag, assembly_accession, padding } = urlParams;
+@@ -194,5 +205,5 @@ export default function useUrlParamsLoader() {
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, []);
+ 
+-  return { urlLoadInProgress, localImportSeedToken: initialUrlState.seedToken };
++  return { urlLoadInProgress, localImportSeedToken };
+ }
+diff --git a/python/packages/opencloning/src/opencloning/app_settings.py b/python/packages/opencloning/src/opencloning/app_settings.py
+index 2d71c70..b252258 100644
+--- a/python/packages/opencloning/src/opencloning/app_settings.py
++++ b/python/packages/opencloning/src/opencloning/app_settings.py
+@@ -13,6 +13,8 @@ def parse_bool(value: str | bool) -> bool:
+ # API settings ===============================================
+ SERVE_FRONTEND = parse_bool(os.environ['SERVE_FRONTEND']) if 'SERVE_FRONTEND' in os.environ else False
+ ENABLE_LOCAL_IMPORT = parse_bool(os.environ.get('ENABLE_LOCAL_IMPORT', 'False'))
++# Base URL of the frontend used in local import links (empty = the address of the incoming request)
++LOCAL_IMPORT_FRONTEND_URL = os.environ.get('LOCAL_IMPORT_FRONTEND_URL', '').rstrip('/')
+ BATCH_CLONING = parse_bool(os.environ['BATCH_CLONING']) if 'BATCH_CLONING' in os.environ else True
+ ALLOWED_ORIGINS = ['http://localhost:3000']
+ if os.environ.get('ALLOWED_ORIGINS') is not None:
+@@ -79,6 +81,7 @@ else:
+ class Settings(BaseModel):
+     SERVE_FRONTEND: bool
+     ENABLE_LOCAL_IMPORT: bool
++    LOCAL_IMPORT_FRONTEND_URL: str
+     BATCH_CLONING: bool
+     NCBI_API_KEY: str | None
+     NCBI_MAX_SEQUENCE_LENGTH: int
+@@ -99,6 +102,7 @@ class Settings(BaseModel):
+ settings = Settings(
+     SERVE_FRONTEND=SERVE_FRONTEND,
+     ENABLE_LOCAL_IMPORT=ENABLE_LOCAL_IMPORT,
++    LOCAL_IMPORT_FRONTEND_URL=LOCAL_IMPORT_FRONTEND_URL,
+     BATCH_CLONING=BATCH_CLONING,
+     NCBI_API_KEY=NCBI_API_KEY,
+     NCBI_MAX_SEQUENCE_LENGTH=NCBI_MAX_SEQUENCE_LENGTH,
+diff --git a/python/packages/opencloning/src/opencloning/endpoints/local_import.py b/python/packages/opencloning/src/opencloning/endpoints/local_import.py
+index c8c7895..f1bce54 100644
+--- a/python/packages/opencloning/src/opencloning/endpoints/local_import.py
++++ b/python/packages/opencloning/src/opencloning/endpoints/local_import.py
+@@ -65,14 +65,37 @@ def _require_enabled() -> None:
+         raise HTTPException(404, 'Local import API is disabled (set ENABLE_LOCAL_IMPORT=1).')
+ 
+ 
+-def validate_local_import_origin(request: Request) -> None:
+-    """Reject browser requests coming from non-local origins.
++def _request_host(request: Request) -> str:
++    """Return the lowercased hostname of the ``Host`` header ('' when malformed)."""
++    try:
++        return (urlparse(f"//{request.headers.get('host', '')}").hostname or '').lower()
++    except ValueError:
++        return ''
++
++
++def _frontend_base_url(request: Request) -> str:
++    """Base URL used to build ``/?local_import=<token>`` links.
+ 
+-    Local scripts/tools usually send no ``Origin`` header and are allowed (the
+-    server is intended to listen on loopback only). Browser requests from other
+-    websites are rejected before the request body is read or any job state is
+-    changed, because CORS headers alone do not prevent the side effect.
++    Defaults to the address of the incoming request (the backend serves the
++    frontend). Set ``LOCAL_IMPORT_FRONTEND_URL`` when the frontend is served
++    from a separate origin.
++    """
++    return (settings.LOCAL_IMPORT_FRONTEND_URL or str(request.base_url)).rstrip('/')
++
++
++def validate_local_import_origin(request: Request) -> None:
++    """Reject requests that do not target a loopback host or come from non-local origins.
++
++    Checking the ``Host`` header blocks DNS rebinding: a page on an
++    attacker-controlled hostname that resolves to ``127.0.0.1`` sends same-origin
++    ``GET`` requests without an ``Origin`` header. Local scripts/tools usually
++    send no ``Origin`` header and are allowed (the server is intended to listen
++    on loopback only). Browser requests from other websites are rejected before
++    the request body is read or any job state is changed, because CORS headers
++    alone do not prevent the side effect.
+     """
++    if _request_host(request) not in _LOCAL_ORIGIN_HOSTS:
++        raise HTTPException(403, 'Local import API only accepts requests for local hosts.')
+     origin = request.headers.get('origin')
+     if origin is None:
+         return
+@@ -211,7 +234,7 @@ async def import_sequence(
+         source_name=source_name,
+     )
+     token = secrets.token_hex(8)
+-    base = str(request.base_url).rstrip('/')
++    base = _frontend_base_url(request)
+     url = f'{base}/?local_import={token}'
+     clean_source_name = _safe_name(source_name, Path(file.filename or 'sequence').stem)
+     with _LOCK:
+@@ -246,7 +269,7 @@ def inbox(request: Request) -> dict:
+     """Return undelivered jobs; polled by an already-open OpenCloning tab."""
+     _require_enabled()
+     validate_local_import_origin(request)
+-    base = str(request.base_url).rstrip('/')
++    base = _frontend_base_url(request)
+     with _LOCK:
+         _cleanup_locked()
+         jobs = [
+diff --git a/python/packages/opencloning/tests/test_endpoints_local_import.py b/python/packages/opencloning/tests/test_endpoints_local_import.py
+index c73eff9..bf57172 100644
+--- a/python/packages/opencloning/tests/test_endpoints_local_import.py
++++ b/python/packages/opencloning/tests/test_endpoints_local_import.py
+@@ -9,7 +9,8 @@ import opencloning.main as _main
+ from opencloning.endpoints import local_import
+ 
+ test_files = os.path.join(os.path.dirname(__file__), 'test_files')
+-client = TestClient(_main.app)
++# Local import only accepts loopback hosts, so the client must not use the default "testserver" host.
++client = TestClient(_main.app, base_url='http://localhost')
+ 
+ 
+ class LocalImportTest(unittest.TestCase):
+@@ -57,7 +58,7 @@ class LocalImportTest(unittest.TestCase):
+         self.assertTrue(payload['ok'])
+         self.assertEqual(payload['source_name'], 'LocalAse1')
+         self.assertEqual(payload['sequences'], 1)
+-        self.assertTrue(payload['url'].endswith(f"?local_import={payload['token']}"))
++        self.assertTrue(payload['url'].startswith('http://localhost/?local_import='))
+         token = payload['token']
+ 
+         inbox = client.get('/local_import/inbox').json()
+@@ -138,9 +139,37 @@ class LocalImportTest(unittest.TestCase):
+ 
+         self.assertEqual(client.post(f'/local_import/ack/{token}', headers=evil_headers).status_code, 403)
+         self.assertEqual(client.get('/local_import/inbox').json()['count'], 1)
+-        self.assertEqual(client.post(f'/local_import/ack/{token}', headers={'Origin': 'http://127.0.0.1:3000'}).status_code, 200)
++        self.assertEqual(
++            client.post(f'/local_import/ack/{token}', headers={'Origin': 'http://127.0.0.1:3000'}).status_code, 200
++        )
+         self.assertEqual(client.get('/local_import/inbox').json()['count'], 0)
+ 
++    def test_rejects_non_local_hosts(self):
++        # DNS rebinding protection: a non-loopback Host is rejected even without
++        # an Origin header, before the upload is parsed or any job state changes.
++        for host in ('evil.example:8000', '[::1', ''):
++            response = self._upload('ase1.gb', headers={'Host': host})
++            self.assertEqual(response.status_code, 403, host)
++        self.assertEqual(client.get('/local_import/inbox', headers={'Host': 'evil.example:8000'}).status_code, 403)
++
++        # A loopback Host without an Origin header (local scripts, bridge) is allowed.
++        response = self._upload('ase1.gb', headers={'Host': '127.0.0.1:8000'})
++        self.assertEqual(response.status_code, 200, response.text)
++        token = response.json()['token']
++        self.assertEqual(
++            client.get(f'/local_import/job/{token}.json', headers={'Host': 'localhost:8000'}).status_code, 200
++        )
++
++    def test_frontend_base_url_override(self):
++        # Separate frontend/backend deployments get links to the frontend, not to the API.
++        with patch.object(local_import.settings, 'LOCAL_IMPORT_FRONTEND_URL', 'http://localhost:3000'):
++            response = self._upload('ase1.gb')
++            self.assertEqual(response.status_code, 200, response.text)
++            token = response.json()['token']
++            expected_url = f'http://localhost:3000/?local_import={token}'
++            self.assertEqual(response.json()['url'], expected_url)
++            self.assertEqual(client.get('/local_import/inbox').json()['jobs'][0]['url'], expected_url)
++
+     def test_invalid_inputs(self):
+         response = self._upload('bad.txt', b'not a sequence')
+         self.assertEqual(response.status_code, 422)
+-- 
+2.55.0.windows.2
+

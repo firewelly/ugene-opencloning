@@ -1,6 +1,6 @@
 # UGENE × OpenCloning Portable 详细用户手册
 
-> **适用版本：** UGENE 53.1 + OpenCloning 3.5.0 Portable v1.0.0  
+> **适用版本：** UGENE 53.1 + OpenCloning 3.5.0 Portable v1.2.0  
 > **文档类型：** 单文件 HTML 用户手册（含截图案例、分步操作、嵌入式现有手册）  
 > **更新日期：** 2026-12-30
 

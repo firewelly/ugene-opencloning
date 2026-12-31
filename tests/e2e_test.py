@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
@@ -33,8 +34,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BRIDGE = ROOT / "bridge" / "oc-bridge.exe"
 DIST = ROOT / "dist" / "UGENE-OpenCloning-Portable"
-ZIP_PATH = ROOT / "dist" / "UGENE-53.1-OpenCloning-Geneious-Portable-v1.1.0.zip"
+ZIP_PATH = ROOT / "dist" / "UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0.zip"
 FIXTURES = ROOT / "tests" / "fixtures"
+# "dist" directory of the clean UGENE source build (scripts\build_ugene_source.cmd).
+UGENE_BUILD_DIST = Path("D:/bin/ugene/build-full-53.1/dist")
+# Plugins built for the UGENE test infrastructure; they must not end up in the package.
+UGENE_DEV_PLUGINS = ("CoreTests", "GUITestBase", "api_tests", "perf_monitor", "test_runner")
 
 sys.path.insert(0, str(ROOT / "runtime" / "python" / "Lib" / "site-packages"))
 from opencloning.dna_functions import format_sequence_genbank  # noqa: E402
@@ -77,6 +82,27 @@ def run_bridge(*args, exe: Path = BRIDGE) -> tuple[int, dict | None, dict | None
 
 def section(title: str) -> None:
     print(f"\n=== {title} ===")
+
+
+def pe_file_version(path: Path) -> str:
+    """Read the fixed file version resource of a Windows executable without starting it."""
+    import ctypes
+    from ctypes import wintypes
+
+    ver = ctypes.windll.version
+    size = ver.GetFileVersionInfoSizeW(str(path), None)
+    if not size:
+        return ""
+    data = ctypes.create_string_buffer(size)
+    if not ver.GetFileVersionInfoW(str(path), 0, size, data):
+        return ""
+    length = wintypes.UINT()
+    ptr = ctypes.c_void_p()
+    if not ver.VerQueryValueW(data, "\\", ctypes.byref(ptr), ctypes.byref(length)) or not ptr.value:
+        return ""
+    ms = ctypes.c_uint32.from_address(ptr.value + 8).value
+    ls = ctypes.c_uint32.from_address(ptr.value + 12).value
+    return f"{ms >> 16}.{ms & 0xFFFF}.{ls >> 16}.{ls & 0xFFFF}"
 
 
 def check(name: str, cond: bool, detail: str = "") -> None:
@@ -596,6 +622,7 @@ def test_portable() -> None:
         DIST / "UGENE" / "plugins" / "opencloning.dll",
         DIST / "UGENE" / "plugins" / "opencloning.plugin",
         DIST / "UGENE" / "plugins" / "opencloning.license",
+        DIST / "UGENE-BUILD-INFO.txt",
     ]
     missing = [str(p.relative_to(DIST)) for p in required if not p.exists()]
     check("portable required files", not missing, f"missing={missing}")
@@ -611,8 +638,30 @@ def test_portable() -> None:
                       DIST / "UGENE" / "CustomExternalToolConfig" / "opencloning_bridge.xml"))
     cfg_pairs.append((ROOT / "bridge" / "oc-bridge.exe", DIST / "UGENE" / "opencloning" / "bridge" / "oc-bridge.exe"))
     cfg_pairs.append((ROOT / "bridge" / "opencloning_bridge.py", DIST / "UGENE" / "opencloning" / "bridge" / "opencloning_bridge.py"))
-    for plugin_name in ("opencloning.dll", "opencloning.plugin", "opencloning.license"):
-        cfg_pairs.append((ROOT / "config" / "ugene_plugins" / plugin_name, DIST / "UGENE" / "plugins" / plugin_name))
+    # Since v1.2.0 the UGENE executables, libraries and plugins come from the clean
+    # source build (scripts\build_ugene_source.cmd), not from the prebuilt package.
+    build_info = (DIST / "UGENE-BUILD-INFO.txt").read_text(encoding="utf-8") if (DIST / "UGENE-BUILD-INFO.txt").is_file() else ""
+    check(
+        "UGENE build info lists the source build and the plugin",
+        "ugeneunipro/ugene (tag 53.1)" in build_info and "ugeneui.exe" in build_info
+        and "plugins/opencloning.dll" in build_info and "U2Core.dll" in build_info,
+        build_info[-200:],
+    )
+    check("UGENE source build directory present", UGENE_BUILD_DIST.is_dir(), str(UGENE_BUILD_DIST))
+    for rel in ("ugeneui.exe", "ugenecl.exe", "ugenem.exe", "U2Core.dll", "U2View.dll", "qtscript.dll",
+                "plugins/opencloning.dll", "plugins/opencloning.plugin", "plugins/opencloning.license",
+                "plugins/circular_view.dll", "plugins/workflow_designer.dll"):
+        cfg_pairs.append((UGENE_BUILD_DIST / rel, DIST / "UGENE" / rel))
+    shipped_dev = [
+        f"{name}{ext}" for name in UGENE_DEV_PLUGINS for ext in (".dll", ".plugin")
+        if (DIST / "UGENE" / "plugins" / f"{name}{ext}").exists()
+    ]
+    check("developer test plugins are not shipped", not shipped_dev, str(shipped_dev))
+    check(
+        "UGENE executables report version 53.1",
+        all(pe_file_version(DIST / "UGENE" / name).startswith("53.1.") for name in ("ugeneui.exe", "ugenecl.exe", "ugenem.exe")),
+        ", ".join(f"{name}={pe_file_version(DIST / 'UGENE' / name)}" for name in ("ugeneui.exe", "ugenecl.exe", "ugenem.exe")),
+    )
     for src, dst in cfg_pairs:
         ok = dst.is_file() and src.read_bytes() == dst.read_bytes()
         check(f"portable copy matches {src.name}", ok, str(dst))
@@ -733,12 +782,14 @@ def test_runtime() -> None:
         with zipfile.ZipFile(ZIP_PATH) as zf:
             bad = zf.testzip()
             names = set(zf.namelist())
-            prefix = "UGENE-53.1-OpenCloning-Geneious-Portable-v1.1.0/"
+            prefix = "UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0/"
             must = [
                 prefix + "UGENE-OpenCloning-Launcher.exe",
                 prefix + "UGENE/opencloning/workflows/06_restriction_digest.uwl",
                 prefix + "UGENE/CustomExternalToolConfig/opencloning_bridge.xml",
                 prefix + "UGENE/opencloning/bridge/oc-bridge.exe",
+                prefix + "UGENE/plugins/opencloning.dll",
+                prefix + "UGENE-BUILD-INFO.txt",
             ]
             has_lnk = any(n.lower().endswith(".lnk") for n in names)
         check("release zip CRC test", bad is None, f"bad={bad}")
@@ -805,6 +856,44 @@ def test_web(tmp: Path) -> None:
             receiver_ok = (
                 ping.get("local_import") is True and imported.get("ok") is True
                 and imported.get("sequences") == 1 and bool(job.get("sequences")) and bool(job.get("sources"))
+            )
+
+            # Local import hardening (v1.2.0): loopback Host/Origin checks, read-only job GET, explicit ack.
+            def _request(url, data=None, headers=None, method=None):
+                req = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
+                try:
+                    with urllib.request.urlopen(req, timeout=30) as resp:
+                        return resp.status, resp.read()
+                except urllib.error.HTTPError as exc:
+                    return exc.code, exc.read()
+
+            evil_host = base + "/local_import/inbox"
+            st_host, _ = _request(evil_host, headers={"Host": "evil.example:8000"})
+            st_malformed, _ = _request(evil_host, headers={"Host": "[::1"})
+            st_origin, _ = _request(
+                base + "/local_import/import", data=mp,
+                headers={"Origin": "https://evil.example", "Content-Type": f"multipart/form-data; boundary={boundary}"},
+                method="POST",
+            )
+            inbox = json.loads(_request(evil_host)[1].decode("utf-8"))
+            tokens_before = [j["token"] for j in inbox.get("jobs", [])]
+            _request(base + f"/local_import/job/{imported['token']}.json")
+            tokens_after_get = [j["token"] for j in json.loads(_request(evil_host)[1].decode("utf-8"))["jobs"]]
+            st_ack, _ = _request(base + f"/local_import/ack/{imported['token']}", data=b"", method="POST")
+            tokens_after_ack = [j["token"] for j in json.loads(_request(evil_host)[1].decode("utf-8"))["jobs"]]
+            asset_file = DIST / "UGENE" / "opencloning" / "web" / "frontend" / asset_match.group(1).lstrip("/") if asset_match else None
+            bundle_has_ack = bool(asset_file and asset_file.is_file() and b"local_import/ack" in asset_file.read_bytes())
+            hardening_ok = (
+                st_host == 403 and st_malformed == 403 and st_origin == 403
+                and imported["token"] in tokens_before and tokens_after_get == tokens_before
+                and st_ack == 200 and imported["token"] not in tokens_after_ack
+                and bundle_has_ack
+            )
+            check(
+                "local import API rejects non-local Host/Origin, job GET is read-only, ack delivers",
+                hardening_ok,
+                f"host={st_host} malformed={st_malformed} origin={st_origin} before={len(tokens_before)} "
+                f"after_get={len(tokens_after_get)} ack={st_ack} after_ack={len(tokens_after_ack)} bundle_ack={bundle_has_ack}",
             )
             ok = (
                 '<div id="root">' in body and asset_match and len(asset_bytes) > 1_000_000
