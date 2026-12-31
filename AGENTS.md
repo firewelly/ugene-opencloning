@@ -14,7 +14,9 @@ Key deliverables in this workspace (`D:\bin\ugene\ugene-opencloning\`):
 - `dist/UGENE-OpenCloning-Portable/` — built portable package
 - `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0.zip` — Windows release ZIP (v1.2.0, 2026-12-31)
 - `new-repo/` — unified public GitHub repository (`firewelly/ugene-opencloning`)
-- `sources/ugene/` — UGENE 53.1 source (working tree in `D:\bin\ugene\sources\ugene` or `sources/ugene`)
+- `sources/ugene/` — UGENE 53.1 source; the worktree is on branch
+  `53.1-opencloning-plugin` (tag `53.1` + plugin, pushed to `firewelly/ugene`;
+  this is the exact source of the v1.2.0 Windows binaries)
 - `sources/OpenCloning/` — OpenCloning 3.5.0 monorepo source
 - `bridge/` — `opencloning_bridge.py`, `oc-bridge.exe` launcher, C# wrapper source
 - `config/ExternalToolConfig/oc_*.etc` — 10 UGENE external-tool elements
@@ -54,6 +56,9 @@ https://github.com/firewelly/OpenCloning (from OpenCloning/OpenCloning).
   - `python tests/plugin_gui_check.py` (optional; host Python + pywinauto via
     `PYWINAUTO_PATH`, drives right-click ▸ OpenCloning ▸ Send vector inside the
     packaged UGENE and checks the local import job; 10/10 on v1.2.0)
+  - `node tests/local_import_browser_check.cjs <base-url> <fixture.gb>` (optional;
+    headless Edge/Chromium via `PLAYWRIGHT_MODULE` against a running local web app;
+    seed retry / no-duplicate import behaviour; 14/14 on v1.2.0)
   - After GUI tests: run `bridge/sanitize_ugene_ini.py` on `dist/UGENE-OpenCloning-Portable/UGENE/UGENE.ini`,
     remove `workflow_output/` and `launcher_language.txt` before zipping/releasing.
 - Rebuild order:
@@ -112,9 +117,9 @@ Environment files / variables:
 - Verification already passed:
   - Qt test app (Core/Gui/Widgets/Xml/Network/PrintSupport/Svg/WebSockets/Script/NetworkAuth)
     compiled & ran with CMake + Ninja.
-  - UGENE source CMake configure succeeds:
-    `cmake -G Ninja -S sources/ugene -B D:\bin\ugene\build-ugene-test -DCMAKE_BUILD_TYPE=Release`
-    with `Qt5_DIR=D:\bin\Qt\5.15.2\msvc2019_64\lib\cmake\Qt5`.
+  - UGENE source configures with CMake/Ninja when `Qt5_DIR` is set
+    (`Qt5_DIR=D:\bin\Qt\5.15.2\msvc2019_64\lib\cmake\Qt5`; a configure-only test
+    directory is not kept, the full build below covers it).
   - Full UGENE build from source: `scripts\build_ugene_source.cmd` (clean rebuild,
     2,984/2,984 targets, exit 0 on 2026-12-31, ~25 minutes with `-j 16`). Outputs in
     `D:\bin\ugene\build-full-53.1\dist` (`ugeneui.exe`, `ugenecl.exe`, `ugenem.exe`,
@@ -256,6 +261,9 @@ Implemented as a real UGENE 53.1 C++ plugin (not just an `.etc` tool):
       validated on the v1.2.0 source-built package).
 - [x] UGENE plugin submitted upstream: https://github.com/ugeneunipro/ugene/pull/2072
       (`feat/opencloning-plugin` → `master`; upstream master needs Qt 6, not built locally).
+      The built variant is branch `53.1-opencloning-plugin` on `firewelly/ugene`
+      (`7e9c2366db`, tag `53.1` + plugin; push with
+      `git push https://github.com/firewelly/ugene.git 53.1-opencloning-plugin`).
 
 ## 5. Other Important Conventions
 

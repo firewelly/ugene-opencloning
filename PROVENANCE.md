@@ -15,8 +15,10 @@ work is maintained together in this repository:
 
 - `firewelly/ugene` — GitHub fork of UGENE (`master`), with an added `PORTABLE_FORK.md`
   provenance marker. UGENE core sources are not modified; the integration adds a separate
-  plugin (`integrations/ugene-plugin/`, branch `feat/opencloning-plugin`, upstream PR
-  [ugeneunipro/ugene#2072](https://github.com/ugeneunipro/ugene/pull/2072)).
+  plugin (`integrations/ugene-plugin/`): branch `feat/opencloning-plugin` is the plugin on top of
+  upstream `master` (upstream PR [ugeneunipro/ugene#2072](https://github.com/ugeneunipro/ugene/pull/2072)),
+  branch `53.1-opencloning-plugin` is tag `53.1` plus the plugin — the complete corresponding
+  source of the UGENE binaries shipped in the v1.2.0 Windows package.
 - `firewelly/OpenCloning` — GitHub fork of OpenCloning (`master`), with an added
   `PORTABLE_FORK.md` provenance marker. Branch `feat/local-import-api` adds the generic
   `/local_import` API and frontend inbox polling (upstream PR
@@ -50,7 +52,9 @@ Since v1.2.0 the Windows package ships UGENE binaries compiled from source inste
 prebuilt official distribution:
 
 - Source: [ugeneunipro/ugene](https://github.com/ugeneunipro/ugene) tag `53.1` plus the
-  OpenCloning plugin (`integrations/ugene-plugin/`, copied to `src/plugins/opencloning`).
+  OpenCloning plugin (`integrations/ugene-plugin/`, copied to `src/plugins/opencloning`), or
+  directly branch [`53.1-opencloning-plugin`](https://github.com/firewelly/ugene/tree/53.1-opencloning-plugin)
+  of the fork (`git clone -b 53.1-opencloning-plugin https://github.com/firewelly/ugene`).
 - Toolchain: Qt 5.15.2 (msvc2019_64) + MSVC 2022 x64, CMake/Ninja, Release; clean rebuild of
   all 2,984 targets by `scripts/build_ugene_source.cmd`.
 - Packaging: `scripts/build_portable.py --ugene-build <build>/dist` replaces every UGENE

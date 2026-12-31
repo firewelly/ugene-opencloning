@@ -70,6 +70,16 @@ about 25 minutes) and package with
 installs every built executable, library and plugin and writes
 `UGENE-BUILD-INFO.txt`.
 
+A ready-made source tree for that build is branch
+[`53.1-opencloning-plugin`](https://github.com/firewelly/ugene/tree/53.1-opencloning-plugin)
+of [firewelly/ugene](https://github.com/firewelly/ugene) (tag `53.1` plus this
+plugin and the `add_subdirectory` line):
+
+```bash
+git clone -b 53.1-opencloning-plugin https://github.com/firewelly/ugene
+scripts\build_ugene_source.cmd D:\bin\ugene\build-full-53.1 <clone>
+```
+
 ### Standalone against the prebuilt UGENE 53.1 portable
 
 The Windows portable package ships a prebuilt `config/ugene_plugins/opencloning.dll`
