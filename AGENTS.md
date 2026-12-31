@@ -51,6 +51,9 @@ https://github.com/firewelly/OpenCloning (from OpenCloning/OpenCloning).
 - Main E2E checks:
   - `runtime/python/python.exe tests/e2e_test.py` (non-GUI, 179/179 as of v1.2.0)
   - `runtime/python/python.exe tests/e2e_gui_test.py` (8 languages, 10 wizards, web button, 24/24)
+  - `python tests/plugin_gui_check.py` (optional; host Python + pywinauto via
+    `PYWINAUTO_PATH`, drives right-click ▸ OpenCloning ▸ Send vector inside the
+    packaged UGENE and checks the local import job; 10/10 on v1.2.0)
   - After GUI tests: run `bridge/sanitize_ugene_ini.py` on `dist/UGENE-OpenCloning-Portable/UGENE/UGENE.ini`,
     remove `workflow_output/` and `launcher_language.txt` before zipping/releasing.
 - Rebuild order:
@@ -248,8 +251,9 @@ Implemented as a real UGENE 53.1 C++ plugin (not just an `.etc` tool):
       via bundled bridge into local OpenCloning API; original document unchanged.
 - [x] Host/Origin rejection, read-only job GET + ack, seed retry / no-duplicate
       import (backend tests 32 passed; 14 headless-Edge checks).
-- [ ] Automated in-UGENE GUI regression test for the plugin menu (manual/UIA test
-      was used; add a Windows UIA test if the plugin becomes part of upstream UGENE).
+- [x] In-UGENE GUI check of the plugin menu: `tests/plugin_gui_check.py`
+      (Windows UI Automation via pywinauto on the host Python, optional dependency;
+      validated on the v1.2.0 source-built package).
 - [x] UGENE plugin submitted upstream: https://github.com/ugeneunipro/ugene/pull/2072
       (`feat/opencloning-plugin` → `master`; upstream master needs Qt 6, not built locally).
 
