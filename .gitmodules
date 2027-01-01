@@ -1,0 +1,8 @@
+[submodule "sources/ugene"]
+	path = sources/ugene
+	url = https://github.com/firewelly/ugene.git
+	branch = 53.1-opencloning-plugin
+[submodule "sources/OpenCloning"]
+	path = sources/OpenCloning
+	url = https://github.com/firewelly/OpenCloning.git
+	branch = portable-geneious-theme

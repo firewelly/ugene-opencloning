@@ -13,11 +13,17 @@ Key deliverables in this workspace (`D:\bin\ugene\ugene-opencloning\`):
 
 - `dist/UGENE-OpenCloning-Portable/` — built portable package
 - `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0.zip` — Windows release ZIP (v1.2.0, 2026-12-31)
-- `new-repo/` — unified public GitHub repository (`firewelly/ugene-opencloning`)
-- `sources/ugene/` — UGENE 53.1 source; the worktree is on branch
-  `53.1-opencloning-plugin` (tag `53.1` + plugin, pushed to `firewelly/ugene`;
-  this is the exact source of the v1.2.0 Windows binaries)
-- `sources/OpenCloning/` — OpenCloning 3.5.0 monorepo source
+- Unified public GitHub repository: **this repo** (`firewelly/ugene-opencloning`,
+  branch `main`). The legacy publication repo `firewelly/ugene-opencloning-portable`
+  (v1.0.0 era) was fully superseded and **archived on 2027-01-01** — do not push there.
+- `sources/ugene/` — UGENE 53.1 source, **pinned git submodule** → `firewelly/ugene`
+  branch `53.1-opencloning-plugin` @ `7e9c2366db` (tag `53.1` + plugin; exact source
+  of the v1.2.0 Windows binaries). Cloned with `--depth 1`; unshallow before rebasing.
+- `sources/OpenCloning/` — OpenCloning 3.5.0 monorepo source, **pinned git submodule**
+  → `firewelly/OpenCloning` branch `portable-geneious-theme` @ `0c16119` (= the
+  hardened `feat/local-import-api` + the portable Geneious theme overlay).
+  Both forks must stay alive while upstream PRs ugeneunipro/ugene#2072 and
+  OpenCloning/OpenCloning#359 are open; never delete/repurpose those branches.
 - `bridge/` — `opencloning_bridge.py`, `oc-bridge.exe` launcher, C# wrapper source
 - `config/ExternalToolConfig/oc_*.etc` — 10 UGENE external-tool elements
 - `config/workflows/` + `scripts/generate_workflows.py` — 10 wizard `.uwl` templates

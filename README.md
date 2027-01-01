@@ -32,6 +32,28 @@ through "external tool elements" to accomplish vector design tasks. All common w
 
 ---
 
+## Project Layout — one project, pinned components
+
+This repository is **the single project hub** for the UGENE × OpenCloning portable
+integration (docs, scripts, configs, tests, releases). The customized upstream
+sources are vendored as **pinned git submodules**, so `git clone --recurse-submodules`
+brings down everything needed to rebuild the packages:
+
+| Path | What it is | Pinned at |
+|---|---|---|
+| `sources/ugene` | submodule → [firewelly/ugene](https://github.com/firewelly/ugene) branch `53.1-opencloning-plugin` (UGENE 53.1 + OpenCloning plugin, source of the v1.2.0 Windows binaries) | `7e9c2366db` |
+| `sources/OpenCloning` | submodule → [firewelly/OpenCloning](https://github.com/firewelly/OpenCloning) branch `portable-geneious-theme` (local-import API + Geneious theme overlay) | `0c16119` |
+
+Both forks are kept alive because they carry the branches behind the open upstream
+PRs ([ugeneunipro/ugene#2072](https://github.com/ugeneunipro/ugene/pull/2072),
+[OpenCloning/OpenCloning#359](https://github.com/OpenCloning/OpenCloning/pull/359));
+do not delete or repurpose those branches.
+
+Legacy note: the former publication repository
+[ugene-opencloning-portable](https://github.com/firewelly/ugene-opencloning-portable)
+(v1.0.0 era) is fully superseded by this repo and its releases; it is archived for
+provenance only.
+
 ## Documentation
 
 - **Detailed single-file HTML manual (Chinese, screenshots + step-by-step + embedded manuals, 2026-12-30):**
