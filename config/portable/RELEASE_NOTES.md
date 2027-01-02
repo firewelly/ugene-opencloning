@@ -1,8 +1,8 @@
-# UGENE 53.1 + OpenCloning 3.5.0 + Geneious-style Portable — Release Notes v1.2.0
+# UGENE 53.1 + OpenCloning 3.5.0 + Geneious-style Portable — Release Notes v1.3.0
 
-Release date: 2026-12-31
-Baseline: UGENE 53.1 source build (GPL-2.0, compiled from the official 53.1 source tag) + OpenCloning 3.5.0 (MIT)
-Platform: Windows x64 (.zip), no installation required. The Linux x86_64 asset from v1.0.0 remains available on the v1.0.0 release.
+Release date: 2027-01-02
+Baseline: UGENE 53.1 source build (GPL-2.0, compiled from the official 53.1 source tag + OpenCloning plugin) + OpenCloning 3.5.0 (MIT)
+Platform: **macOS ARM64 / Apple Silicon** (.zip), no installation required. The Windows x64 v1.2.0 asset and the Linux x86_64 v1.0.0 asset remain available on their respective releases. This is the first **native ARM64** UGENE 53.1 build — official UGENE macOS packages are x86_64-only (Rosetta).
 
 ## What this package is
 
@@ -50,6 +50,53 @@ plasmid construction, together with a Geneious Prime-style annotation theme and 
   VS Code are included. The local `allowed_hosts` fix for MCP SDK DNS-rebinding protection is applied on both platforms.
 - **Offline manual**: rebuilt from the English documentation set (UGENE User Manual, OpenCloning docs,
   customization manual, portable guide, release notes, and skills).
+
+## What's new in v1.3.0 (2027-01-02)
+
+1. **Native macOS ARM64 port of the whole integration.** UGENE 53.1 with the
+   OpenCloning plugin is compiled from source for Apple Silicon
+   (`scripts/build_ugene_source_macos.sh`, Homebrew `qt@5` 5.15.19 arm64,
+   CMake/Ninja, Release) — the first native-ARM64 UGENE 53.1 build. The source
+   patches on top of the `53.1-opencloning-plugin` branch:
+   - `CMakeLists.txt` honours `-DCMAKE_OSX_ARCHITECTURES` and defaults to
+     `arm64` (deployment target 11.0) on Apple Silicon hosts instead of the
+     hardcoded x86_64;
+   - the vendored samtools/htscodecs `rANS_static4x16pr.c` falls back to plain
+     C on Apple arm64 (`HTSCODECS_DISABLE_NEON`) because the vendored copy lacks
+     `rANS_static32x16pr_neon.c` (fixes the U2Algorithm link failure);
+   - the OpenCloning plugin's bridge search is cross-platform
+     (`oc-bridge` instead of `oc-bridge.exe`, searching upward from the bundle's
+     `Contents/MacOS` so `UGENE.app` finds `UGENE/opencloning/bridge/oc-bridge`).
+2. **Portable package layout follows the official UGENE macOS bundle recipe**:
+   `UGENE/UGENE.app/Contents/MacOS/` holds the executables, UGENE libraries,
+   all non-developer plugins (including `libopencloning.dylib`), sample data and
+   translations; Qt 5.15 frameworks are bundled via `macdeployqt` into
+   `Contents/Frameworks`; every Mach-O is re-signed ad hoc (`codesign -s -`,
+   required on arm64) and the bundle carries no Homebrew/user-absolute load
+   paths, so it runs from any folder. Gatekeeper note: the build is unsigned
+   for distribution — remove quarantine with `xattr -cr UGENE` or right-click ▸
+   Open on first launch (see README-Portable.md).
+3. **macOS launchers**: `start-ugene-opencloning.command`/`.sh` (UGENE with the
+   Geneious `UGENE.ini` + `workflow_output`), `start-opencloning-web`,
+   `start-opencloning-mcp`, `install-vector-design-skills`,
+   `configure-zcode-mcp`, `configure-vscode-mcp`, `create-shortcuts` — each as a
+   double-clickable `.command` and a terminal-friendly `.sh`. The Tkinter
+   8-language launcher (`UGENE-OpenCloning-Launcher.command`) and
+   `create_shortcuts_macos.py` (creates `.app` launcher bundles + optional
+   desktop aliases) are shared with the Linux package.
+4. **Bundled runtime**: python-build-standalone CPython 3.12.16 (macOS aarch64)
+   with the same pinned OpenCloning 3.5.0 (hardened local-import API,
+   `portable-geneious-theme` branch) and `opencloning-mcp 0.1.0` as Windows/Linux.
+5. **New macOS test suites**: `tests/e2e_macos_test.py` (non-GUI: bridge CLI,
+   `.etc` end-to-end, workflow templates, bundle integrity incl. arm64 slices /
+   ad-hoc signatures / no Homebrew leakage, relocation, `ugenecl`, web app, MCP,
+   release zip) and `tests/e2e_gui_macos_test.py` (Tk launcher in-process,
+   real launcher subprocess, UGENE GUI plugin menu driven through the macOS
+   accessibility tree — Actions ▸ OpenCloning lists the send actions and a real
+   "Send vector" click posts the vector into the local web app inbox — plus
+   wizard launches from `start-ugene-opencloning.sh`).
+   **Verification (v1.3.0): `tests/e2e_macos_test.py` 131/131 checks passed,
+   `tests/e2e_gui_macos_test.py` 26/26 GUI checks passed.**
 
 ## What's new in v1.2.0 (2026-12-31)
 
@@ -166,6 +213,31 @@ Python runtime (`UGENE/opencloning/runtime/python/bin/python3`) and Tkinter laun
 └── UGENE/opencloning/bridge/oc-bridge   Bash bridge wrapper (bundled runtime)
 ```
 
+macOS package (`UGENE-53.1-OpenCloning-Geneious-Portable-v1.3.0-macos-arm64/`, release `.zip`) — native
+ARM64 UGENE 53.1 built from source inside an app bundle, bundled Qt 5.15 frameworks, macOS standalone
+Python runtime (`UGENE/opencloning/runtime/python/bin/python3`) and the shared Tkinter launcher:
+
+```
+├── UGENE-OpenCloning-Launcher.command / .sh   Tkinter launcher (10 workflows, web app, tools; 8 languages)
+├── start-ugene-opencloning.command / .sh      Launch UGENE (UGENE.ini, workflow_output)
+├── start-opencloning-web.command / .sh        Launch the local OpenCloning web app
+├── start-opencloning-mcp.command / .sh        Launch the OpenCloning MCP server
+├── install-vector-design-skills.command / .sh Install vector-design + plasmid-map skills to ~/.agents/skills
+├── configure-zcode-mcp.command / .sh          Register the OpenCloning MCP server in ZCode
+├── configure-vscode-mcp.command / .sh         Register the OpenCloning MCP server in VS Code
+├── create-shortcuts.command / .sh             Create .app launcher bundles (Apps/) + desktop aliases
+├── create_shortcuts_macos.py                  .app bundle generator
+├── UGENE/UGENE.app/Contents/MacOS/            ugeneui/ugenecl/ugenem/plugins_checker + UGENE libs +
+│                                              plugins/ (libopencloning.dylib + all user plugins) + data/
+├── UGENE/UGENE.app/Contents/Frameworks/       Bundled Qt 5.15 arm64 frameworks (macdeployqt)
+├── UGENE/UGENE.ini                            Geneious colors, non-tabbed windows
+└── UGENE/opencloning/bridge/oc-bridge         Bash bridge wrapper (bundled runtime)
+```
+
+First launch on macOS: the archive has no distribution signature. After unzipping run
+`xattr -cr UGENE-53.1-OpenCloning-Geneious-Portable-v1.3.0-macos-arm64` once (or right-click ▸ Open
+on the first UGENE start) to skip the Gatekeeper prompt.
+
 ## Highlights in this build
 
 1. **Geneious-style theme**: 78 groups / 84 feature types applied to both raw GenBank keys and
@@ -216,6 +288,11 @@ Python runtime (`UGENE/opencloning/runtime/python/bin/python3`) and Tkinter laun
   (PyGObject in the system Python) and `xwininfo`; it is not run in headless CI.
 - Linux `vd.py map` always uses the headless `plasmid-map` renderer (UGENE Circular View automation is
   PowerShell/Windows UI Automation only).
+- macOS: the package is unsigned for distribution — Gatekeeper needs one-time approval
+  (`xattr -cr <folder>` or right-click ▸ Open). The `vd.py map` Circular View renderer and the
+  workflow write-sequence single-product limitation apply to macOS as on Linux; `vd.py map`
+  uses the headless `plasmid-map` renderer. The macOS GUI suite needs Accessibility permission
+  for the invoking terminal (System Events).
 - Unofficial community build; not affiliated with or endorsed by UniPro/UGENE, Geneious, or OpenCloning.
 
 ## Licenses
@@ -230,6 +307,7 @@ Python runtime (`UGENE/opencloning/runtime/python/bin/python3`) and Tkinter laun
 
 ## Release artifacts
 
+- macOS ARM64 v1.3.0: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.3.0-macos-arm64.zip`
 - Windows v1.2.0: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0.zip`
 - Windows v1.1.0 and v1.0.0 ZIPs remain on their respective releases
 - Linux v1.0.0: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64.tar.gz` (available on the v1.0.0 release)

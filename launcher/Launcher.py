@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UGENE 53.1 x OpenCloning workflow launcher for the Linux portable package.
+"""UGENE 53.1 x OpenCloning workflow launcher for the Linux/macOS portable packages.
 
 Tkinter port of ``launcher/Launcher.cs`` (the Windows WinForms launcher). It
 offers the same 10 workflow templates, the local OpenCloning web app, the MCP
@@ -22,6 +22,12 @@ from pathlib import Path
 
 LANG_CODES = ["en", "zh-CN", "zh-TW", "ru", "ja", "fr", "ko", "de"]
 LANG_NAMES = ["English", "简体中文", "繁體中文", "Русский", "日本語", "Français", "한국어", "Deutsch"]
+
+ON_MACOS = sys.platform == "darwin"
+
+# Script extensions differ per platform: the Linux package ships .sh helpers,
+# the macOS package ships double-clickable .command equivalents.
+SCRIPT_EXT = ".command" if ON_MACOS else ".sh"
 
 # Workflow templates live under <root>/UGENE/opencloning/workflows/
 FLOW_FILES = [
@@ -53,11 +59,25 @@ def load_packs() -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def ugene_gui_path(root: Path) -> Path:
+    """Path of the UGENE GUI executable for the current platform layout."""
+    candidates = []
+    if ON_MACOS:
+        candidates.append(root / "UGENE" / "UGENE.app" / "Contents" / "MacOS" / "ugeneui")
+    candidates.append(root / "UGENE" / "ugeneui")
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return candidates[0]
+
+
 def detect_root() -> Path:
     here = Path(__file__).resolve()
     for candidate in (here.parents[3], here.parents[1], Path.cwd()):
-        if (candidate / "UGENE" / "ugeneui").is_file():
-            return candidate
+        for rel in (("UGENE", "ugeneui"),
+                    ("UGENE", "UGENE.app", "Contents", "MacOS", "ugeneui")):
+            if (candidate.joinpath(*rel)).is_file():
+                return candidate
     return here.parents[3]
 
 
@@ -89,6 +109,9 @@ def save_language(root: Path, code: str) -> None:
 
 def _terminal_command(script: Path, cwd: Path):
     """Return an argv to run *script* inside a terminal emulator, or None."""
+    if ON_MACOS:
+        # .command scripts are bound to Terminal.app by default.
+        return ["open", "-a", "Terminal", str(script)]
     inner = ["bash", "-lc", 'cd "$1" && exec "$2"', "_", str(cwd), str(script)]
     for exe, prefix in (
         ("gnome-terminal", ["gnome-terminal", "--"]),
@@ -116,10 +139,10 @@ def launch_script(root: Path, script_name: str):
 
 
 def launch_ugene(root: Path, uwl_rel: str | None = None) -> None:
-    exe = root / "UGENE" / "ugeneui"
+    exe = ugene_gui_path(root)
     if not exe.is_file():
         raise FileNotFoundError(str(exe))
-    workdir = root / "UGENE"
+    workdir = exe.parent
     outdir = root / "workflow_output"
     outdir.mkdir(parents=True, exist_ok=True)
     args = [str(exe)]
@@ -132,12 +155,21 @@ def launch_ugene(root: Path, uwl_rel: str | None = None) -> None:
     env = os.environ.copy()
     env["QT_FONT_DPI"] = "96"
     env["UGENE_WORKFLOW_OUTPUT_DIR"] = str(outdir)
+    if ON_MACOS:
+        # The portable UGENE.ini is plain-text QSettings INI; without this UGENE
+        # would read/write it in the macOS native plist format.
+        env["UGENE_FORCE_INI_FORMAT"] = "1"
     return subprocess.Popen(args, cwd=str(workdir), env=env, start_new_session=True)
 
 
 def open_path(path: Path) -> None:
     if not path.exists():
         raise FileNotFoundError(str(path))
+    if ON_MACOS:
+        subprocess.Popen(["open", str(path)], cwd=str(path.parent if path.is_file() else path),
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+        return
     opener = shutil.which("xdg-open")
     if opener:
         subprocess.Popen([opener, str(path)], cwd=str(path.parent if path.is_file() else path),
@@ -274,10 +306,10 @@ def build_ui(root: Path, packs: dict, current_lang: str):
             show_error(p["ErrOpenFailed"] + str(exc))
 
     handlers = {
-        "BtnMcp": lambda: on_script("start-opencloning-mcp.sh"),
-        "BtnSkills": lambda: on_script("install-vector-design-skills.sh"),
-        "BtnZcode": lambda: on_script("configure-zcode-mcp.sh"),
-        "BtnVscode": lambda: on_script("configure-vscode-mcp.sh"),
+        "BtnMcp": lambda: on_script("start-opencloning-mcp" + SCRIPT_EXT),
+        "BtnSkills": lambda: on_script("install-vector-design-skills" + SCRIPT_EXT),
+        "BtnZcode": lambda: on_script("configure-zcode-mcp" + SCRIPT_EXT),
+        "BtnVscode": lambda: on_script("configure-vscode-mcp" + SCRIPT_EXT),
         "BtnExamples": lambda: on_open_path("UGENE/opencloning/examples"),
         "BtnManual": lambda: on_open_path("manual/index.html"),
         "BtnGuide": lambda: on_open_path("manual/portable-guide/index.html"),
@@ -336,7 +368,7 @@ def build_ui(root: Path, packs: dict, current_lang: str):
     flow_list.bind("<Double-Button-1>", lambda _e: open_selected_flow())
     open_flow_btn.config(command=open_selected_flow)
     blank_btn.config(command=open_blank_ugene)
-    web_btn.config(command=lambda: on_script("start-opencloning-web.sh"))
+    web_btn.config(command=lambda: on_script("start-opencloning-web" + SCRIPT_EXT))
     lang_box.bind("<<ComboboxSelected>>", on_lang_selected)
 
     apply_language(current["lang"])
@@ -391,11 +423,12 @@ def self_test(root: Path, packs: dict, current_lang: str) -> int:
     missing_flows = [rel for rel in FLOW_FILES if not (root / rel).is_file()]
     if missing_flows:
         problems.append(f"missing flow templates: {missing_flows}")
-    if not (root / "UGENE" / "ugeneui").is_file():
-        problems.append(f"missing UGENE GUI: {root / 'UGENE' / 'ugeneui'}")
-    for name in ("start-ugene-opencloning.sh", "start-opencloning-web.sh", "start-opencloning-mcp.sh"):
-        if not (root / name).is_file():
-            problems.append(f"missing script: {name}")
+    exe = ugene_gui_path(root)
+    if not exe.is_file():
+        problems.append(f"missing UGENE GUI: {exe}")
+    for name in ("start-ugene-opencloning", "start-opencloning-web", "start-opencloning-mcp"):
+        if not (root / (name + SCRIPT_EXT)).is_file():
+            problems.append(f"missing script: {name + SCRIPT_EXT}")
     print(json.dumps({
         "ok": not problems,
         "root": str(root),

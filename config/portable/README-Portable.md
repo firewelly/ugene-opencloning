@@ -1,11 +1,12 @@
 # UGENE + OpenCloning Portable — User Guide
 
-This is a portable package for **Windows x64** and **Linux x86_64** that can be copied/moved as a whole:
+This is a portable package for **Windows x64**, **Linux x86_64** and **macOS ARM64 (Apple Silicon)** that can be copied/moved as a whole:
 **UGENE 53.1** (sequence analysis / Workflow Designer) + **OpenCloning 3.5.0** (in-silico vector design:
 Gibson / Golden Gate / PCR / restriction-ligation, etc.; includes a local web app) + `vector-design` / `plasmid-map`
 skills + optional OpenCloning MCP server; bundled with a Geneious-style color theme.
-Both builds contain the same `UGENE/` tree (UGENE binaries, `opencloning/` runtime, workflows, skills, web app, docs);
-only the launcher and helper scripts differ per platform (`*.exe`/`*.bat` on Windows, `*.sh` + Tkinter on Linux).
+All builds contain the same `UGENE/` tree (UGENE binaries, `opencloning/` runtime, workflows, skills, web app, docs);
+only the launcher and helper scripts differ per platform (`*.exe`/`*.bat` on Windows, `*.sh` + Tkinter on Linux,
+`*.command`/`*.sh` + Tkinter + `UGENE.app` on macOS).
 
 > - **Detailed single-file HTML manual (Chinese, screenshots, step-by-step, embedded manuals):** `UGENE-OpenCloning-Portable-Manual.html`
 
@@ -76,10 +77,49 @@ Linux build (`UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64/`):
         └── launcher/Launcher.py + languages.json  ← Tkinter launcher and 8-language UI data
 ```
 
+macOS ARM64 build (`UGENE-53.1-OpenCloning-Geneious-Portable-v1.3.0-macos-arm64/`) — **native Apple Silicon
+UGENE 53.1 compiled from source** (official UGENE macOS packages are x86_64/Rosetta-only):
+
+```
+├── UGENE-OpenCloning-Launcher.command / .sh  ← Tkinter GUI launcher (10 workflows / local web app / tools, 8 UI languages)
+├── start-ugene-opencloning.command / .sh     ← Launch the UGENE macOS portable edition (UGENE.ini, workflow_output)
+├── start-opencloning-web.command / .sh       ← Launch the local OpenCloning web app (opens browser automatically)
+├── start-opencloning-mcp.command / .sh       ← Launch the OpenCloning MCP server (http://localhost:8002/mcp)
+├── install-vector-design-skills.command / .sh ← Install vector-design + plasmid-map to ~/.agents/skills
+├── configure-zcode-mcp.command / .sh         ← Register the OpenCloning MCP in ~/.zcode/cli/config.json
+├── configure-vscode-mcp.command / .sh        ← Register the OpenCloning MCP in ~/Library/Application Support/Code/User/mcp.json
+├── create-shortcuts.command / .sh            ← Create .app launcher bundles in Apps/ (+ optional desktop aliases)
+├── create_shortcuts_macos.py                 ← .app bundle generation script (called by create-shortcuts)
+├── workflow_output/                          ← Default workflow output directory (created automatically on first launch)
+├── manual/  icons/  THIRD_PARTY_LICENSES/    ← Same as Linux
+└── UGENE/
+    ├── UGENE.ini                             ← Geneious colors, non-tabbed windows
+    ├── CustomExternalToolConfig/opencloning_bridge.xml  ← executableName `oc-bridge` (bundle-relative path)
+    ├── ExternalToolConfig/oc_*.etc           ← 10 OpenCloning external tool elements (unchanged)
+    ├── UGENE.app/Contents/MacOS/             ← ugeneui/ugenecl/ugenem + UGENE libraries + plugins/ (incl. libopencloning.dylib)
+    │                                            + data/ (samples, workflow_samples) + translations
+    ├── UGENE.app/Contents/Frameworks/        ← Bundled Qt 5.15 arm64 frameworks
+    └── opencloning/
+        ├── bridge/oc-bridge + opencloning_bridge.py   ← bash bridge wrapper + CLI bridge (no server)
+        ├── runtime/python/bin/python3  ← Standalone Python 3.12 (macOS aarch64) + opencloning 3.5.0 + opencloning-mcp
+        ├── web/ workflows/ examples/ skill/ mcp/ launcher/
+        └── ...
+```
+
+**First launch on macOS (Gatekeeper):** the archive carries no distribution signature. After unzipping, run once:
+
+```bash
+xattr -cr UGENE-53.1-OpenCloning-Geneious-Portable-v1.3.0-macos-arm64
+```
+
+or right-click `UGENE.app` → **Open** on the first start (then confirm). Everything inside is ad-hoc
+signed and self-contained (Qt frameworks bundled, no Homebrew paths), so the folder can be moved freely.
+
 ## 0. Launcher and UI languages
 
 - **Windows:** double-click `UGENE-OpenCloning-Launcher.exe` (or `流程启动器.lnk` in the root folder).
 - **Linux:** run `./UGENE-OpenCloning-Launcher.sh` (or double-click the `.desktop` shortcut created by `./create-shortcuts.sh`).
+- **macOS:** run `./UGENE-OpenCloning-Launcher.command` (or double-click it — Terminal.app runs it; or use the `.app` bundles in `Apps/` created by `create-shortcuts.command`).
 
 There is a language dropdown in the upper-right corner, offering 8 UI languages in the following order:
 
@@ -97,7 +137,8 @@ There is a language dropdown in the upper-right corner, offering 8 UI languages 
 
 Start UGENE:
 - **Windows:** double-click `启动UGENE-OpenCloning.bat` (or use the workflow button in the launcher);
-- **Linux:** run `./start-ugene-opencloning.sh` (or use the workflow button in the launcher).
+- **Linux:** run `./start-ugene-opencloning.sh` (or use the workflow button in the launcher);
+- **macOS:** run `./start-ugene-opencloning.sh` in a terminal, or double-click `start-ugene-opencloning.command` (after the one-time Gatekeeper approval above).
 
 Then go to **Run or Create Workflow** → **Samples** → filter `OpenCloning` → **10 wizard-style templates**:
 - 6 original: Gibson 2/3 fragments, Golden Gate 2/3 fragments, PCR, restriction digest;

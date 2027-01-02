@@ -1,0 +1,15 @@
+# Build outputs
+dist/
+build/
+manual/
+
+# Local docs mirror for scripts/build_manual.py (create a symlink or a real
+# checkout of ugeneunipro/docs at this path; see AGENTS.md §3b)
+sources/ugene-docs
+
+# Runtime/test state
+launcher_language.txt
+workflow_output/
+.DS_Store
+__pycache__/
+*.pyc

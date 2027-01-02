@@ -5,21 +5,29 @@ application (Windows x64 and Linux x86_64) that can be copied/moved as a whole, 
 through "external tool elements" to accomplish vector design tasks. All common workflows are provided as
 **ready-made workflow templates**: users only need to select fragment files and parameters in the wizard.
 
-> Current status (updated 2026-12-31): **Windows x64 and Linux x86_64 portable builds + 10 wizard-style workflows + local OpenCloning web UI
+> Current status (updated 2027-01-01): **Windows x64, Linux x86_64 and macOS ARM64 portable builds + 10 wizard-style workflows + local OpenCloning web UI
 > + 8-language launcher + OpenCloning MCP + two AI skills + merged offline manual completed and verified**.
+> - macOS ARM64 release: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.3.0-macos-arm64.zip` (native Apple Silicon UGENE 53.1
+>   built from source with the OpenCloning plugin in-tree — the first ARM64 build of UGENE 53.1; bundled Qt 5.15 arm64 frameworks;
+>   `.command`/`.sh` launchers + Tkinter 8-language launcher + `create_shortcuts_macos.py`).
 > - Windows release: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.2.0.zip` (UGENE 53.1 fully rebuilt from source with the OpenCloning plugin in-tree; hardened generic local-import API; 8-language launcher exe + `.bat` scripts).
 > - Linux release: `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.0.0-linux-x86_64.tar.gz` (780.8 MiB / 818,729,853 bytes, 21,856 files,
 >   sha256 `aef5f4e22b83e9c9ace576fbe67e6430d4ce3977f959cbf8b7244369fb2ecd8f`; official UGENE 53.1 Linux build +
 >   python-build-standalone Linux runtime + `oc-bridge` bash wrapper + Tkinter launcher + `.sh` scripts + `.desktop` shortcuts).
-> - Bundled in both packages: local OpenCloning web UI (`启动OpenCloningWeb.bat` / `start-opencloning-web.sh`),
+> - Bundled in all packages: local OpenCloning web UI (`启动OpenCloningWeb.bat` / `start-opencloning-web.sh` / `start-opencloning-web.command`),
 >   `vector-design` / `plasmid-map` skills, `opencloning-mcp 0.1.0`, workflow launcher (Windows WinForms
->   `UGENE-OpenCloning-Launcher.exe`; Linux Tkinter `UGENE-OpenCloning-Launcher.sh`), 10 wizard workflow templates,
+>   `UGENE-OpenCloning-Launcher.exe`; Linux/macOS Tkinter `UGENE-OpenCloning-Launcher.sh` / `.command`), 10 wizard workflow templates,
 >   Geneious-style annotation colors, the MCP `allowed_hosts` fix, and the merged offline manual.
 > - Windows verification (v1.2.0): `tests/e2e_test.py` 179/179 + `tests/e2e_gui_test.py` 24/24.
 > - Linux verification: `tests/e2e_linux_test.py` 178/178 (bridge CLI, `.etc` end-to-end, workflow templates, portable
 >   integrity, relocation, `ugenecl`, local web app, MCP server, release `.tar.gz`) + `tests/e2e_gui_linux_test.py`
 >   68/68 GUI checks (Tkinter launcher 8 languages + all buttons + real X11 window; all 10 workflow wizards opened via
 >   launcher, filled through AT-SPI and executed via Run with expected GenBank products; local web UI rendered in headless Edge).
+> - macOS verification (v1.3.0): `tests/e2e_macos_test.py` **131/131** checks passed (bridge CLI, `.etc` end-to-end, workflow templates, bundle
+>   integrity incl. arm64 slices / ad-hoc signatures / no Homebrew load paths, relocation, `ugenecl`, web app, MCP,
+>   release zip) + `tests/e2e_gui_macos_test.py` **26/26** GUI checks passed (Tk launcher in-process 8 languages,
+>   real launcher subprocess, `Actions ▸ OpenCloning` menu via the accessibility tree with the three send actions,
+>   live "Send vector" click → local-import inbox round-trip, wizard launches from `start-ugene-opencloning.sh <workflow.uwl>`).
 > - Upstream sources and forks (2026-12-25/28): unified repository https://github.com/firewelly/ugene-opencloning ;
 >   UGENE fork https://github.com/firewelly/ugene (forked from ugeneunipro/ugene); OpenCloning fork
 >   https://github.com/firewelly/OpenCloning (forked from OpenCloning/OpenCloning); all have `PORTABLE_FORK.md` added
@@ -41,7 +49,7 @@ brings down everything needed to rebuild the packages:
 
 | Path | What it is | Pinned at |
 |---|---|---|
-| `sources/ugene` | submodule → [firewelly/ugene](https://github.com/firewelly/ugene) branch `53.1-opencloning-plugin` (UGENE 53.1 + OpenCloning plugin, source of the v1.2.0 Windows binaries) | `7e9c2366db` |
+| `sources/ugene` | submodule → [firewelly/ugene](https://github.com/firewelly/ugene) branch `53.1-opencloning-plugin-mac` (UGENE 53.1 + OpenCloning plugin; the macOS ARM64 branch builds on `53.1-opencloning-plugin` @ `7e9c2366db`, the source of the v1.2.0 Windows binaries) | `3fa4973e` |
 | `sources/OpenCloning` | submodule → [firewelly/OpenCloning](https://github.com/firewelly/OpenCloning) branch `portable-geneious-theme` (local-import API + Geneious theme overlay) | `0c16119` |
 
 Both forks are kept alive because they carry the branches behind the open upstream

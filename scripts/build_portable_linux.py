@@ -190,10 +190,11 @@ def main() -> int:
     print("copying bundled Linux Python runtime and bridge")
     copy_tree(py_rt, oc / "runtime" / "python")
     (oc / "bridge").mkdir(parents=True, exist_ok=True)
-    for name in ("oc-bridge", "opencloning_bridge.py", "sanitize_ugene_ini.py"):
+    for name in ("oc-bridge", "opencloning_bridge.py", "send_web.py", "sanitize_ugene_ini.py"):
         shutil.copy2(ROOT / "bridge" / name, oc / "bridge" / name)
     (oc / "bridge" / "oc-bridge").chmod(0o755)
     (oc / "bridge" / "opencloning_bridge.py").chmod(0o755)
+    (oc / "bridge" / "send_web.py").chmod(0o755)
     (oc / "bridge" / "sanitize_ugene_ini.py").chmod(0o755)
 
     print("installing UGENE configs, workflows and examples")

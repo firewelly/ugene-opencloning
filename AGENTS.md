@@ -45,9 +45,10 @@ https://github.com/firewelly/OpenCloning (from OpenCloning/OpenCloning).
 
 - **Always bump the version on every rebuild or release** (never overwrite an
   existing release asset). Semantic versioning: patch bump for fixes/docs/packaging,
-  minor bump for new workflows/features. Current published release: v1.2.0
-  (2026-12-31); next release must be at least v1.2.1 / v1.3.0. Update ZIP name,
-  package folder name, docs, release notes, Tag/Release title, and asset consistently.
+  minor bump for new workflows/features. Current published release: v1.3.0
+  (2027-01-01, macOS ARM64); the Windows x64 v1.2.0 asset and Linux x86_64 v1.0.0
+  asset stay on their own releases. Update ZIP name, package folder name, docs,
+  release notes, Tag/Release title, and asset consistently.
 - **Do not install new software under `D:\` root.** Keep tools under `D:\bin\...`
   (e.g., `D:\bin\Qt`, `D:\bin\ugene`).
 - Do not repeatedly launch UGENE or automate image exports. If the user says they
@@ -135,6 +136,69 @@ Environment files / variables:
 
 Use `D:\bin\Qt\Qt Dev Command Prompt.lnk` for all C++/Qt/UGENE builds. Do not
 install software under `D:\` root.
+
+## 3b. macOS ARM64 build environment (configured 2027-01-01)
+
+Host: Apple Silicon Mac (16 GB RAM, 8 cores), macOS 26 / Xcode 21 toolchain,
+workspace `~/bin/ugene-opencloning/` (this repo; sources via submodules).
+GitHub needs the proxy `socks5://127.0.0.1:1080` for git/gh; PyPI works direct;
+Homebrew bottles are fastest via `HOMEBREW_BOTTLE_DOMAIN=https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles`.
+
+- Qt 5.15.19 **arm64**: `brew install qt@5` → `/opt/homebrew/opt/qt@5`
+  (official Qt 5.15 mac binaries are x86_64-only; the Homebrew bottle is a native
+  arm64 build. Deprecated upstream — disabled on 2027-05-19, still fine for now).
+  Includes macdeployqt and every module UGENE needs (Core/Gui/Widgets/Xml/Network/
+  Svg/PrintSupport/Test/WebSockets/NetworkAuth/LinguistTools); WebEngine excluded.
+- Build tools: `brew install cmake ninja`.
+- Build: `scripts/build_ugene_source_macos.sh` (clean configure+build into
+  `build/macos-arm64/dist`, ~25 min for ~2,850 targets). Source patches on the
+  `53.1-opencloning-plugin-mac` branch of the fork (4 commits on top of
+  `53.1-opencloning-plugin`; see sources/ugene submodule / AGENTS.md §3b):
+  1. top `CMakeLists.txt`: honour `-DCMAKE_OSX_ARCHITECTURES`, default arm64 +
+     deployment target 11.0 on Apple Silicon;
+  2. `src/libs_3rdparty/samtools`: `-DHTSCODECS_DISABLE_NEON` on Apple arm64
+     (vendored htscodecs lacks `rANS_static32x16pr_neon.c` → U2Algorithm link fix);
+  3. OpenCloning plugin `findBridgePath()`: cross-platform `oc-bridge` search
+     upward from the executable dir (mac bundle layout);
+  4. `src/plugins/smith_waterman` + `src/plugins_3rdparty/hmm2`: uncomment the
+     non-x86 SSE source exclusion (their SSE2/SSE realizations don't compile on
+     arm64; the consumers are already guarded with `Q_PROCESSOR_X86`);
+  5. `src/corelibs/U2Private/src/SettingsImpl.cpp`: `UGENE_FORCE_INI_FORMAT=1`
+     forces `QSettings::IniFormat` on macOS — without it UGENE reads/writes the
+     ini path in the native XML plist format and the shared plain-text
+     `UGENE.ini` (Geneious theme etc.) is ignored. The launchers and
+     `Launcher.py` export this env var on macOS.
+- macOS package notes: `config/macos/UGENE.ini` = the Linux Geneious ini plus a
+  `[shtirlitz] not_first_launch=true` / `not_first_launch\53.1=true` seed so the
+  first-run "UGENE color theme" modal dialog does not block automation (it
+  otherwise blocks document loading and the plugin menu). `build_portable_macos.py`
+  also copies missing second-level Homebrew dylibs macdeployqt skips
+  (`libbrotlicommon.1.dylib`, `libsharpyuv.0.dylib`; helper
+  `_copy_missing_framework_deps`) and re-signs the whole bundle with
+  `codesign --force --deep --sign -` after all install_name_tool rewrites.
+- GUI test environment caveats: on a locked/headless display the AX window list
+  can be empty while the menu bar AX still works; `e2e_gui_macos_test.py` is
+  menu/process based for that reason and falls back to a direct
+  `oc-bridge send-web` call when no view is created. Tests require Accessibility
+  permission for the invoking terminal (System Events). After GUI tests clean
+  `workflow_output/` and `launcher_language.txt` (same rule as Windows/Linux).
+- Package: `python3 scripts/build_portable_macos.py --force` assembles
+  `dist/UGENE-53.1-OpenCloning-Geneious-Portable-v1.3.0-macos-arm64/` from
+  `build/macos-arm64/dist` + `build/macos/python` (python-build-standalone
+  CPython 3.12.16 aarch64 + opencloning 3.5.0 + opencloning-mcp 0.1.0, prepared
+  once; UGENE.app per the official `etc/script/mac/bundle.sh` recipe: MacOS dir =
+  binaries/libs/plugins/data, macdeployqt puts Qt into Frameworks, all Mach-O
+  re-signed ad hoc). Zip: `scripts/make_portable_macos_zip.py`.
+- Tests: `python3 tests/e2e_macos_test.py` (non-GUI) and
+  `python3 tests/e2e_gui_macos_test.py` (GUI; needs Accessibility permission for
+  the invoking terminal; drives the real UGENE menu via osascript/System Events).
+  After GUI tests: sanitize `UGENE/UGENE.ini`, remove `workflow_output/` and
+  `launcher_language.txt` before zipping (same rule as Windows).
+- The Python runtime under `build/macos/python` is created with
+  `python-build-standalone` `cpython-3.12.16+<tag>-aarch64-apple-darwin-install_only.tar.gz`,
+  then `pip install <sources>/OpenCloning/python/packages/opencloning
+  <sources>/OpenCloning/python/packages/opencloning-mcp` (unset SOCKS proxies for
+  pip; PyPI is reachable directly).
 
 ## 4. Feature: Send Vector / Feature from UGENE to OpenCloning (implemented)
 
