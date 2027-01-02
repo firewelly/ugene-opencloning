@@ -95,7 +95,7 @@ plasmid construction, together with a Geneious Prime-style annotation theme and 
    accessibility tree — Actions ▸ OpenCloning lists the send actions and a real
    "Send vector" click posts the vector into the local web app inbox — plus
    wizard launches from `start-ugene-opencloning.sh`).
-   **Verification (v1.3.0): `tests/e2e_macos_test.py` 131/131 checks passed,
+   **Verification (v1.3.0): `tests/e2e_macos_test.py` 137/137 checks passed,
    `tests/e2e_gui_macos_test.py` 26/26 GUI checks passed.**
 
 ## What's new in v1.2.0 (2026-12-31)

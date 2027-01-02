@@ -23,7 +23,7 @@ through "external tool elements" to accomplish vector design tasks. All common w
 >   integrity, relocation, `ugenecl`, local web app, MCP server, release `.tar.gz`) + `tests/e2e_gui_linux_test.py`
 >   68/68 GUI checks (Tkinter launcher 8 languages + all buttons + real X11 window; all 10 workflow wizards opened via
 >   launcher, filled through AT-SPI and executed via Run with expected GenBank products; local web UI rendered in headless Edge).
-> - macOS verification (v1.3.0): `tests/e2e_macos_test.py` **131/131** checks passed (bridge CLI, `.etc` end-to-end, workflow templates, bundle
+> - macOS verification (v1.3.0): `tests/e2e_macos_test.py` **137/137** checks passed (bridge CLI, `.etc` end-to-end, workflow templates, bundle
 >   integrity incl. arm64 slices / ad-hoc signatures / no Homebrew load paths, relocation, `ugenecl`, web app, MCP,
 >   release zip) + `tests/e2e_gui_macos_test.py` **26/26** GUI checks passed (Tk launcher in-process 8 languages,
 >   real launcher subprocess, `Actions ▸ OpenCloning` menu via the accessibility tree with the three send actions,
